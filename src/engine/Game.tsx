@@ -14,6 +14,7 @@ import { World } from './World'
 
 const RENDER_LINES = 240
 const FLASH_MS = 90
+const BLINK_MS = 180
 
 const EMPTY: State = { flags: {}, items: new Set(), view: 'top' }
 const DEFAULT_PLAYER: Look = { color: '#ffffff' }
@@ -50,7 +51,7 @@ export function Game({ levels, items, start, player = DEFAULT_PLAYER }: Props) {
   const [level, setLevel] = useState(() => levelById(levels, start))
   const [state, setState] = useState(EMPTY)
   const [dialogue, setDialogue] = useState(() => opening(level, EMPTY))
-  const [viewTarget, setViewTarget] = useState<View>('top')
+  const [viewTarget, setViewTarget] = useState<View>(() => level.view ?? 'top')
   const [backdrop, setBackdrop] = useState<Frames>()
   const playerRef = useRef<Player>({ pos: tileCenter(level.spawn), yaw: Math.PI })
   const dpr = useLowResDpr()
@@ -125,6 +126,9 @@ export function Game({ levels, items, start, player = DEFAULT_PLAYER }: Props) {
         const next = levelById(levels, id)
         playerRef.current = { ...playerRef.current, pos: tileCenter(at ?? next.spawn) }
         setLevel(next)
+        if (next.view) setViewTarget(next.view)
+        setFlash('#000000')
+        later(BLINK_MS, () => setFlash(undefined))
         setSteps({})
         const opened = opening(next, current)
         dialogueOpen.current = opened !== null
@@ -162,7 +166,7 @@ export function Game({ levels, items, start, player = DEFAULT_PLAYER }: Props) {
     const onKey = (e: KeyboardEvent) => {
       const now = performance.now()
       unlockAudio()
-      if (VIEW_KEYS[e.code] && !dialogue && !e.repeat) {
+      if (VIEW_KEYS[e.code] && !dialogue && !e.repeat && !level.view) {
         e.preventDefault()
         return setViewTarget((v) => (v === '3d' ? 'top' : '3d'))
       }

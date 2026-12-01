@@ -28,6 +28,7 @@ uniform float uScanlines;
 uniform float uAberration;
 uniform float uWobble;
 uniform float uDither;
+uniform float uDesaturate;
 varying vec2 vUv;
 
 float hash(vec2 p) {
@@ -49,6 +50,7 @@ void main() {
   vec3 c = vec3(texture2D(tScene, uv + split).r, texture2D(tScene, uv).g, texture2D(tScene, uv - split).b);
   // Target holds linear color; effects act on display values.
   c = linearToOutputTexel(vec4(c, 1.0)).rgb;
+  c = mix(c, vec3(dot(c, vec3(0.299, 0.587, 0.114))), uDesaturate);
 
   c *= 1.0 - uScanlines * 0.5 * (0.5 + 0.5 * sin(gl_FragCoord.y * 3.14159));
   c += (hash(gl_FragCoord.xy + fract(uTime) * 97.0) - 0.5) * 0.25 * uGrain;
@@ -85,6 +87,7 @@ function createPass(): Pass {
       uAberration: { value: 0 },
       uWobble: { value: 0 },
       uDither: { value: 0 },
+      uDesaturate: { value: 0 },
     },
     depthTest: false,
     depthWrite: false,
@@ -126,6 +129,7 @@ export function PostFX({ effects }: { effects: Effects }) {
     u.uAberration.value = effects.aberration ?? 0
     u.uWobble.value = effects.wobble ?? 0
     u.uDither.value = effects.dither ?? 0
+    u.uDesaturate.value = effects.desaturate ?? 0
     gl.render(pass.scene, pass.camera)
   }, 1)
 

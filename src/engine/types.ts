@@ -116,6 +116,8 @@ export interface Effects {
   aberration?: number
   wobble?: number
   dither?: number
+  // 1 = grayscale.
+  desaturate?: number
 }
 
 export interface Thing extends Look {
@@ -153,6 +155,8 @@ export interface Level {
   tiles: Record<string, Tile>
   spawn: Vec
   things: Thing[]
+  // Locks the camera: entering tilts to it and the view key does nothing.
+  view?: View
   enter?: Lines
   lighting?: Dyn<Lighting>
   effects?: Dyn<Effects>
