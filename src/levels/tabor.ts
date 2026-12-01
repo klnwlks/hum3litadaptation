@@ -1,6 +1,9 @@
 import { pickup } from '../engine/helpers'
 import { EQUIPMENT } from '../items'
 import { cardRoom, grayBox, ph } from './room'
+import { bark, woodland } from './woodland'
+
+const SKY = '#0a0d1a'
 
 export const title = cardRoom('r_title', 's01_title', [ph('legend', 'the order: the king is sick'), ph('system', 'equipment given')], (ctx) => {
   for (const item of EQUIPMENT) ctx.give(item)
@@ -12,9 +15,10 @@ const firepit = { color: '#3a2a20', height: 0.15, lines: [ph('prince', 'a firepi
 const puzzle = { color: '#4a4a4a', lines: [ph('system', 'optional tool puzzle')] }
 
 // An avenue of the legend: monuments face the path in pairs; above them, an empty plinth where the next pair would stand.
-export const foot = grayBox({
+export const foot = woodland(grayBox({
   id: 'r_foot',
   view: 'top',
+  sky: SKY,
   map: [
     '############################',
     '#^^^^^^^^^^^^xx^.^^^^^^^^^^#',
@@ -55,12 +59,13 @@ export const foot = grayBox({
   },
   enter: [ph('system', 'first inventory check')],
   exit: ({ goto }) => goto('r_ascent_a'),
-})
+}))
 
 // Easy switchbacks; her traces wait off the path for whoever wanders.
-export const ascentA = grayBox({
+export const ascentA = woodland(grayBox({
   id: 'r_ascent_a',
   view: 'top',
+  sky: SKY,
   map: [
     '##########################',
     '#^^^^^^^....xx.^^^^^^^^^^#',
@@ -114,12 +119,13 @@ export const ascentA = grayBox({
   },
   enter: [ph('prince', 'the climb is eerily easy')],
   exit: ({ goto }) => goto('r_ascent_b'),
-})
+}))
 
 // The path narrows toward the top; the second son got further than the eldest.
-export const ascentB = grayBox({
+export const ascentB = woodland(grayBox({
   id: 'r_ascent_b',
   view: 'top',
+  sky: SKY,
   map: [
     '######################',
     '#^^^^^^^^^^x^^^^^^^^^#',
@@ -162,7 +168,7 @@ export const ascentB = grayBox({
     C: { id: 'e_camp_second', ...camp("the second son's") },
     o: { id: 'e_firepit_second', ...firepit },
     B: { id: 'e_trace_birds', color: '#3a3a5a', lines: [ph('prince', 'birds that have gone silent')] },
-    W: { id: 'e_carved_tree', color: '#3a2a1a', height: 1.2, lines: [ph('prince', 'a mark carved into a tree')] },
+    W: { id: 'e_carved_tree', ...bark, height: 2.8, lines: [ph('prince', 'a mark carved into a tree')] },
     f: {
       color: '#a0a0a0',
       height: 0.1,
@@ -172,4 +178,4 @@ export const ascentB = grayBox({
     P: { id: 'e_puzzle_b', ...puzzle },
   },
   exit: ({ goto }) => goto('r_tree'),
-})
+}))
