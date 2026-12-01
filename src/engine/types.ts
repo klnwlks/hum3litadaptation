@@ -127,10 +127,14 @@ export interface Effects {
   aberration?: number
   wobble?: number
   dither?: number
-  // 1 = grayscale.
+  // 1 = grayscale; negative oversaturates.
   desaturate?: number
   // Bright light bleeds into its surroundings.
   bloom?: number
+  // Grades the picture toward `color`, keeping its light and dark.
+  tint?: { color: string; amount: number }
+  // Red seeps in from the edges in veins, throbbing like a pulse; near 1 the whole picture runs red.
+  bleed?: number
 }
 
 export interface Thing extends Look {

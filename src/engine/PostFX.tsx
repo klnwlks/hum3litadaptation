@@ -1,7 +1,9 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
 import {
+  Color,
   HalfFloatType,
+  LinearSRGBColorSpace,
   Mesh,
   OrthographicCamera,
   PlaneGeometry,
@@ -30,6 +32,9 @@ uniform float uWobble;
 uniform float uDither;
 uniform float uDesaturate;
 uniform float uBloom;
+uniform vec3 uTint;
+uniform float uTintAmount;
+uniform float uBleed;
 uniform vec2 uTexel;
 varying vec2 vUv;
 
@@ -62,7 +67,19 @@ void main() {
   }
   // Target holds linear color; effects act on display values.
   c = linearToOutputTexel(vec4(c, 1.0)).rgb;
-  c = mix(c, vec3(dot(c, vec3(0.299, 0.587, 0.114))), uDesaturate);
+  float luma = dot(c, vec3(0.299, 0.587, 0.114));
+  c = mix(c, vec3(luma), uDesaturate);
+  c = mix(c, uTint * (0.2 + luma * 1.6), uTintAmount);
+  // Bleed: veins of red creep in from the edges on a slow pulse, and the rest of the picture warms toward red.
+  if (uBleed > 0.0) {
+    vec2 p = vUv - 0.5;
+    float pulse = pow(0.5 + 0.5 * sin(uTime * 4.2), 6.0);
+    float veins = 0.5 + 0.5 * sin(atan(p.y, p.x) * 21.0 + sin(length(p) * 37.0 - uTime * 0.7) * 2.0);
+    float reach = 0.62 - 0.4 * uBleed - 0.03 * pulse * uBleed;
+    float edge = smoothstep(reach, reach + 0.18, length(p) + 0.05 * veins);
+    c = mix(c, c * vec3(1.0 + 0.4 * uBleed, 1.0 - 0.45 * uBleed, 1.0 - 0.45 * uBleed), uBleed);
+    c = mix(c, vec3(0.32, 0.0, 0.02), edge * min(1.0, uBleed * 1.4));
+  }
 
   c *= 1.0 - uScanlines * 0.5 * (0.5 + 0.5 * sin(gl_FragCoord.y * 3.14159));
   c += (hash(gl_FragCoord.xy + fract(uTime) * 97.0) - 0.5) * 0.25 * uGrain;
@@ -101,6 +118,9 @@ function createPass(): Pass {
       uDither: { value: 0 },
       uDesaturate: { value: 0 },
       uBloom: { value: 0 },
+      uTint: { value: new Color() },
+      uTintAmount: { value: 0 },
+      uBleed: { value: 0 },
       uTexel: { value: new Vector2() },
     },
     depthTest: false,
@@ -145,6 +165,10 @@ export function PostFX({ effects }: { effects: Effects }) {
     u.uDither.value = effects.dither ?? 0
     u.uDesaturate.value = effects.desaturate ?? 0
     u.uBloom.value = effects.bloom ?? 0
+    // The shader grades in display space, so take the CSS color's numbers as they are.
+    u.uTint.value.setStyle(effects.tint?.color ?? '#ffffff', LinearSRGBColorSpace)
+    u.uTintAmount.value = effects.tint?.amount ?? 0
+    u.uBleed.value = effects.bleed ?? 0
     u.uTexel.value.set(1 / drawingBuffer.x, 1 / drawingBuffer.y)
     gl.render(pass.scene, pass.camera)
   }, 1)
