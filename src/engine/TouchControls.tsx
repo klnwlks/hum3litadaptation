@@ -38,6 +38,11 @@ export function TouchControls() {
         <Button code="ArrowDown" label="▼" className="col-start-2 row-start-3" />
       </div>
       <div className="flex flex-col items-end gap-3">
+        <Button code="Escape" label="Menu" className="size-12">
+          <svg viewBox="0 0 24 24" {...icon}>
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </Button>
         <Button code="KeyQ" label="Toggle view" className="size-12">
           <svg viewBox="0 0 24 24" {...icon}>
             <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" />

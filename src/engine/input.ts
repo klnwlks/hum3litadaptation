@@ -18,6 +18,8 @@ export const CHOICE_KEYS: Record<string, -1 | 1> = { ArrowUp: -1, KeyW: -1, Arro
 
 export const VIEW_KEYS: Record<string, true> = { KeyQ: true }
 
+export const MENU_KEYS: Record<string, true> = { Escape: true, KeyM: true }
+
 export function useHeldKeys() {
   const held = useRef(new Set<string>())
   useEffect(() => {

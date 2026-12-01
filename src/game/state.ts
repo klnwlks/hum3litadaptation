@@ -73,3 +73,12 @@ export function vulnerable(choice: Choice): Choice {
 // Every option leads to the same lines: the player chooses, the output is the same.
 export const collapse = (texts: string[], lines: Line[], after?: (ctx: Ctx) => void): Choice[] =>
   texts.map((text) => ({ text, lines, after }))
+
+// Menu status. Shows the raw numbers for now; whether he sees them truthfully is open.
+export const stats = (s: State): [string, string | number][] => [
+  ['Lethargy', num(s, 'lethargy')],
+  ['Numbness', num(s, 'numbness')],
+  ['Calamansi', num(s, 'calamansi')],
+  ['Cuts', num(s, 'cuts')],
+  ['Reality check', realityCheck(s)],
+]

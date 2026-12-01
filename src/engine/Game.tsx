@@ -4,12 +4,13 @@ import { playOnce, unlockAudio } from './audio'
 import { choicesOf, fullyRevealed, type Dialogue } from './dialogue'
 import { DialogueBox } from './DialogueBox'
 import { Flipbook } from './Flipbook'
-import { CHOICE_KEYS, INTERACT_KEYS, VIEW_KEYS } from './input'
+import { CHOICE_KEYS, INTERACT_KEYS, MENU_KEYS, VIEW_KEYS } from './input'
+import { Menu } from './Menu'
 import { TouchControls } from './TouchControls'
 import { Inventory } from './Inventory'
 import { crushes, facingOf, patrolAt, placed, resolve, shownThings, thingAhead, tileCenter, type Player } from './level'
 import { PostFX } from './PostFX'
-import type { Ctx, Frames, Item, Level, Line, Look, State, View } from './types'
+import type { Ctx, Frames, Item, Level, Line, Look, State, Stats, View } from './types'
 import { World } from './World'
 
 const RENDER_LINES = 240
@@ -46,14 +47,18 @@ type Props = {
   items: Record<string, Item>
   start: string
   player?: Look
+  // Status rows in the menu.
+  stats?: Stats
 }
 
-export function Game({ levels, items, start, player = DEFAULT_PLAYER }: Props) {
+export function Game({ levels, items, start, player = DEFAULT_PLAYER, stats }: Props) {
   const [level, setLevel] = useState(() => levelById(levels, start))
   const [state, setState] = useState(EMPTY)
   const [dialogue, setDialogue] = useState(() => opening(level, EMPTY))
   const [viewTarget, setViewTarget] = useState<View>(() => level.view ?? 'top')
   const [backdrop, setBackdrop] = useState<Frames>()
+  // Selected item index while the menu is open.
+  const [menu, setMenu] = useState<number | null>(null)
   const playerRef = useRef<Player>({ pos: tileCenter(level.spawn), yaw: Math.PI })
   const dpr = useLowResDpr()
   const [steps, setSteps] = useState<Record<string, number>>({})
@@ -74,7 +79,7 @@ export function Game({ levels, items, start, player = DEFAULT_PLAYER }: Props) {
     const pending = timers.current
     return () => pending.forEach(clearTimeout)
   }, [])
-  // Set synchronously wherever dialogue opens or closes, so a queued timer that opens one stops the drain.
+  // Set synchronously wherever dialogue or the menu opens or closes, so a queued timer that opens one stops the drain.
   const dialogueOpen = useRef(dialogue !== null)
   const queued = useRef<((ctx: Ctx) => void)[]>([])
   const drain = () => {
@@ -173,12 +178,27 @@ export function Game({ levels, items, start, player = DEFAULT_PLAYER }: Props) {
       const now = performance.now()
       unlockAudio()
       if (fading) return
+      const step = CHOICE_KEYS[e.code]
+      if (menu !== null) {
+        e.preventDefault()
+        if (MENU_KEYS[e.code] && !e.repeat) {
+          dialogueOpen.current = false
+          return setMenu(null)
+        }
+        const n = current.items.size
+        if (step && n > 0) setMenu((menu + step + n) % n)
+        return
+      }
+      if (MENU_KEYS[e.code] && !dialogue && !e.repeat) {
+        e.preventDefault()
+        dialogueOpen.current = true
+        return setMenu(0)
+      }
       if (VIEW_KEYS[e.code] && !dialogue && !e.repeat && !level.view) {
         e.preventDefault()
         return setViewTarget((v) => (v === '3d' ? 'top' : '3d'))
       }
       const choices = dialogue ? choicesOf(dialogue.lines[dialogue.index], current) : []
-      const step = CHOICE_KEYS[e.code]
       if (dialogue && step && choices.length > 0 && fullyRevealed(dialogue, now)) {
         e.preventDefault()
         return setDialogue({ ...dialogue, choice: (dialogue.choice + step + choices.length) % choices.length })
@@ -201,7 +221,7 @@ export function Game({ levels, items, start, player = DEFAULT_PLAYER }: Props) {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [dialogue, fading, items, level, levels, state, steps])
+  }, [dialogue, fading, items, level, levels, menu, state, steps])
 
   // After the effect above, so drained timers get the fresh ctx.
   useEffect(() => {
@@ -223,7 +243,7 @@ export function Game({ levels, items, start, player = DEFAULT_PLAYER }: Props) {
           state={state}
           playerRef={playerRef}
           playerLook={player}
-          paused={dialogue !== null || fading}
+          paused={dialogue !== null || fading || menu !== null}
           viewTarget={viewTarget}
           onView={(view) => setState((s) => ({ ...s, view }))}
           onTrigger={(trigger) => ctxRef.current && trigger.enter(ctxRef.current)}
@@ -241,6 +261,7 @@ export function Game({ levels, items, start, player = DEFAULT_PLAYER }: Props) {
       <Inventory held={state.items} items={items} />
       <TouchControls />
       {dialogue && <DialogueBox dialogue={dialogue} choices={choicesOf(dialogue.lines[dialogue.index], state)} />}
+      {menu !== null && <Menu state={state} items={items} stats={stats} index={menu} />}
     </div>
   )
 }

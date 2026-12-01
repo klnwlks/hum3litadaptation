@@ -73,7 +73,14 @@ export interface Look {
   fps?: number
 }
 
-export type Item = Look
+// `name`/`desc` show in the menu; `desc` can change with the story.
+export interface Item extends Look {
+  name?: Dyn<string>
+  desc?: Dyn<string>
+}
+
+// Menu status rows: label and value.
+export type Stats = (state: State) => [string, string | number][]
 
 export type Side = 'n' | 'e' | 's' | 'w'
 
