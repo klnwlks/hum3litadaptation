@@ -53,11 +53,11 @@ export const cage = songRoom({
     '.': { color: '#3a3220', image: tex('<rect width="16" height="16" fill="#2a2418"/><rect width="16" height="1" fill="#a08840"/><rect width="1" height="16" fill="#a08840"/>') },
     '#': { color: '#c0a050', solid: true, glow: true, image: tex('<rect width="16" height="16" fill="#2a2418"/><rect x="1" width="2" height="16" fill="#f0d080"/><rect x="7" width="2" height="16" fill="#f0d080"/><rect x="13" width="2" height="16" fill="#f0d080"/>') },
   },
-  // The most beautiful room: gold bloom, closing in at the edges as he walks inward.
-  effects: (s) => ({ bloom: 1, dither: 0.3, tint: { color: '#ffd060', amount: 0.35 }, vignette: 0.4 + 0.15 * num(s, 'cage_ring') }),
-  ceiling: { color: '#f0e0a0', height: 4, glow: true },
-  lighting: { ambient: 0.4, ambientColor: '#ffe0a0' },
-  fog: (s) => ({ color: '#f0e0a0', distance: 10 - 2 * num(s, 'cage_ring') }),
+  // The most beautiful room: a cathedral of white light, closing in at the edges as he walks inward.
+  effects: (s) => ({ bloom: 1, dither: 0.3, tint: { color: '#fff0d0', amount: 0.3 }, vignette: 0.4 + 0.15 * num(s, 'cage_ring') }),
+  ceiling: { color: '#fff8ec', height: 4, glow: true },
+  lighting: { ambient: 0.4, ambientColor: '#fffaf0' },
+  fog: (s) => ({ color: '#fff8ec', distance: 10 - 2 * num(s, 'cage_ring') }),
   missing: [ph('prince', 'he searches for the knife; it is nowhere')],
   map: [
     '#####################',

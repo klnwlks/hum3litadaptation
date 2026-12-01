@@ -27,7 +27,7 @@ export const gallery = songRoom({
     4: painting('w', '#20a070'),
   },
   ceiling: { color: '#d8d0c0', height: 2 },
-  lighting: { ambient: 0.35, ambientColor: '#fff4e0' },
+  lighting: { ambient: 0.4, ambientColor: '#ffffff' },
   fog: { distance: 7 },
   // The one room in full color: oversaturated, little grain, almost no dither.
   effects: { desaturate: -0.5, grain: 0.08, scanlines: 0.05, dither: 0.25, bloom: 0.5 },

@@ -59,7 +59,7 @@ export const garden = songRoom({
     '#': { color: '#7a6a5a', solid: true, image: tex('<rect width="16" height="16" fill="#7a6a5a"/><rect x="3" width="1" height="16" fill="#6a8a4a"/><rect x="4" y="5" width="2" height="1" fill="#6a8a4a"/><rect x="11" width="1" height="16" fill="#6a8a4a"/><rect x="9" y="10" width="2" height="1" fill="#6a8a4a"/>') },
   },
   // Spring: everything blooms and turns pink at the edges.
-  effects: { bloom: 1, desaturate: -0.25, dither: 0.4, tint: { color: '#ff90c0', amount: 0.15 } },
+  effects: { bloom: 1, desaturate: -0.25, dither: 0.4, tint: { color: '#ff90c0', amount: 0.3 } },
   lighting: { ambient: 0.5, ambientColor: '#fff0f4' },
   map: MAP,
   legend: {

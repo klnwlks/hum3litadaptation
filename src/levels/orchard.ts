@@ -43,7 +43,7 @@ export const orchard = songRoom({
     '#': { color: '#3a4a18', solid: true, image: tex('<rect width="16" height="16" fill="#3a4a18"/><rect x="2" y="3" width="4" height="3" fill="#4a5a20"/><rect x="9" y="9" width="5" height="4" fill="#4a5a20"/><rect x="12" y="2" width="2" height="2" fill="#f0c820"/>') },
   },
   // Golden hour in a heat haze: everything left of color goes yellow.
-  effects: { wobble: 0.2, bloom: 0.7, tint: { color: '#ffc040', amount: 0.35 } },
+  effects: { wobble: 0.2, bloom: 0.7, tint: { color: '#ffc040', amount: 0.25 } },
   map: [
     '###################',
     '#.H.....F.........#',
@@ -87,8 +87,16 @@ export const orchard = songRoom({
       { color: '#6a9a2a', lines: (s) => [ph('prince', `the calamansi: ${num(s, 'calamansi')} left`)] },
     ),
     f: twin(
-      { id: 'e_fruit', color: '#e0c020', height: 0.2, elevation: 0.8, lines: [ph('prince', 'ripe calamansi; he picks one')], after: cut },
-      { color: '#8a1a1a', lines: [ph('prince', 'a cut waiting to happen')] },
+      {
+        id: 'e_fruit',
+        color: '#e0c020',
+        image: tex('<rect x="3" y="2" width="1" height="4" fill="#4a5a20"/><rect x="2" y="6" width="3" height="3" fill="#e8c020"/><rect x="11" y="1" width="1" height="5" fill="#4a5a20"/><rect x="10" y="6" width="3" height="3" fill="#d0b818"/><rect x="7" y="4" width="1" height="6" fill="#4a5a20"/><rect x="6" y="10" width="3" height="3" fill="#f0d030"/>'),
+        height: 0.5,
+        elevation: 0.6,
+        lines: [ph('prince', 'ripe calamansi; he picks one')],
+        after: cut,
+      },
+      { color: '#8a1a1a', image: undefined, lines: [ph('prince', 'a cut waiting to happen')] },
     ),
     k: twin(
       {

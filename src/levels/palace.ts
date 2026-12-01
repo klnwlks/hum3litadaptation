@@ -20,9 +20,9 @@ export const palace = songRoom({
     '.': { color: '#5a3a3a', image: tex('<rect width="16" height="16" fill="#d8d0c0"/><rect width="8" height="8" fill="#3a3030"/><rect x="8" y="8" width="8" height="8" fill="#3a3030"/>') },
     '#': { color: '#6a5a4a', solid: true, image: tex('<rect width="16" height="16" fill="#6a5a4a"/><rect width="16" height="2" fill="#c0a040"/><rect y="8" width="16" height="1" fill="#5a4a3a"/><rect x="8" width="1" height="8" fill="#5a4a3a"/>') },
   },
-  // Glory in gold, already coming apart: heavy dither, split color, scanlines.
-  effects: { dither: 0.75, aberration: 0.25, scanlines: 0.3, bloom: 0.8, tint: { color: '#ffd070', amount: 0.25 } },
-  lighting: { ambient: 0.35, ambientColor: '#ffd8a0' },
+  // Glory in crimson, already coming apart: heavy dither, split color, scanlines.
+  effects: { dither: 0.75, aberration: 0.25, scanlines: 0.3, bloom: 0.8, tint: { color: '#ff5070', amount: 0.4 } },
+  lighting: { ambient: 0.4, ambientColor: '#ffe0e0' },
   map: [
     '#####################',
     '########...##########',

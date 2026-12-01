@@ -27,8 +27,9 @@ export const shore = songRoom({
   sky: DUSK,
   ceiling: { color: DUSK, height: 3 },
   fog: { color: DUSK, distance: 7 },
-  // Warm dusk, water shimmering, the low sun blooming.
-  effects: { wobble: 0.35, bloom: 0.9, vignette: 0.6, tint: { color: '#ff9a70', amount: 0.25 } },
+  // Violet dusk, water shimmering; no torch, the light is the sky's.
+  effects: { wobble: 0.35, bloom: 0.9, vignette: 0.6, tint: { color: '#b8a0ff', amount: 0.35 } },
+  lighting: { ambient: 0.3, ambientColor: '#b8a8d8' },
   tiles: {
     ',': { color: '#a08a68', image: tex('<rect width="16" height="16" fill="#a08a68"/><rect x="1" y="4" width="6" height="1" fill="#b49c78"/><rect x="9" y="11" width="5" height="1" fill="#b49c78"/><rect x="4" y="13" width="1" height="1" fill="#8a7456"/>') },
     '~': { color: WATER, image: tex(`<rect width="16" height="16" fill="${WATER}"/><rect x="2" y="5" width="4" height="1" fill="#6a8aa8"/><rect x="10" y="12" width="4" height="1" fill="#6a8aa8"/><rect x="8" y="2" width="2" height="1" fill="#e0a080"/>`) },
