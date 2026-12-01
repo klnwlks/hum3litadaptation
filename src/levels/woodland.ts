@@ -58,7 +58,14 @@ export function woodland(level: Level, edge = '^'): Level {
   return {
     ...level,
     things,
-    tiles: { ...level.tiles, [edge]: { color: overhead ? '#273821' : '#26281c', image: ground, solid: true, wall: false } },
-    lighting: overhead ? (s) => ({ ...resolve(level.lighting ?? {}, s), ambient: 0.22 }) : level.lighting,
+    tiles: {
+      ...level.tiles,
+      [edge]: { color: overhead ? '#273821' : '#26281c', image: ground, solid: true, wall: false },
+      ...(overhead && { '.': { ...level.tiles['.'], color: '#30522b', image: photo('tabor-grass') } }),
+    },
+    lighting: overhead ? (s) => {
+      const lighting = resolve(level.lighting ?? {}, s)
+      return { ...lighting, ambient: 0.22, player: lighting.player && { ...lighting.player, color: '#e3eed4' } }
+    } : level.lighting,
   }
 }

@@ -3,7 +3,7 @@ from pathlib import Path
 from random import Random
 import sys
 
-from PIL import Image, ImageDraw, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 
 out = Path(sys.argv[1])
 leaves = Image.open(out / 'canopy.png').convert('RGB')
@@ -51,6 +51,10 @@ canopy = [(19, 19, 11, 9), (34, 24, 13, 12), (19, 38, 12, 13), (43, 43, 15, 11)]
 crown(canopy, ('#122c1a', '#63914d'), 51).save(out / 'woodland-crown-dark.png')
 ground = Image.open(out / 'leaf-litter.png').convert('L')
 ImageOps.colorize(ground, '#17261b', '#4b633a').save(out / 'woodland-floor.png')
+# Remove the repeating broad light/dark patches; retain the photographed blades.
+grass = Image.open(out / 'grass.png').convert('L')
+grass = ImageChops.subtract(grass, grass.filter(ImageFilter.GaussianBlur(4)), offset=128)
+ImageOps.colorize(grass, '#193a27', '#649449').save(out / 'tabor-grass.png')
 
 # Background tree: a single cutout, including the taper and crooked branches.
 matte = Image.new('L', size)

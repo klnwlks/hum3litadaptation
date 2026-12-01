@@ -22,7 +22,7 @@ Rebuild the 64×64 camera grade and cutouts with `sh scripts/textures.sh`.
 | sand | coast_sand_01 |
 | wet-sand | damp_beach_sand |
 | bluff | mossy_sandstone |
-| grass | sparse_grass |
+| grass, tabor-grass | sparse_grass |
 | dirt | dirt |
 | canopy, forest-crown, forest-top, forest-distant, orchard-crown, gold-crown, woodland-crown-* | forest_leaves_02 |
 | rock | mossy_rock |

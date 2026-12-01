@@ -1,6 +1,7 @@
 import { pickup } from '../engine/helpers'
 import { EQUIPMENT } from '../items'
 import { cardRoom, grayBox, ph } from './room'
+import { birdwing, colasisi, mountainWhiteEye, treeFern } from './tabor-wildlife'
 import { bark, woodland } from './woodland'
 
 const SKY = '#0a0d1a'
@@ -43,11 +44,11 @@ export const foot = woodland(grayBox({
     '#^^^.........::...........^#',
     '#^^..........::...........^#',
     '#^^^.......k.::..........^^#',
-    '#^^^.........::......^..^^^#',
+    '#^^^...v.....::......^..^^^#',
     '#^^^^^....M..::..M..^^^.^^^#',
     '#^^^^........::......^..^^^#',
-    '#^^^^^.......::.......^^^^^#',
-    '#^^^^^^^^....::.g.....^^^^^#',
+    '#^^^^^...v...::...v...^^^^^#',
+    '#^^^^^^^^....::.gc....^^^^^#',
     '#^^^^^^^^....:@......^^^^^^#',
     '############################',
   ],
@@ -56,6 +57,8 @@ export const foot = woodland(grayBox({
     Q: { id: 'e_plinth_empty', color: '#4a4a44', height: 0.5, lines: [ph('legend', 'an empty plinth')] },
     k: { id: 'e_wreath', color: '#4a5a2a', height: 0.1, lines: [ph('prince', 'a withered wreath')] },
     g: { id: 'e_marker', color: '#6a5a40', height: 0.6, lines: [ph('legend', 'Mount Tabor')] },
+    c: colasisi,
+    v: treeFern,
   },
   enter: [ph('system', 'first inventory check')],
   exit: ({ goto }) => goto('r_ascent_a'),
@@ -83,7 +86,7 @@ export const ascentA = woodland(grayBox({
     '#^^^^^........::::::...^^#',
     '#^^^^^^^^^.......::....^^#',
     '#^^^^^^^^^^^^..........^^#',
-    '#^^^^^^^^^^^^^^^....:...^#',
+    '#^^^^^^^^^^^^^^^.b..:...^#',
     '#^^^^^^^^^^^^^^^^~~~s~~~^#',
     '#^^^^^^^^^^^^^^^^...:...^#',
     '#^^^^^^^^^^^^^^.....:..^^#',
@@ -101,9 +104,9 @@ export const ascentA = woodland(grayBox({
     '#^^...::::::::d.......^^^#',
     '#^^........::::::::....^^#',
     '#^^^^...........:::::..^^#',
-    '#^^^^.CC............:..^^#',
+    '#^^^^.CC.........v..:..^^#',
     '#^^^^.CCo...^^^^....:..^^#',
-    '#^^^^.......^^^^^...:...^#',
+    '#^^^^.......^^^^^...:.b.^#',
     '#^^^^^.....^^^^^^...@...^#',
     '#^^^^^^^^.^^^^^^^^..:..^^#',
     '##########################',
@@ -116,6 +119,8 @@ export const ascentA = woodland(grayBox({
     s: { id: 'e_trace_stream', color: '#24405a', height: 0.02, tile: '~', lines: [ph('prince', 'a stream that changes color')] },
     P: { id: 'e_puzzle_a', ...puzzle },
     L: { id: 'e_lookout', color: '#3a3a34', height: 0.4, lines: [ph('prince', 'the view back down the mountain')] },
+    b: birdwing,
+    v: treeFern,
   },
   enter: [ph('prince', 'the climb is eerily easy')],
   exit: ({ goto }) => goto('r_ascent_b'),
@@ -145,9 +150,9 @@ export const ascentB = woodland(grayBox({
     '#^^^.^^..:...^^^^^^^^#',
     '#^.......::..^^^^^^^^#',
     '#..^...^..f:..^^^^^^^#',
-    '#..B......::..^^^^^^^#',
+    '#.......B.::..^^^^^^^#',
     '#^.........::..^^^^^^#',
-    '#^...^.^^..::...^^^^^#',
+    '#^...^.^^v.::...^^^^^#',
     '#^^^.^^^^^..::..^^^^^#',
     '#^^^^^^^^...::..^^^^^#',
     '#^^^^^^^....::..^^^^^#',
@@ -159,7 +164,7 @@ export const ascentB = woodland(grayBox({
     '#^^.....:....^^^^^^^^#',
     '#^.P..........^^^^^^^#',
     '#^^.......:...^^^^^^^#',
-    '#^^^.^....:....^^^^^^#',
+    '#^^^.^..v.:....^^^^^^#',
     '#^^^^^^...::...^^^^^^#',
     '#^^^^^^....@...^^^^^^#',
     '######################',
@@ -167,7 +172,7 @@ export const ascentB = woodland(grayBox({
   legend: {
     C: { id: 'e_camp_second', ...camp("the second son's") },
     o: { id: 'e_firepit_second', ...firepit },
-    B: { id: 'e_trace_birds', color: '#3a3a5a', lines: [ph('prince', 'birds that have gone silent')] },
+    B: mountainWhiteEye,
     W: { id: 'e_carved_tree', ...bark, height: 2.8, lines: [ph('prince', 'a mark carved into a tree')] },
     f: {
       color: '#a0a0a0',
@@ -176,6 +181,7 @@ export const ascentB = woodland(grayBox({
       wrap: (t) => pickup({ ...t, id: 'e_trace_feather', item: 'i_feather' }),
     },
     P: { id: 'e_puzzle_b', ...puzzle },
+    v: treeFern,
   },
   exit: ({ goto }) => goto('r_tree'),
 }))
