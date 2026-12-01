@@ -14,7 +14,10 @@ export const card = (label: string, color = '#3a3a3a') =>
 
 const TILES: Level['tiles'] = {
   '#': { color: '#4a443c', solid: true },
+  '^': { color: '#2a4630', solid: true },
   '.': { color: '#2c2620' },
+  ':': { color: '#5e4e36' },
+  '~': { color: '#24405a' },
   x: { color: '#8a7a3a' },
 }
 
@@ -29,7 +32,56 @@ const arrival = (id: string, arrive?: (ctx: Ctx) => void): Trigger => ({
   },
 })
 
-type Room = Omit<Level, 'tiles' | 'triggers'> & {
+// A map letter: each 4-connected block of one letter becomes one object that size, standing on `tile` (default '.').
+// Uppercase letters default to solid, lowercase to walk-on. Ids: `id` (then `id_2`, ...) or `<room>_<letter><n>`.
+export type Piece = Omit<Thing, 'id' | 'at' | 'size'> & { id?: string; tile?: string; wrap?: (thing: Thing) => Thing }
+
+function parse(room: string, map: string[], legend: Record<string, Piece>) {
+  const grid = map.map((row) => [...row])
+  const things: Thing[] = []
+  const count: Record<string, number> = {}
+  let spawn: Vec | undefined
+  grid.forEach((row, y) =>
+    row.forEach((ch, x) => {
+      if (ch === '@') spawn = { x, y }
+      const piece = legend[ch]
+      if (!piece) return
+      const cells: Vec[] = []
+      const stack = [{ x, y }]
+      while (stack.length > 0) {
+        const c = stack.pop()!
+        if (grid[c.y]?.[c.x] !== ch) continue
+        grid[c.y][c.x] = piece.tile ?? '.'
+        cells.push(c)
+        stack.push({ x: c.x + 1, y: c.y }, { x: c.x - 1, y: c.y }, { x: c.x, y: c.y + 1 }, { x: c.x, y: c.y - 1 })
+      }
+      const xs = cells.map((c) => c.x)
+      const ys = cells.map((c) => c.y)
+      const at = { x: Math.min(...xs), y: Math.min(...ys) }
+      const n = (count[ch] = (count[ch] ?? 0) + 1)
+      const { id, tile: _, wrap = (t: Thing) => t, ...rest } = piece
+      things.push(
+        wrap({
+          solid: ch !== ch.toLowerCase(),
+          ...rest,
+          id: id ? (n > 1 ? `${id}_${n}` : id) : `${room}_${ch}${n}`,
+          at,
+          size: { x: Math.max(...xs) - at.x + 1, y: Math.max(...ys) - at.y + 1 },
+        }),
+      )
+    }),
+  )
+  // The start tile continues a path it sits on.
+  if (spawn) grid[spawn.y][spawn.x] = grid[spawn.y][spawn.x - 1] === ':' || grid[spawn.y][spawn.x + 1] === ':' ? ':' : '.'
+  return { map: grid.map((row) => row.join('')), things, spawn }
+}
+
+type Room = Omit<Level, 'tiles' | 'triggers' | 'spawn' | 'things'> & {
+  // Defaults to the map's `@`.
+  spawn?: Vec
+  legend?: Record<string, Piece>
+  // Extra objects, after the map's (so map objects win interaction ties).
+  things?: Thing[]
   exit?: (ctx: Ctx) => void
   exitWhen?: Trigger['when']
   arrive?: (ctx: Ctx) => void
@@ -41,9 +93,12 @@ const EFFECTS: Effects = { vignette: 0.7, grain: 0.25, scanlines: 0.2, dither: 0
 // Grain and dither crawl over the void around a top-down room; bloom blows out the player.
 const TOP_EFFECTS: Effects = { grain: 0.12, scanlines: 0.12, dither: 0.35, bloom: 0.35 }
 
-// Gray-box room; `x` tiles run `exit` while `exitWhen` holds.
-export function grayBox({ exit, exitWhen, arrive, ...level }: Room): Level {
-  const exits: Trigger[] = level.map.flatMap((row, y) =>
+// Room from an ASCII map; `x` tiles run `exit` while `exitWhen` holds.
+export function grayBox({ exit, exitWhen, arrive, legend = {}, things = [], ...level }: Room): Level {
+  const parsed = parse(level.id, level.map, legend)
+  const spawn = level.spawn ?? parsed.spawn
+  if (!spawn) throw new Error(`${level.id}: no spawn and no '@' in the map`)
+  const exits: Trigger[] = parsed.map.flatMap((row, y) =>
     [...row].flatMap((ch, x) => (exit && ch === 'x' ? [{ at: { x, y }, when: exitWhen, enter: exit }] : [])),
   )
   return defineLevel({
@@ -51,6 +106,9 @@ export function grayBox({ exit, exitWhen, arrive, ...level }: Room): Level {
     lighting: (s) => ({ ambient: s.view === '3d' ? 0.03 : 0.12, player: s.view === '3d' ? TORCH : { ...TORCH, radius: 5.5 } }),
     fog: (s) => (s.view === '3d' ? { distance: 6.5 } : { distance: 11 }),
     ...level,
+    map: parsed.map,
+    spawn,
+    things: [...parsed.things, ...things],
     effects: (s) => ({ ...EFFECTS, ...(s.view === 'top' && TOP_EFFECTS), ...(level.effects && resolve(level.effects, s)) }),
     tiles: TILES,
     triggers: [arrival(level.id, arrive), ...exits],
