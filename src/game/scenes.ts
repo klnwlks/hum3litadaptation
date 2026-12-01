@@ -93,7 +93,7 @@ export const scenes: Scene[] = [
     rooms: songs(5, 7),
     pillars: ['pain_for_feeling'],
     adarnaBeat: 'PLACEHOLDER: what she does here',
-    beatNote: 'Desaturation; warm and gentle rooms; reality check fails.',
+    beatNote: 'Palace, orchard, cage; the flicker degrades to a frame, a sound, then nothing.',
     next: 's08_capture',
   },
   {
@@ -104,7 +104,7 @@ export const scenes: Scene[] = [
     rooms: ['r_capture'],
     pillars: ['taking_as_love'],
     adarnaBeat: 'PLACEHOLDER: her silence in the cage is refusal',
-    beatNote: 'Net/veil, rope/cord with vows, cage, frozen frame, silence.',
+    beatNote: 'Reveal: bound and caged by his dream actions; frozen frame; her eyes open; silence.',
     next: 's09_legend',
   },
   {
