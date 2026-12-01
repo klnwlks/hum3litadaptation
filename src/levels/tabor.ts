@@ -2,7 +2,7 @@ import { pickup } from '../engine/helpers'
 import { EQUIPMENT } from '../items'
 import { cardRoom, grayBox, ph } from './room'
 import { camp, firepit } from './tabor-camps'
-import { birdwing, colasisi, mountainWhiteEye, treeFern, withFauna } from './tabor-wildlife'
+import { birdwing, bones, butterfly, colasisi, deer, hornbill, log, mountainWhiteEye, mushrooms, pig, rock, treeFern, wildflowers, withFauna } from './tabor-wildlife'
 import { bark, woodland } from './woodland'
 
 const SKY = '#0a0d1a'
@@ -63,7 +63,19 @@ export const foot = withFauna(woodland(grayBox({
   },
   enter: [ph('system', 'first inventory check')],
   exit: ({ goto }) => goto('r_ascent_a'),
-})), [{ piece: birdwing, weight: 3 }, { piece: colasisi, weight: 2 }, { piece: mountainWhiteEye, weight: 2 }], 0.03)
+})), [
+  { piece: deer, weight: 2, size: [1.2, 1.2], group: 2 },
+  { piece: pig, weight: 2, size: [1, 1], group: 3 },
+  { piece: hornbill, weight: 2 },
+  { piece: butterfly, weight: 3, size: [0.45, 0.45], group: 5 },
+  { piece: birdwing, weight: 2 },
+  { piece: colasisi, weight: 2 },
+  { piece: mountainWhiteEye, weight: 2 },
+  { piece: mushrooms, weight: 2, size: [0.5, 0.5], group: 4 },
+  { piece: wildflowers, weight: 3, size: [0.7, 0.7], group: 4 },
+  { piece: log, weight: 2, size: [1.6, 0.7] },
+  { piece: rock, weight: 2, size: [0.9, 0.9] },
+], 0.06)
 
 // Easy switchbacks; her traces wait off the path for whoever wanders.
 export const ascentA = withFauna(woodland(grayBox({
@@ -127,7 +139,14 @@ export const ascentA = withFauna(woodland(grayBox({
   },
   enter: [ph('prince', 'the climb is eerily easy')],
   exit: ({ goto }) => goto('r_ascent_b'),
-})), [{ piece: birdwing, weight: 1 }, { piece: mountainWhiteEye, weight: 1 }], 0.012)
+})), [
+  { piece: butterfly, weight: 2, size: [0.45, 0.45], group: 3 },
+  { piece: birdwing, weight: 1 },
+  { piece: mountainWhiteEye, weight: 1 },
+  { piece: mushrooms, weight: 2, size: [0.5, 0.5], group: 3 },
+  { piece: log, weight: 2, size: [1.6, 0.7] },
+  { piece: rock, weight: 2, size: [0.9, 0.9] },
+], 0.04)
 
 // The path narrows toward the top; the second son got further than the eldest.
 export const ascentB = withFauna(woodland(grayBox({
@@ -188,4 +207,9 @@ export const ascentB = withFauna(woodland(grayBox({
     v: treeFern,
   },
   exit: ({ goto }) => goto('r_tree'),
-})), [{ piece: mountainWhiteEye, weight: 1 }], 0.004)
+})), [
+  { piece: mountainWhiteEye, weight: 1 },
+  { piece: bones, weight: 2, size: [0.9, 0.9] },
+  { piece: log, weight: 2, size: [1.6, 0.7] },
+  { piece: rock, weight: 3, size: [1, 1] },
+], 0.03)
