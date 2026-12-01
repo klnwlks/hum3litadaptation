@@ -32,8 +32,22 @@ const spike = (color: string, at: V3, radius: number, height: number, rot?: V3):
 const slab = (color: string, at: V3, size: V3, rot?: V3): Part =>
   ({ geometry: new BoxGeometry(...size), color, at, rot })
 
+// Fauna face +x. Birds are authored at unit size on a twig, then scaled about the perch.
 function bird(o: { back: string; belly: string; head: string; beak: string; size: number; extra?: Part[]; tail?: string }): Part[] {
+  const perch = 0.28
+  const body: Part[] = [
+    blob(o.back, [0, 0.0, 0], [0.11, 0.085, 0.07], [0, 0, 0.35]),
+    blob(o.belly, [0.015, -0.02, 0], [0.09, 0.065, 0.062], [0, 0, 0.35]),
+    blob(o.head, [0.085, 0.09, 0], [0.055, 0.055, 0.05]),
+    spike(o.beak, [0.15, 0.08, 0], 0.025, 0.1, [0, 0, -Math.PI / 2]),
+    slab(o.tail ?? o.back, [-0.17, -0.04, 0], [0.15, 0.015, 0.05], [0, 0, 0.4]),
     ...(o.extra ?? []),
+  ].map((part) => ({
+    ...part, at: part.at.map((v, i) => v * o.size + (i === 1 ? perch + 0.07 * o.size : 0)) as V3,
+    scale: part.scale?.map((v) => v * o.size) as V3 | undefined,
+    geometry: part.scale ? part.geometry : part.geometry.clone().scale(o.size, o.size, o.size),
+  }))
+  return [rod('#4a3a2a', [0, perch / 2, 0], 0.012, 0.018, perch), rod('#4a3a2a', [0, perch, 0], 0.012, 0.014, 0.34, [0, 0, Math.PI / 2]), ...body]
 }
 
 const piece = (parts: Part[], height: number, lines: string): Piece => ({ color: parts[0].color, height, model: assemble(parts), lines: [ph('prince', lines)] })
@@ -42,6 +56,7 @@ export const hornbill: Piece = {
   id: 'e_hornbill',
   ...piece(bird({
     back: '#242422', belly: '#2d2d2a', head: '#2a2a28', beak: '#e0ac3c', size: 2.2, tail: '#e6e2cf',
+    extra: [blob('#c98a22', [0.12, 0.17, 0], [0.07, 0.04, 0.025])],
   }), 0.9, 'a hornbill on a low branch, asleep with its head under a wing'),
 }
 
@@ -49,6 +64,7 @@ export const colasisi: Piece = {
   id: 'e_colasisi',
   ...piece(bird({
     back: '#3e7f3a', belly: '#78a24a', head: '#4d8f3f', beak: '#c9bf8a', size: 1.7,
+    extra: [blob('#d03a2c', [0.085, 0.15, 0], [0.058, 0.03, 0.052]), blob('#e6a14f', [0.1, 0.04, 0], [0.03, 0.03, 0.045])],
   }), 0.9, 'a colasisi, small and green, with a red crown'),
 }
 
@@ -56,6 +72,7 @@ export const mountainWhiteEye: Piece = {
   id: 'e_trace_birds',
   ...piece(bird({
     back: '#6f7f3c', belly: '#bfc29a', head: '#7c8c46', beak: '#3a3c38', size: 1.7,
+    extra: [blob('#f1ead2', [0.11, 0.1, 0.04], [0.022, 0.022, 0.012]), blob('#f1ead2', [0.11, 0.1, -0.04], [0.022, 0.022, 0.012])],
   }), 0.9, 'a mountain white-eye watches him. The birds have gone silent'),
 }
 
