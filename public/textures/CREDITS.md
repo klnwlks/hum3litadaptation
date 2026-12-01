@@ -15,7 +15,7 @@ Rebuild the 64×64 camera grade and cutouts with `sh scripts/textures.sh`.
 | marble-checker | checkered_pavement_tiles |
 | hall-wall | plastered_stone_wall |
 | table | dark_wooden_planks |
-| leaf-litter, forest-floor-* | forest_floor |
+| leaf-litter | forest_floor |
 | trunk, trunk-face, gold-bark, forest-distant | bark_willow |
 | black-marble | dark_rock |
 | gold-bars | metal_plate |
@@ -24,5 +24,5 @@ Rebuild the 64×64 camera grade and cutouts with `sh scripts/textures.sh`.
 | bluff | mossy_sandstone |
 | grass | sparse_grass |
 | dirt | dirt |
-| canopy, forest-crown, forest-top, forest-distant, forest-floor-*, orchard-crown, gold-crown | forest_leaves_02 |
+| canopy, forest-crown, forest-top, forest-distant, orchard-crown, gold-crown | forest_leaves_02 |
 | rock | mossy_rock |

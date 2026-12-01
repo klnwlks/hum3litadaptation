@@ -11,32 +11,16 @@ export function foliage(id: string, x: number, y: number, width: number, elevati
   }
 }
 
-const treeHash = (x: number, y: number) => (x * 73 + y * 193 + x * y * 31) % 101
-
-// Match the camera: ground tiles for the map view, layered scenery in first person.
+// Keep the original collision boundary; replace its wall with layered trees outside the path.
 export function woodland(level: Level, edge = '^'): Level {
   const { map } = level
-  if (level.view === 'top') {
-    const variants = '123'
-    const tiles = { ...level.tiles }
-    for (const variant of variants) {
-      tiles[variant] = { color: '#343b27', image: photo(`forest-floor-${variant}`), solid: true, wall: false }
-    }
-    return {
-      ...level,
-      tiles,
-      map: map.map((row, y) =>
-        [...row].map((ch, x) => (ch === edge ? variants[treeHash(x, y) % variants.length] : ch)).join(''),
-      ),
-    }
-  }
   const things = [...level.things]
   const ground = photo('leaf-litter')
   for (let y = 0; y < map.length; y++) {
     for (let x = 0; x < map[y].length; x++) {
       if (map[y][x] !== edge) continue
       const near = [map[y - 1]?.[x], map[y + 1]?.[x], map[y][x - 1], map[y][x + 1]].some((ch) => ch && ch !== edge && !level.tiles[ch].solid)
-      const hash = treeHash(x, y)
+      const hash = (x * 73 + y * 193 + x * y * 31) % 101
       if (hash % (near ? 2 : 3) !== 0) continue
       const id = `woods:${x},${y}`
       const cx = x + 0.32 + (hash % 5) * 0.09

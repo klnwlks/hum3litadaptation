@@ -45,19 +45,6 @@ crown(top, forest, 29).save(out / 'forest-top.png')
 crown(side, ('#20261a', '#77814d'), 13, fruit=True).save(out / 'orchard-crown.png')
 crown(side, ('#32281a', '#c4a354'), 17).save(out / 'gold-crown.png')
 
-# Opaque floor tiles for the overhead map. Keep each crown inside its own cell.
-ground = Image.open(out / 'leaf-litter.png').convert('L')
-floor = ImageOps.colorize(ground, '#282b21', '#60513b').convert('RGBA')
-for index, (width, x, y) in enumerate([(52, 5, 3), (46, 8, 7), (55, 3, 3)], start=1):
-    tile = floor.copy()
-    tree = crown(top, ('#214225', '#a6bd66'), 31 + index)
-    tree = tree.rotate(90 * index).resize((width, width), Image.Resampling.LANCZOS)
-    shadow = Image.new('RGBA', tree.size, '#121910')
-    shadow.putalpha(tree.getchannel('A'))
-    tile.alpha_composite(shadow, (x + 4, y + 6))
-    tile.alpha_composite(tree, (x, y))
-    tile.convert('RGB').save(out / f'forest-floor-{index}.png')
-
 # Background tree: a single cutout, including the taper and crooked branches.
 matte = Image.new('L', size)
 draw = ImageDraw.Draw(matte)
