@@ -1,6 +1,6 @@
 import { defineLevel, resolve } from '../engine/level'
 import type { Ctx, Effects, Level, Light, Line, Thing, Trigger, Vec } from '../engine/types'
-import { bleed } from '../game/state'
+import { bleed, perception } from '../game/state'
 
 export type Register = 'prince' | 'legend' | 'statue_real' | 'song' | 'song_subtitled' | 'redaction' | 'system'
 
@@ -127,6 +127,7 @@ export function grayBox({ exit, exitWhen, arrive, legend = {}, things = [], tile
     spawn,
     things: [...parsed.things, ...things],
     effects: (s) => ({ ...EFFECTS, ...(s.view === 'top' && TOP_EFFECTS), bleed: bleed(s), ...(level.effects && resolve(level.effects, s)) }),
+    perception,
     tiles: { ...TILES, ...tiles },
     triggers: [arrival(level.id, arrive), ...exits, ...triggers],
   })

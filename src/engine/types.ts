@@ -65,6 +65,8 @@ export interface Sound {
 
 export interface Emitter extends Sound {
   radius?: number
+  // Foreground voices bypass the drowsiness filter on the world.
+  clear?: boolean
 }
 
 // Image draws over color on tiles and boxes, cut out on sprites; color shows until it loads.
@@ -152,6 +154,14 @@ export interface Effects {
   tint?: { color: string; amount: number }
   // Red seeps in from the edges in veins, throbbing like a pulse; near 1 the whole picture runs red.
   bleed?: number
+  // Global exposure loss after grading, including sky and bloom.
+  dimming?: number
+}
+
+export interface Perception {
+  drowsiness: number
+  cuts: number
+  fracture: number
 }
 
 export interface ModelPart extends Look {
@@ -206,6 +216,7 @@ export interface Level {
   enter?: Lines
   lighting?: Dyn<Lighting>
   effects?: Dyn<Effects>
+  perception?: Dyn<Perception>
   // `height` is also the wall height, sky or not.
   ceiling?: Look & { height?: number }
   // Open sky in this color instead of a ceiling (3D only; top-down keeps the black void).

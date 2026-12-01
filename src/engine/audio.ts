@@ -1,14 +1,41 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useRef, type RefObject } from 'react'
 import { resolve, type Player } from './level'
-import type { Emitter, Level, State, Thing, Vec } from './types'
+import type { PerceptionFrame } from './perception'
+import type { Emitter, Level, Perception, State, Thing, Vec } from './types'
 
 let context: AudioContext | null = null
 const buffers = new Map<string, Promise<AudioBuffer | null>>()
+let worldFilter: BiquadFilterNode | undefined
+let cutoff = 22000
 
 function audio(): AudioContext {
   context ??= new AudioContext()
   return context
+}
+
+function worldBus(c: AudioContext) {
+  if (!worldFilter) {
+    worldFilter = c.createBiquadFilter()
+    worldFilter.type = 'lowpass'
+    worldFilter.frequency.value = cutoff
+    worldFilter.connect(c.destination)
+  }
+  return worldFilter
+}
+
+function tone(c: AudioContext, at: number, hz: number, end: number, volume: number, seconds: number) {
+  const voice = c.createOscillator()
+  const envelope = c.createGain()
+  voice.frequency.setValueAtTime(hz, at)
+  voice.frequency.exponentialRampToValueAtTime(end, at + seconds)
+  envelope.gain.setValueAtTime(0.0001, at)
+  envelope.gain.exponentialRampToValueAtTime(volume, at + 0.014)
+  envelope.gain.exponentialRampToValueAtTime(0.0001, at + seconds)
+  voice.connect(envelope).connect(c.destination)
+  voice.onended = () => envelope.disconnect()
+  voice.start(at)
+  voice.stop(at + seconds)
 }
 
 // Browsers keep audio suspended until a user gesture.
@@ -35,7 +62,10 @@ function load(src: string): Promise<AudioBuffer | null> {
   return buffer
 }
 
-export function playOnce(src: string, volume = 1) {
+export const playOnce = (src: string, volume = 1) => play(src, volume, false)
+export const playWorld = (src: string, volume: number) => play(src, volume, true)
+
+function play(src: string, volume: number, world: boolean) {
   void load(src).then((buffer) => {
     if (!buffer) return
     const c = audio()
@@ -43,7 +73,7 @@ export function playOnce(src: string, volume = 1) {
     gain.gain.value = volume
     const source = c.createBufferSource()
     source.buffer = buffer
-    source.connect(gain).connect(c.destination)
+    source.connect(gain).connect(world ? worldBus(c) : c.destination)
     source.start()
   })
 }
@@ -54,12 +84,12 @@ class Loop {
   private source: AudioBufferSourceNode | null = null
   private stopped = false
 
-  constructor(src: string, volume: number) {
+  constructor(src: string, volume: number, clear = false) {
     const c = audio()
     this.gain = c.createGain()
     this.gain.gain.value = volume
     this.panner = c.createStereoPanner()
-    this.gain.connect(this.panner).connect(c.destination)
+    this.gain.connect(this.panner).connect(clear ? c.destination : worldBus(c))
     void load(src).then((buffer) => {
       if (!buffer || this.stopped) return
       const source = c.createBufferSource()
@@ -87,7 +117,11 @@ class Loop {
 
 type Placed = { key: string; at: Vec; sound: Emitter }
 
-export function useSoundscape(level: Level, things: Thing[], state: State, playerRef: RefObject<Player>) {
+export function useSoundscape(
+  level: Level, things: Thing[], state: State, playerRef: RefObject<Player>,
+  perception: Perception | undefined, senses: RefObject<PerceptionFrame | null>,
+) {
+  const nextBeat = useRef(0)
   const ambience = level.ambience ? resolve(level.ambience, state) : undefined
   const ambienceSrc = ambience?.src
   const ambienceVolume = ambience?.volume ?? 1
@@ -102,11 +136,11 @@ export function useSoundscape(level: Level, things: Thing[], state: State, playe
     const sound = t.sound && resolve(t.sound, state)
     if (!sound) continue
     const size = t.size ?? { x: 1, y: 1 }
-    placed.push({ key: JSON.stringify([t.id, sound.src]), at: { x: t.at.x + size.x / 2, y: t.at.y + size.y / 2 }, sound })
+    placed.push({ key: JSON.stringify([t.id, sound.src, sound.clear === true]), at: { x: t.at.x + size.x / 2, y: t.at.y + size.y / 2 }, sound })
   }
 
   const loops = useRef(new Map<string, Loop>())
-  // `[thingId, src]` JSON keys let the effect rebuild loops from the key list alone.
+  // The key carries everything needed to rebuild a loop, including its audio bus.
   const keys = JSON.stringify(placed.map((p) => p.key))
   useEffect(() => {
     const live: string[] = JSON.parse(keys)
@@ -115,7 +149,11 @@ export function useSoundscape(level: Level, things: Thing[], state: State, playe
         loop.stop()
         loops.current.delete(key)
       }
-    for (const key of live) if (!loops.current.has(key)) loops.current.set(key, new Loop(JSON.parse(key)[1], 0))
+    for (const key of live) {
+      if (loops.current.has(key)) continue
+      const [, src, clear]: [string, string, boolean] = JSON.parse(key)
+      loops.current.set(key, new Loop(src, 0, clear))
+    }
   }, [keys])
   useEffect(() => {
     const all = loops.current
@@ -126,6 +164,29 @@ export function useSoundscape(level: Level, things: Thing[], state: State, playe
   }, [])
 
   useFrame(() => {
+    if (context?.state === 'running' && !document.hidden) {
+      const frame = senses.current!
+      const now = context.currentTime
+      const fracture = perception?.fracture ?? 0
+      const load = frame.load * (1 - 0.8 * frame.fresh * (1 - fracture))
+      const hz = 22000 * 0.025 ** load
+      if (Math.abs(cutoff - hz) > 8) {
+        cutoff = hz
+        worldFilter?.frequency.setTargetAtTime(hz, now, 0.035)
+      }
+      if (frame.cut) {
+        tone(context, now, 1290 - 480 * fracture, 1160 - 460 * fracture, 0.04, 0.24 + 0.36 * fracture)
+        if (fracture > 0.3) tone(context, now + 0.12, 1060, 780, 0.026 * fracture, 0.36 + 0.45 * fracture)
+        nextBeat.current = now + 0.45
+      } else if (frame.catchBreath) {
+        tone(context, now, 107, 43, 0.13, 0.18)
+        nextBeat.current = now + 0.55
+      } else if (load > 0.14 && now >= nextBeat.current) {
+        tone(context, now, 68, 38, 0.025 + 0.1 * load, 0.17)
+        tone(context, now + 0.16, 55, 34, 0.02 + 0.06 * load, 0.13)
+        nextBeat.current = now + 0.63 + 0.76 * load
+      }
+    }
     const { pos, yaw } = playerRef.current
     for (const p of placed) {
       const loop = loops.current.get(p.key)

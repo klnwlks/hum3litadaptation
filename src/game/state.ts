@@ -1,5 +1,5 @@
 import { resolve } from '../engine/level'
-import type { Choice, Ctx, Line, State } from '../engine/types'
+import type { Choice, Ctx, Line, Perception, State } from '../engine/types'
 
 // TUNE: every number in this file.
 const COSTLY_AT = 40
@@ -11,8 +11,6 @@ export const SAVE_LETHARGY = 20
 export const SONG_TICK_SECONDS = 5
 const MAX_SUBSTITUTIONS = 3
 const BLEED_PER_CUT = 0.06
-const FRESH_CUT_BLEED = 0.3
-const FRESH_CUT_SECONDS = 1.5
 
 // Number flags: `view_mode` lives in the engine's `view`, sets as `<key>:<id>` boolean flags.
 const DEFAULTS: Record<string, number> = { calamansi: 7 }
@@ -48,13 +46,16 @@ export function cut(ctx: Ctx) {
   inc(ctx, 'cuts')
   inc(ctx, 'numbness', CUT_NUMBNESS, 100)
   if (num(ctx.state, 'song_index') >= REDACT_FROM_SONG) inc(ctx, 'redactions_seen')
-  ctx.set('fresh_cut', true)
-  ctx.wait(FRESH_CUT_SECONDS, (c) => c.set('fresh_cut', false))
   addLethargy(ctx, -relief)
 }
 
-// The cuts on screen: more with every one, spiking while one is fresh.
-export const bleed = (s: State): number => Math.min(1, num(s, 'cuts') * BLEED_PER_CUT + (s.flags.fresh_cut ? FRESH_CUT_BLEED : 0))
+export const bleed = (s: State): number => Math.min(1, num(s, 'cuts') * BLEED_PER_CUT)
+
+export const perception = (s: State): Perception => ({
+  drowsiness: num(s, 'lethargy') / 100,
+  cuts: num(s, 'cuts'),
+  fracture: 0.7 * (num(s, 'numbness') / 100) + 0.3 * (Math.max(0, num(s, 'song_index') - 1) / 6),
+})
 
 export const REDACTION = "████████ (You've chosen to not remember this part.)"
 

@@ -1,12 +1,13 @@
 import { useFrame } from '@react-three/fiber'
-import { useRef, type ReactNode, type RefObject } from 'react'
+import { useEffect, useRef, type ReactNode, type RefObject } from 'react'
 import { BufferGeometry, Float32BufferAttribute, type Group, type Mesh, type PerspectiveCamera, type Points } from 'three'
-import { playOnce, useSoundscape } from './audio'
+import { playWorld, useSoundscape } from './audio'
 import { axes, useHeldKeys } from './input'
 import { blinkOn, facingOf, move, PLAYER_SIZE, type Player } from './level'
 import { useLighting } from './lighting'
 import { animateMaterials, box, litMaterial, plane, trunk } from './material'
-import type { Level, Look, Side, State, Thing, Trigger, View } from './types'
+import { advancePerception, type PerceptionFrame } from './perception'
+import type { Level, Look, Perception, Side, State, Thing, Trigger, View } from './types'
 import { Proto } from './Proto'
 import { waterMaterial, waterTime } from './water'
 
@@ -52,27 +53,40 @@ type Props = {
   playerRef: RefObject<Player>
   playerLook: Look
   paused: boolean
+  perception?: Perception
+  senses: RefObject<PerceptionFrame | null>
   viewTarget: View
   onView: (view: View) => void
   onTrigger: (trigger: Trigger) => void
 }
 
-export function World({ level, things, state, playerRef, playerLook, paused, viewTarget, onView, onTrigger }: Props) {
+export function World({ level, things, state, playerRef, playerLook, paused, perception, senses, viewTarget, onView, onTrigger }: Props) {
   const held = useHeldKeys()
   const body = useRef<Group>(null)
   const skyPoints = useRef<Points>(null)
   const tilt = useRef(state.view === '3d' ? 1 : 0)
   const walked = useRef(0)
+  const stride = useRef(0)
+  const reduced = useRef(false)
+  useEffect(() => {
+    const media = matchMedia('(prefers-reduced-motion: reduce)')
+    const update = () => { reduced.current = media.matches }
+    update()
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [])
   const inside = useRef(new Set<Trigger>())
   const ceilingHeight = level.ceiling?.height ?? DEFAULT_CEILING_HEIGHT
   useLighting(level, things, state, playerRef)
-  useSoundscape(level, things, state, playerRef)
+  useSoundscape(level, things, state, playerRef, perception, senses)
 
   useFrame((three, dt) => {
     animateMaterials(three.clock.elapsedTime)
     waterTime.value = three.clock.elapsedTime
     // Clamp so a stalled frame can't tunnel through walls.
     const step = Math.min(dt, 0.1)
+    const frame = senses.current!
+    advancePerception(frame, perception, step, paused, reduced.current)
     const before = tilt.current
     const t = viewTarget === '3d' ? Math.min(1, before + step / TILT_SECONDS) : Math.max(0, before - step / TILT_SECONDS)
     tilt.current = t
@@ -80,22 +94,29 @@ export function World({ level, things, state, playerRef, playerLook, paused, vie
 
     const a = axes(held.current)
     const player = playerRef.current
-    if (!paused && t === 0 && (a.x !== 0 || a.y !== 0)) {
-      const dist = (SPEED * step) / Math.hypot(a.x, a.y)
-      const pos = move(level, things, player.pos, { x: a.x * dist, y: a.y * dist })
-      playerRef.current = { pos, yaw: Math.atan2(a.x, -a.y) }
-    } else if (!paused && t === 1 && (a.x !== 0 || a.y !== 0)) {
-      const yaw = player.yaw + a.x * TURN_SPEED * step
-      const forward = facingOf(yaw)
-      const dist = -a.y * SPEED * step
-      playerRef.current = { pos: move(level, things, player.pos, { x: forward.x * dist, y: forward.y * dist }), yaw }
+    if (!paused && (t === 0 || t === 1) && (a.x !== 0 || a.y !== 0)) {
+      stride.current = Math.min(1, stride.current + step / 0.28)
+      const speed = SPEED * (1 - 0.48 * frame.load) * (1 - 0.65 * frame.load * (1 - stride.current))
+      const drift = reduced.current || !frame.load ? 0 : Math.sin(three.clock.elapsedTime * 1.7) * frame.load * 0.12
+      if (t === 0) {
+        const dist = (speed * step) / Math.hypot(a.x, a.y)
+        const pos = move(level, things, player.pos, { x: (a.x + a.y * drift) * dist, y: (a.y - a.x * drift) * dist })
+        playerRef.current = { pos, yaw: Math.atan2(a.x, -a.y) }
+      } else {
+        const yaw = player.yaw + (a.x * TURN_SPEED * (speed / SPEED) + Math.abs(a.y) * drift) * step
+        const forward = facingOf(yaw)
+        const dist = -a.y * speed * step
+        playerRef.current = { pos: move(level, things, player.pos, { x: forward.x * dist, y: forward.y * dist }), yaw }
+      }
+    } else {
+      stride.current = 0
     }
 
     const { pos, yaw } = playerRef.current
     const moved = Math.hypot(pos.x - player.pos.x, pos.y - player.pos.y)
     if (Math.floor((walked.current + moved) / STEP_LENGTH) > Math.floor(walked.current / STEP_LENGTH)) {
       const sound = level.tiles[level.map[Math.floor(pos.y)][Math.floor(pos.x)]].step
-      if (sound) playOnce(sound, 0.5)
+      if (sound) playWorld(sound, 0.5)
     }
     walked.current += moved
 
@@ -119,9 +140,9 @@ export function World({ level, things, state, playerRef, playerLook, paused, vie
     const bob = Math.abs(Math.sin((walked.current * Math.PI) / STEP_LENGTH)) * BOB + Math.sin(three.clock.elapsedTime * 1.3) * 0.006
     camera.position.set(pos.x, Math.exp(lerp(Math.log(TOP_HEIGHT), Math.log(EYE_HEIGHT), eased)) + bob * eased, pos.y)
     // Wrapped yaw so the tilt turns the short way.
-    camera.rotation.set(lerp(-Math.PI / 2, 0, eased), -Math.atan2(Math.sin(yaw), Math.cos(yaw)) * eased, 0, 'YXZ')
+    camera.rotation.set(lerp(-Math.PI / 2, -frame.nod * 0.23, eased), -Math.atan2(Math.sin(yaw), Math.cos(yaw)) * eased, 0, 'YXZ')
     skyPoints.current?.position.copy(camera.position)
-  })
+  }, -1)
 
   const ceiling = level.sky ? null : (level.ceiling ?? DEFAULT_CEILING)
   return (

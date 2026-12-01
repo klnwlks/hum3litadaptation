@@ -1,5 +1,5 @@
 import { useFrame } from '@react-three/fiber'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type RefObject } from 'react'
 import {
   Color,
   HalfFloatType,
@@ -12,6 +12,7 @@ import {
   Vector2,
   WebGLRenderTarget,
 } from 'three'
+import type { PerceptionFrame } from './perception'
 import type { Effects } from './types'
 
 const vertexShader = /* glsl */ `
@@ -35,6 +36,10 @@ uniform float uBloom;
 uniform vec3 uTint;
 uniform float uTintAmount;
 uniform float uBleed;
+uniform float uLid;
+uniform float uEcho;
+uniform float uSleep;
+uniform float uDimming;
 uniform vec2 uTexel;
 varying vec2 vUv;
 
@@ -55,6 +60,11 @@ void main() {
 
   vec2 split = (uv - 0.5) * 0.012 * uAberration;
   vec3 c = vec3(texture2D(tScene, uv + split).r, texture2D(tScene, uv).g, texture2D(tScene, uv - split).b);
+  // The late wake-up leaves a displaced edge instead of a clean picture.
+  if (uEcho > 0.0) {
+    vec2 offset = vec2(0.012, -0.006) * (0.6 + uEcho);
+    c = mix(c, texture2D(tScene, uv + offset).rgb, uEcho * 0.42);
+  }
   // Bloom: bright light bleeds into a ring of 12 taps, 3 and 7 pixels out; low threshold, since scenes are dark.
   if (uBloom > 0.0) {
     vec3 glow = vec3(0.0);
@@ -84,11 +94,18 @@ void main() {
 
   c *= 1.0 - uScanlines * 0.5 * (0.5 + 0.5 * sin(gl_FragCoord.y * 3.14159));
   c += (hash(gl_FragCoord.xy + fract(uTime) * 97.0) - 0.5) * 0.25 * uGrain;
-  c *= 1.0 - uVignette * smoothstep(0.25, 0.75, distance(vUv, vec2(0.5)));
+  c *= 1.0 - (uVignette + (1.0 - uVignette) * uSleep * 0.88) * smoothstep(0.25 - 0.18 * uSleep, 0.75 - 0.14 * uSleep, distance(vUv, vec2(0.5)));
   // Ordered dither down to 32..2 levels per channel.
   if (uDither > 0.0) {
     float steps = mix(31.0, 1.0, uDither);
     c = floor(clamp(c, 0.0, 1.0) * steps + bayer4(gl_FragCoord.xy)) / steps;
+  }
+  c *= 1.0 - uDimming;
+  if (uLid > 0.0) {
+    vec2 p = abs(vUv - 0.5);
+    float edge = p.y + 0.6 * p.x * p.x;
+    float aperture = mix(0.68, -0.08, uLid);
+    c *= 1.0 - smoothstep(aperture - 0.065, aperture + 0.065, edge);
   }
   gl_FragColor = vec4(c, 1.0);
 }`
@@ -122,6 +139,10 @@ function createPass(): Pass {
       uTint: { value: new Color() },
       uTintAmount: { value: 0 },
       uBleed: { value: 0 },
+      uLid: { value: 0 },
+      uEcho: { value: 0 },
+      uSleep: { value: 0 },
+      uDimming: { value: 0 },
       uTexel: { value: new Vector2() },
     },
     depthTest: false,
@@ -131,7 +152,7 @@ function createPass(): Pass {
   return { target, material, quad, scene: new Scene().add(quad), camera: new OrthographicCamera() }
 }
 
-export function PostFX({ effects }: { effects: Effects }) {
+export function PostFX({ effects, senses }: { effects: Effects; senses: RefObject<PerceptionFrame | null> }) {
   const passRef = useRef<Pass | null>(null)
 
   useEffect(() => {
@@ -169,7 +190,12 @@ export function PostFX({ effects }: { effects: Effects }) {
     // The shader grades in display space, so take the CSS color's numbers as they are.
     u.uTint.value.setStyle(effects.tint?.color ?? '#ffffff', LinearSRGBColorSpace)
     u.uTintAmount.value = effects.tint?.amount ?? 0
-    u.uBleed.value = effects.bleed ?? 0
+    const frame = senses.current!
+    u.uBleed.value = Math.min(1, (effects.bleed ?? 0) + 0.3 * frame.fresh)
+    u.uLid.value = frame.lid
+    u.uEcho.value = frame.echo
+    u.uSleep.value = frame.load
+    u.uDimming.value = effects.dimming ?? 0
     u.uTexel.value.set(1 / drawingBuffer.x, 1 / drawingBuffer.y)
     gl.render(pass.scene, pass.camera)
   }, 1)

@@ -9,6 +9,7 @@ import { Menu } from './Menu'
 import { TouchControls } from './TouchControls'
 import { Inventory } from './Inventory'
 import { crushes, facingOf, patrolAt, placed, resolve, shownThings, thingAhead, tileCenter, type Player } from './level'
+import { perceptionFrame, type PerceptionFrame } from './perception'
 import { PostFX } from './PostFX'
 import type { Ctx, Frames, Item, Level, Line, Look, State, Stats, View } from './types'
 import { World } from './World'
@@ -60,6 +61,8 @@ export function Game({ levels, items, start, player = DEFAULT_PLAYER, stats }: P
   // Selected item index while the menu is open.
   const [menu, setMenu] = useState<number | null>(null)
   const playerRef = useRef<Player>({ pos: tileCenter(level.spawn), yaw: Math.PI })
+  const perception = useRef<PerceptionFrame>(null)
+  perception.current ??= perceptionFrame()
   const dpr = useLowResDpr()
   const [steps, setSteps] = useState<Record<string, number>>({})
   const things = placed(shownThings(level, state), steps)
@@ -252,11 +255,13 @@ export function Game({ levels, items, start, player = DEFAULT_PLAYER, stats }: P
           playerRef={playerRef}
           playerLook={player}
           paused={dialogue !== null || fading || menu !== null}
+          perception={level.perception && resolve(level.perception, state)}
+          senses={perception}
           viewTarget={viewTarget}
           onView={(view) => setState((s) => ({ ...s, view }))}
           onTrigger={(trigger) => ctxRef.current && trigger.enter(ctxRef.current)}
         />
-        <PostFX effects={level.effects ? resolve(level.effects, state) : {}} />
+        <PostFX effects={level.effects ? resolve(level.effects, state) : {}} senses={perception} />
       </Canvas>
       {backdrop && (
         <Flipbook frames={backdrop} className="pointer-events-none absolute inset-0 h-full w-full object-contain [image-rendering:pixelated]" />

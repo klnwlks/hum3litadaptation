@@ -41,7 +41,8 @@ A level is:
 | `ceiling`  | `{ color, image?, height? }`. Seen only in 3D; `height` (default 1.5) is also the wall height. |
 | `sky`      | Color of an open sky: no ceiling is drawn and the background shows this color in 3D. `ceiling.height` still sets the wall height. Set `fog.color` to match so walls fade into it. |
 | `lighting` | `Dyn<{ ambient?, ambientColor?, player? }>`. `ambient` 0 (black) to 1 (unshaded, the default); `player` is a light carried by the player. |
-| `effects`  | `Dyn<{ vignette?, grain?, scanlines?, aberration?, wobble?, dither?, desaturate?, bloom?, tint?, bleed? }>`, each 0 to 1. `dither` reduces colors with an ordered (Bayer) pattern; `desaturate` 1 is grayscale, negative oversaturates; `bloom` makes bright light bleed into its surroundings; `tint: { color, amount }` filters the picture through a color's hue (darks stay dark); `bleed` creeps throbbing red veins in from the edges and warms everything toward red. |
+| `effects`  | `Dyn<{ vignette?, grain?, scanlines?, aberration?, wobble?, dither?, desaturate?, bloom?, tint?, bleed?, dimming? }>`, each 0 to 1. `dither` reduces colors with an ordered (Bayer) pattern; `desaturate` 1 is grayscale, negative oversaturates; `bloom` makes bright light bleed into its surroundings; `tint: { color, amount }` filters the picture through a color's hue (darks stay dark); `bleed` creeps throbbing red veins in from the edges; `dimming` darkens the entire scene. |
+| `perception` | `Dyn<{ drowsiness, cuts, fracture }>`. Drowsiness (0–1) slows movement and muffles the world. An increase in `cuts` triggers an aftermath whose intensity and duration grow with `fracture` (0–1). |
 | `fog`      | `Dyn<{ color?, distance } \| undefined>`: fades everything to `color` (default black) by `distance` tiles from the player. In top-down this reads as a vision radius. |
 | `ambience` | `Dyn<{ src, volume? } \| undefined>`: looping background sound. |
 | `triggers` | `{ at, size?, when?, enter(ctx) }[]`: `enter` fires each time the player walks into the area while `when` holds. Set a flag in `enter` and test it in `when` to fire once. |
@@ -63,7 +64,7 @@ A thing is:
 | `patrol`    | `{ every, to }`: every `every` seconds it jumps (no tweening) to the next tile in `[at, ...to]`, looping. Pauses during dialogue; a solid thing skips a jump that would land on the player. |
 | `blink`     | Seconds visible, then the same hidden, forever. Visual only: it still collides and interacts. |
 | `light`     | `Dyn<Light \| undefined>`: `{ color?, intensity?, radius?, flicker?, blink? }` (`blink`: seconds on, then the same off). |
-| `sound`     | `Dyn<{ src, volume?, radius? } \| undefined>`: looping sound that fades to silence at `radius` (default 6) and pans left/right by where it is relative to you. |
+| `sound`     | `Dyn<{ src, volume?, radius?, clear? } \| undefined>`: looping sound that fades to silence at `radius` (default 6) and pans left/right by where it is relative to you. Set `clear` for voices that should stay unmuffled. |
 
 A `Line` is a string or `{ speaker?, portrait?, image?, sound?, text, choices? }`. `portrait` is an image shown beside the text; `image` is shown large in the center of the screen above the box (a list loops; `full: true` stretches it over the whole screen); `sound` plays once when the line appears. A choice is `{ text, requires?, lines?, after? }`: `requires: (state) => boolean` hides it when false; picking it replaces the rest of the conversation with its `lines`, and its `after` runs before the thing's.
 

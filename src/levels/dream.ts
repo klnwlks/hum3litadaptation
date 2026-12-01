@@ -6,7 +6,6 @@ import { card, grayBox, ph, type Piece, type Room } from './room'
 
 // TUNE: seconds the real state shows after the cut, by song. It shrinks as numbness grows; song 7 shows nothing.
 const FLICKER_SECONDS = [0, 3, 3, 3, 1.5, 0.1, 0.1, 0]
-const FLICKER_SOUND = 'sounds/flicker.ogg' // PLACEHOLDER_AUDIO
 const REST_LETHARGY = 20 // TUNE
 
 export const flickering = (s: State) => s.flags.flicker === true
@@ -32,7 +31,7 @@ export function pair(t: Thing, real: Real, action?: string): Thing[] {
 export const twin = (dream: Piece, real: Real, action?: string): Piece => ({ ...dream, wrap: (t) => pair(t, real, action) })
 
 // Her, singing; never to him.
-export const her = (n: number, lines: Line[], extra: Partial<Piece> = {}): Piece => ({
+export const her = (n: number, lines: Line[], { sound, ...extra }: Partial<Piece> = {}): Piece => ({
   id: `e_her_0${n}`,
   color: '#c0c0c0',
   image: card(forms[n - 1].id),
@@ -41,6 +40,10 @@ export const her = (n: number, lines: Line[], extra: Partial<Piece> = {}): Piece
   height: 0.8,
   lines,
   ...extra,
+  sound: sound && ((s) => {
+    const voice = resolve(sound, s)
+    return voice && { ...voice, clear: true }
+  }),
 })
 
 // Refusing to look for the knife: the stone route, never announced.
@@ -71,6 +74,7 @@ export function songRoom({ n, missing, arrive, effects, ...room }: Song): Level 
       grain: 0.25 + num(s, 'numbness') / 200,
       aberration: flickering(s) ? 0.6 : 0,
       ...(effects && resolve(effects, s)),
+      dimming: 0.52 * ((n - 1) / 6),
     }),
     arrive: (ctx) => {
       ctx.set('song_index', n)
@@ -87,8 +91,7 @@ export function songRoom({ n, missing, arrive, effects, ...room }: Song): Level 
       const seconds = FLICKER_SECONDS[n]
       // Songs 1-3: the cut wakes him at the tree, seen from above.
       if (n <= 3) ctx.view('top')
-      if (n >= 5) ctx.play(FLICKER_SOUND)
-      // Song 6 sometimes gives only the sound.
+      // Song 6 sometimes gives only the aftermath, without a glimpse of reality.
       if (seconds > 0 && !(n === 6 && num(ctx.state, 'cuts') % 2 === 0)) ctx.set('flicker', true)
       if (seconds === 0) ctx.say([ph('prince', 'the cut does nothing; he has no way left to check what is real')])
       ctx.wait(seconds, (c) => {
