@@ -20,6 +20,8 @@ export const VIEW_KEYS: Record<string, true> = { KeyQ: true }
 
 export const MENU_KEYS: Record<string, true> = { Escape: true, KeyM: true }
 
+export const CUT_KEYS: Record<string, true> = { KeyC: true }
+
 export function useHeldKeys() {
   const held = useRef(new Set<string>())
   useEffect(() => {

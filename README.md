@@ -11,6 +11,7 @@ npm run dev
 | Arrows / WASD | Move in 8 directions | Up/Down walk, Left/Right turn |
 | Q | Tilt down into 3D | Tilt back up to top-down |
 | Esc / M | Open/close the menu (items, status); Up/Down picks an item | same |
+| C | Cut, if the level has a `cut` | same |
 | E / Space / Enter | Interact, skip typing, advance | same |
 | Up/Down or W/S (in dialogue) | Highlight a choice | same |
 
@@ -44,6 +45,7 @@ A level is:
 | `fog`      | `Dyn<{ color?, distance } \| undefined>`: fades everything to `color` (default black) by `distance` tiles from the player. In top-down this reads as a vision radius. |
 | `ambience` | `Dyn<{ src, volume? } \| undefined>`: looping background sound. |
 | `triggers` | `{ at, size?, when?, enter(ctx) }[]`: `enter` fires each time the player walks into the area while `when` holds. Set a flag in `enter` and test it in `when` to fire once. |
+| `cut`      | `(ctx) => void`, runs on the cut key (C) while no dialogue or menu is open. |
 
 A thing is:
 
@@ -65,7 +67,7 @@ A thing is:
 
 A `Line` is a string or `{ speaker?, portrait?, image?, sound?, text, choices? }`. `portrait` is an image shown beside the text; `image` is shown large in the center of the screen above the box (a list loops; `full: true` stretches it over the whole screen); `sound` plays once when the line appears. A choice is `{ text, requires?, lines?, after? }`: `requires: (state) => boolean` hides it when false; picking it replaces the rest of the conversation with its `lines`, and its `after` runs before the thing's.
 
-`ctx` has `state`, `set(flag, value)`, `give(item)`, `take(item)`, `goto(levelId, tile?)` (tile defaults to that level's `spawn`; the screen fades to black and back, pausing input), `play(src, volume?)`, `flash(color?, times?)` (hard-blinks the whole screen; default white, once), `image(frames?, seconds?)` (full-screen image under any dialogue until cleared by a no-arg call, or after `seconds`), `view('top' | '3d')` (forces the camera tilt, e.g. from a trigger), `say(lines)` (opens dialogue, replacing any open one), and `wait(seconds, fn)` (`fn` gets the ctx current when it runs; if dialogue is open when the time is up, it waits for the dialogue to close, in order).
+`ctx` has `state`, `set(flag, value)`, `give(item)`, `take(item)`, `goto(levelId, tile?)` (tile defaults to that level's `spawn`; the screen fades to black and back, pausing input), `shift(by, turn?)` (moves the player `by` tiles and turns `turn` radians at once, no fade: seamless loops between two stretches that look the same), `play(src, volume?)`, `flash(color?, times?)` (hard-blinks the whole screen; default white, once), `image(frames?, seconds?)` (full-screen image under any dialogue until cleared by a no-arg call, or after `seconds`), `view('top' | '3d')` (forces the camera tilt, e.g. from a trigger), `say(lines)` (opens dialogue, replacing any open one), and `wait(seconds, fn)` (`fn` gets the ctx current when it runs; if dialogue is open when the time is up, it waits for the dialogue to close, in order).
 
 In 3D the camera bobs with each step and sways slightly when standing still.
 

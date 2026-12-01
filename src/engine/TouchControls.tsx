@@ -49,6 +49,11 @@ export function TouchControls() {
             <circle cx="12" cy="12" r="3" />
           </svg>
         </Button>
+        <Button code="KeyC" label="Cut" className="size-12">
+          <svg viewBox="0 0 24 24" {...icon}>
+            <path d="M4 20 18 6l2 2L6 20H4zM14 10l2 2" />
+          </svg>
+        </Button>
         <Button code="KeyE" label="Interact" className="size-20 rounded-full">
           <svg viewBox="0 0 24 24" {...icon}>
             <path d="M9 11V5a2 2 0 0 1 4 0v5m0 0V8a2 2 0 0 1 4 0v4m0 0a2 2 0 0 1 4 0v4a7 7 0 0 1-7 7h-2a7 7 0 0 1-6-3.5L3 14a2 2 0 0 1 3.5-2L9 15" />

@@ -24,6 +24,8 @@ export interface Ctx {
   give(item: string): void
   take(item: string): void
   goto(level: string, at?: Vec): void
+  // Moves the player `by` tiles and turns `turn` radians at once: no fade, for seamless loops.
+  shift(by: Vec, turn?: number): void
   play(src: string, volume?: number): void
   // Forces the camera to tilt to `view`, even if the player is mid-tilt.
   view(view: View): void
@@ -178,4 +180,6 @@ export interface Level {
   ambience?: Dyn<Sound | undefined>
   fog?: Dyn<Fog | undefined>
   triggers?: Trigger[]
+  // Runs on the cut key while no dialogue or menu is open.
+  cut?: (ctx: Ctx) => void
 }

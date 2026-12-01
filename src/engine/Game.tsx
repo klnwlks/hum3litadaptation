@@ -4,7 +4,7 @@ import { playOnce, unlockAudio } from './audio'
 import { choicesOf, fullyRevealed, type Dialogue } from './dialogue'
 import { DialogueBox } from './DialogueBox'
 import { Flipbook } from './Flipbook'
-import { CHOICE_KEYS, INTERACT_KEYS, MENU_KEYS, VIEW_KEYS } from './input'
+import { CHOICE_KEYS, CUT_KEYS, INTERACT_KEYS, MENU_KEYS, VIEW_KEYS } from './input'
 import { Menu } from './Menu'
 import { TouchControls } from './TouchControls'
 import { Inventory } from './Inventory'
@@ -145,6 +145,10 @@ export function Game({ levels, items, start, player = DEFAULT_PLAYER, stats }: P
           setFading(false)
         })
       },
+      shift(by, turn = 0) {
+        const { pos, yaw } = playerRef.current
+        playerRef.current = { pos: { x: pos.x + by.x, y: pos.y + by.y }, yaw: yaw + turn }
+      },
       play: playOnce,
       view: setViewTarget,
       image(frames, seconds) {
@@ -197,6 +201,10 @@ export function Game({ levels, items, start, player = DEFAULT_PLAYER, stats }: P
       if (VIEW_KEYS[e.code] && !dialogue && !e.repeat && !level.view) {
         e.preventDefault()
         return setViewTarget((v) => (v === '3d' ? 'top' : '3d'))
+      }
+      if (CUT_KEYS[e.code] && !dialogue && !e.repeat && level.cut) {
+        e.preventDefault()
+        return level.cut(ctx)
       }
       const choices = dialogue ? choicesOf(dialogue.lines[dialogue.index], current) : []
       if (dialogue && step && choices.length > 0 && fullyRevealed(dialogue, now)) {
