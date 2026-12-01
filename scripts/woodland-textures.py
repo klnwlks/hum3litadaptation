@@ -45,6 +45,13 @@ crown(top, forest, 29).save(out / 'forest-top.png')
 crown(side, ('#20261a', '#77814d'), 13, fruit=True).save(out / 'orchard-crown.png')
 crown(side, ('#32281a', '#c4a354'), 17).save(out / 'gold-crown.png')
 
+# Tabor's overhead canopy: two silhouettes and a separate, subdued mossy floor.
+crown(top, ('#234024', '#a0bc63'), 43).save(out / 'woodland-crown-light.png')
+canopy = [(19, 19, 11, 9), (34, 24, 13, 12), (19, 38, 12, 13), (43, 43, 15, 11)]
+crown(canopy, ('#122c1a', '#63914d'), 51).save(out / 'woodland-crown-dark.png')
+ground = Image.open(out / 'leaf-litter.png').convert('L')
+ImageOps.colorize(ground, '#17261b', '#4b633a').save(out / 'woodland-floor.png')
+
 # Background tree: a single cutout, including the taper and crooked branches.
 matte = Image.new('L', size)
 draw = ImageDraw.Draw(matte)

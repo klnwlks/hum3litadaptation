@@ -1,3 +1,4 @@
+import { resolve } from '../engine/level'
 import type { Level, Thing } from '../engine/types'
 import { photo } from './room'
 
@@ -15,12 +16,24 @@ export function foliage(id: string, x: number, y: number, width: number, elevati
 export function woodland(level: Level, edge = '^'): Level {
   const { map } = level
   const things = [...level.things]
-  const ground = photo('leaf-litter')
+  const overhead = level.view === 'top'
+  const ground = photo(overhead ? 'woodland-floor' : 'leaf-litter')
   for (let y = 0; y < map.length; y++) {
     for (let x = 0; x < map[y].length; x++) {
       if (map[y][x] !== edge) continue
       const near = [map[y - 1]?.[x], map[y + 1]?.[x], map[y][x - 1], map[y][x + 1]].some((ch) => ch && ch !== edge && !level.tiles[ch].solid)
       const hash = (x * 73 + y * 193 + x * y * 31) % 101
+      if (overhead) {
+        if (hash >= (near ? 46 : 40)) continue
+        // The map controls the terrain boundary, not the shape of the canopy.
+        const sway = (x * 37 + y * 71 + x * y * 17) % 97
+        const cx = x + 0.1 + (hash % 11) * 0.08
+        const cy = y + 0.12 + (sway % 11) * 0.075
+        const width = near ? 1.65 + (sway % 13) * 0.1 : 2.4 + (sway % 17) * 0.11
+        const image = sway % 3 === 0 ? 'woodland-crown-light' : 'woodland-crown-dark'
+        things.push(foliage(`woods:${x},${y}`, cx, cy, width, 0.6, 0.55 + sway * 0.016 + hash * 0.00013, image))
+        continue
+      }
       if (hash % (near ? 2 : 3) !== 0) continue
       const id = `woods:${x},${y}`
       const cx = x + 0.32 + (hash % 5) * 0.09
@@ -42,5 +55,10 @@ export function woodland(level: Level, edge = '^'): Level {
       }
     }
   }
-  return { ...level, things, tiles: { ...level.tiles, [edge]: { color: '#26281c', image: ground, solid: true, wall: false } } }
+  return {
+    ...level,
+    things,
+    tiles: { ...level.tiles, [edge]: { color: overhead ? '#273821' : '#26281c', image: ground, solid: true, wall: false } },
+    lighting: overhead ? (s) => ({ ...resolve(level.lighting ?? {}, s), ambient: 0.22 }) : level.lighting,
+  }
 }
