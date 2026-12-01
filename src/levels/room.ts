@@ -34,7 +34,7 @@ const arrival = (id: string, arrive?: (ctx: Ctx) => void): Trigger => ({
 
 // A map letter: each 4-connected block of one letter becomes one object that size, standing on `tile` (default '.').
 // Uppercase letters default to solid, lowercase to walk-on. Ids: `id` (then `id_2`, ...) or `<room>_<letter><n>`.
-export type Piece = Omit<Thing, 'id' | 'at' | 'size'> & { id?: string; tile?: string; wrap?: (thing: Thing) => Thing }
+export type Piece = Omit<Thing, 'id' | 'at' | 'size'> & { id?: string; tile?: string; wrap?: (thing: Thing) => Thing | Thing[] }
 
 function parse(room: string, map: string[], legend: Record<string, Piece>) {
   const grid = map.map((row) => [...row])
@@ -61,13 +61,15 @@ function parse(room: string, map: string[], legend: Record<string, Piece>) {
       const n = (count[ch] = (count[ch] ?? 0) + 1)
       const { id, tile: _, wrap = (t: Thing) => t, ...rest } = piece
       things.push(
-        wrap({
-          solid: ch !== ch.toLowerCase(),
-          ...rest,
-          id: id ? (n > 1 ? `${id}_${n}` : id) : `${room}_${ch}${n}`,
-          at,
-          size: { x: Math.max(...xs) - at.x + 1, y: Math.max(...ys) - at.y + 1 },
-        }),
+        ...[
+          wrap({
+            solid: ch !== ch.toLowerCase(),
+            ...rest,
+            id: id ? (n > 1 ? `${id}_${n}` : id) : `${room}_${ch}${n}`,
+            at,
+            size: { x: Math.max(...xs) - at.x + 1, y: Math.max(...ys) - at.y + 1 },
+          }),
+        ].flat(),
       )
     }),
   )
@@ -76,7 +78,10 @@ function parse(room: string, map: string[], legend: Record<string, Piece>) {
   return { map: grid.map((row) => row.join('')), things, spawn }
 }
 
-type Room = Omit<Level, 'tiles' | 'triggers' | 'spawn' | 'things'> & {
+export type Room = Omit<Level, 'tiles' | 'triggers' | 'spawn' | 'things'> & {
+  // Added to the shared tiles.
+  tiles?: Level['tiles']
+  triggers?: Trigger[]
   // Defaults to the map's `@`.
   spawn?: Vec
   legend?: Record<string, Piece>
@@ -94,7 +99,7 @@ const EFFECTS: Effects = { vignette: 0.7, grain: 0.25, scanlines: 0.2, dither: 0
 const TOP_EFFECTS: Effects = { grain: 0.12, scanlines: 0.12, dither: 0.35, bloom: 0.35 }
 
 // Room from an ASCII map; `x` tiles run `exit` while `exitWhen` holds.
-export function grayBox({ exit, exitWhen, arrive, legend = {}, things = [], ...level }: Room): Level {
+export function grayBox({ exit, exitWhen, arrive, legend = {}, things = [], tiles, triggers = [], ...level }: Room): Level {
   const parsed = parse(level.id, level.map, legend)
   const spawn = level.spawn ?? parsed.spawn
   if (!spawn) throw new Error(`${level.id}: no spawn and no '@' in the map`)
@@ -110,8 +115,8 @@ export function grayBox({ exit, exitWhen, arrive, legend = {}, things = [], ...l
     spawn,
     things: [...parsed.things, ...things],
     effects: (s) => ({ ...EFFECTS, ...(s.view === 'top' && TOP_EFFECTS), ...(level.effects && resolve(level.effects, s)) }),
-    tiles: TILES,
-    triggers: [arrival(level.id, arrive), ...exits],
+    tiles: { ...TILES, ...tiles },
+    triggers: [arrival(level.id, arrive), ...exits, ...triggers],
   })
 }
 

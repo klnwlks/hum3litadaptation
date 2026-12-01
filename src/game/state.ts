@@ -74,6 +74,11 @@ export function vulnerable(choice: Choice): Choice {
 export const collapse = (texts: string[], lines: Line[], after?: (ctx: Ctx) => void): Choice[] =>
   texts.map((text) => ({ text, lines, after }))
 
+// Every dream action is a real action: what he did to her across the rooms, read back at the capture.
+export const dreamAction = (action: string) => (ctx: Ctx) => ctx.set(`capture:${action}`, true)
+export const dreamActions = (s: State): string[] =>
+  Object.keys(s.flags).flatMap((k) => (k.startsWith('capture:') && s.flags[k] === true ? [k.slice('capture:'.length)] : []))
+
 // Menu status. Shows the raw numbers for now; whether he sees them truthfully is open.
 export const stats = (s: State): [string, string | number][] => [
   ['Lethargy', num(s, 'lethargy')],

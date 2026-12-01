@@ -1,0 +1,100 @@
+import { resolve } from '../engine/level'
+import type { Ctx, Level, Line, State, Thing } from '../engine/types'
+import { forms } from '../game/forms'
+import { addLethargy, cut, dreamAction, inc, num, saturation, SONG_TICK_SECONDS, vulnerable } from '../game/state'
+import { card, grayBox, ph, type Piece, type Room } from './room'
+
+// TUNE: seconds the real state shows after the cut, by song. It shrinks as numbness grows; song 7 shows nothing.
+const FLICKER_SECONDS = [0, 3, 3, 3, 1.5, 0.1, 0.1, 0]
+const FLICKER_SOUND = 'sounds/flicker.ogg' // PLACEHOLDER_AUDIO
+const REST_LETHARGY = 20 // TUNE
+
+export const flickering = (s: State) => s.flags.flicker === true
+export const knifeFound = (n: number) => (s: State) => s.flags[`knife:${n}`] === true
+export const findKnife = (n: number) => (ctx: Ctx) => ctx.set(`knife:${n}`, true)
+
+export type Real = Partial<Omit<Thing, 'id' | 'at' | 'size' | 'shown'>> & Pick<Thing, 'lines'>
+
+// The thing as he sees it, and what is really at Piedras Platas: the real one shows only while the cut flickers.
+// `action` marks touching the dream one as a step of the hunt.
+export function pair(t: Thing, real: Real, action?: string): Thing[] {
+  const shown = t.shown ?? (() => true)
+  const act = action ? dreamAction(action) : undefined
+  return [
+    {
+      ...t,
+      shown: (s) => !flickering(s) && shown(s),
+      after: act ? (ctx) => (act(ctx), t.after?.(ctx)) : t.after,
+    },
+    { ...t, after: undefined, ...real, id: `${t.id}_real`, shown: (s) => flickering(s) && shown(s) },
+  ]
+}
+export const twin = (dream: Piece, real: Real, action?: string): Piece => ({ ...dream, wrap: (t) => pair(t, real, action) })
+
+// Her, singing; never to him.
+export const her = (n: number, lines: Line[], extra: Partial<Piece> = {}): Piece => ({
+  id: `e_her_0${n}`,
+  color: '#c0c0c0',
+  image: card(forms[n - 1].id),
+  glow: true,
+  elevation: 0.4,
+  height: 0.8,
+  lines,
+  ...extra,
+})
+
+// Refusing to look for the knife: the stone route, never announced.
+export const rest = (text: string) =>
+  vulnerable({ text, lines: [ph('prince', 'he rests')], after: (ctx) => addLethargy(ctx, REST_LETHARGY) })
+
+type Song = Omit<Room, 'id' | 'exit' | 'exitWhen'> & {
+  n: number
+  // Said when he reaches for a knife he hasn't found.
+  missing?: Line[]
+}
+
+// A song room: lethargy rises while she sings; the knife, once found, is the only way out.
+export function songRoom({ n, missing, arrive, effects, ...room }: Song): Level {
+  const id = `r_song_0${n}`
+  const done = `song_complete:${n}`
+  const next = n < 7 ? `r_song_0${n + 1}` : 'r_capture'
+  const tick = (ctx: Ctx) => {
+    if (ctx.state.flags.room !== id || ctx.state.flags[done]) return
+    addLethargy(ctx, forms[n - 1].lethargyPerTick)
+    ctx.wait(SONG_TICK_SECONDS, tick)
+  }
+  return grayBox({
+    ...room,
+    id,
+    effects: (s) => ({
+      desaturate: 1 - saturation(s),
+      grain: 0.25 + num(s, 'numbness') / 200,
+      aberration: flickering(s) ? 0.6 : 0,
+      ...(effects && resolve(effects, s)),
+    }),
+    arrive: (ctx) => {
+      ctx.set('song_index', n)
+      ctx.set('flicker', false)
+      ctx.wait(SONG_TICK_SECONDS, tick)
+      arrive?.(ctx)
+    },
+    cut: (ctx) => {
+      if (ctx.state.flags[done]) return
+      if (!knifeFound(n)(ctx.state)) return ctx.say(missing ?? [ph('prince', 'he reaches for the knife; his own mind has hidden it')])
+      cut(ctx)
+      inc(ctx, 'calamansi', -1)
+      ctx.set(done, true)
+      const seconds = FLICKER_SECONDS[n]
+      // Songs 1-3: the cut wakes him at the tree, seen from above.
+      if (n <= 3) ctx.view('top')
+      if (n >= 5) ctx.play(FLICKER_SOUND)
+      // Song 6 sometimes gives only the sound.
+      if (seconds > 0 && !(n === 6 && num(ctx.state, 'cuts') % 2 === 0)) ctx.set('flicker', true)
+      if (seconds === 0) ctx.say([ph('prince', 'the cut does nothing; he has no way left to check what is real')])
+      ctx.wait(seconds, (c) => {
+        c.set('flicker', false)
+        c.goto(next)
+      })
+    },
+  })
+}
