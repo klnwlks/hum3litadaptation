@@ -1,7 +1,7 @@
 import type { Trigger } from '../engine/types'
 import { collapse } from '../game/state'
 import { findKnife, her, knifeFound, rest, songRoom, twin } from './dream'
-import { ph } from './room'
+import { ph, tex } from './room'
 
 const HALL = { x: 9, y: 11 }
 // Every door leads back into the banquet hall.
@@ -15,7 +15,13 @@ const brother = (id: string) =>
 export const palace = songRoom({
   n: 5,
   view: 'top',
-  tiles: { '0': { color: '#d0d8e0', solid: true, glow: true }, '.': { color: '#5a3a3a' } },
+  tiles: {
+    '0': { color: '#d0d8e0', solid: true, glow: true },
+    '.': { color: '#5a3a3a', image: tex('<rect width="16" height="16" fill="#d8d0c0"/><rect width="8" height="8" fill="#3a3030"/><rect x="8" y="8" width="8" height="8" fill="#3a3030"/>') },
+    '#': { color: '#6a5a4a', solid: true, image: tex('<rect width="16" height="16" fill="#6a5a4a"/><rect width="16" height="2" fill="#c0a040"/><rect y="8" width="16" height="1" fill="#5a4a3a"/><rect x="8" width="1" height="8" fill="#5a4a3a"/>') },
+  },
+  // Glory in gold, already coming apart: heavy dither, split color, scanlines.
+  effects: { dither: 0.75, aberration: 0.25, scanlines: 0.3, bloom: 0.8, tint: { color: '#ffd070', amount: 0.25 } },
   lighting: { ambient: 0.35, ambientColor: '#ffd8a0' },
   map: [
     '#####################',
