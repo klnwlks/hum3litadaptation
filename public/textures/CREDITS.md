@@ -1,0 +1,28 @@
+# Textures
+
+Photo textures from [Poly Haven](https://polyhaven.com/textures), CC0 (public domain), downscaled to 64×64.
+Rebuild the 64×64 camera grade and cutouts with `sh scripts/textures.sh`.
+
+| File | Poly Haven asset |
+| --- | --- |
+| floorboards | old_wooden_floor_02 |
+| wallpaper | decrepit_wallpaper |
+| overgrowth | moss_wood |
+| parquet | herringbone_parquet |
+| plaster, painting-* | white_plaster_rough_01 |
+| bedroom-floor | old_wood_floor |
+| bedroom-wall | patterned_plaster_wall |
+| marble-checker | checkered_pavement_tiles |
+| hall-wall | plastered_stone_wall |
+| table | dark_wooden_planks |
+| leaf-litter | forest_floor |
+| trunk, trunk-face, gold-bark, forest-distant | bark_willow |
+| black-marble | dark_rock |
+| gold-bars | metal_plate |
+| sand | coast_sand_01 |
+| wet-sand | damp_beach_sand |
+| bluff | mossy_sandstone |
+| grass | sparse_grass |
+| dirt | dirt |
+| canopy, forest-crown, forest-top, forest-distant, orchard-crown, gold-crown | forest_leaves_02 |
+| rock | mossy_rock |
