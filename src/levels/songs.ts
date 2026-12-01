@@ -13,7 +13,7 @@ export const tree = grayBox({
   spawn: { x: 4, y: 6 },
   enter: [ph('prince', 'first sight: she sings to the statues, not to him')],
   things: [
-    prop('e_tree', { x: 4, y: 1 }, '#b08a20', [ph('prince', 'the golden tree')], { height: 1.4, light: { color: '#ffd060', radius: 4 } }),
+    prop('e_tree', { x: 4, y: 1 }, '#b08a20', [ph('prince', 'the golden tree')], { height: 1.4, light: { color: '#ffd060', radius: 4, intensity: 2.5 } }),
     prop('e_bird', { x: 4, y: 2 }, '#c0c0c0', [ph('song', 'she sings to the statues')], {
       image: card('e_bird'),
       elevation: 0.6,
@@ -63,7 +63,7 @@ function songRoom(form: Form) {
     // Exit is past her: leaving means walking by.
     map: ['##xxx##', '#.....#', '#.....#', '#.....#', '#.....#', '#.....#', '#######'],
     spawn: { x: 3, y: 5 },
-    effects: (s) => ({ desaturate: 1 - saturation(s), grain: num(s, 'numbness') / 100 }),
+    effects: (s) => ({ desaturate: 1 - saturation(s), grain: 0.25 + num(s, 'numbness') / 200 }),
     enter: [ph('song', `${form.id} motif`)],
     things: [
       prop(`e_anchor_0${n}`, { x: 1, y: 2 }, '#5a2a2a', [ph('prince', `the ${form.anchor}`)]),
