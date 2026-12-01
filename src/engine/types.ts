@@ -71,6 +71,8 @@ export interface Look {
   imageTop?: Frames
   // Default 8.
   fps?: number
+  // Full color regardless of light and fog: a beacon visible from anywhere.
+  glow?: boolean
 }
 
 // `name`/`desc` show in the menu; `desc` can change with the story.

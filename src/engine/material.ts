@@ -64,7 +64,11 @@ void main() {
 #endif
   // Nudge inward so wall faces sample their own (blocked) cell.
   vec2 tile = vWorld.xz - n.xz * 0.01;
+#ifdef GLOW
+  gl_FragColor = vec4(base.rgb, 1.0);
+#else
   gl_FragColor = vec4(fogged(base.rgb * lightAt(tile, n), vWorld.xz), 1.0);
+#endif
 }`
 
 const loader = new TextureLoader()
@@ -80,14 +84,17 @@ export function animateMaterials(seconds: number) {
 export function litMaterial(look: Look, mapping: Mapping): ShaderMaterial {
   const urls = look.image === undefined ? [] : [look.image].flat()
   const fps = look.fps ?? DEFAULT_FPS
-  const key = `${look.color}|${urls.join(',')}|${fps}|${mapping}`
+  const key = `${look.color}|${urls.join(',')}|${fps}|${mapping}|${look.glow ?? false}`
   const cached = materials.get(key)
   if (cached) return cached
   const material = new ShaderMaterial({
     vertexShader,
     fragmentShader,
     uniforms: { ...lightingUniforms, uColor: { value: new Color(look.color) }, uImage: { value: null } },
-    defines: mapping === 'grid' ? { GRID_UV: '' } : mapping === 'sprite' ? { SPRITE: '' } : {},
+    defines: {
+      ...(mapping === 'grid' ? { GRID_UV: '' } : mapping === 'sprite' ? { SPRITE: '' } : {}),
+      ...(look.glow ? { GLOW: '' } : {}),
+    },
     side: mapping === 'sprite' ? DoubleSide : FrontSide,
   })
   // Color until every frame has loaded; any failure keeps the color.
