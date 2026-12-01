@@ -1,44 +1,60 @@
+import type { Tile } from '../engine/types'
 import { inc } from '../game/state'
 import { findKnife, her, knifeFound, rest, songRoom, twin } from './dream'
-import { ph } from './room'
+import { ph, tex } from './room'
+
+const WALL = '#e4dccb'
+// A framed color field, hung on one side of a wall tile; tall walls hang them salon-style, one above another.
+const painting = (side: 'n' | 'e' | 's' | 'w', field: string): Tile => ({
+  color: WALL,
+  solid: true,
+  faces: { [side]: { color: field, image: tex(`<rect width="16" height="16" fill="${WALL}"/><rect x="2" y="3" width="12" height="10" fill="#b08a30"/><rect x="3" y="4" width="10" height="8" fill="${field}"/>`) } },
+})
 
 // Song 3, sheer splendor: her own song, expression for its own sake. Knife: an art tool seen as a weapon.
-// A ring of corridor, frames every third tile. The west side repeats every 6 rows: halfway down it he is
-// shifted back 6, so walking on only makes it longer and the start never comes back.
+// Gallery rooms in a ring around a closed core: south hall, east wing, north hall, then the west wing, a run of
+// identical rooms. Each doorway he passes there shifts him back one room, so the way only grows longer and the
+// start never comes back.
 export const gallery = songRoom({
   n: 3,
   view: '3d',
   tiles: {
-    '#': { color: '#cfc8b8', solid: true },
-    _: { color: '#3a3438' },
-    1: { color: '#c04040', solid: true },
-    2: { color: '#3050c0', solid: true },
+    '#': { color: WALL, solid: true },
+    _: { color: '#6a4a30', image: tex('<rect width="16" height="16" fill="#6a4a30"/><rect width="8" height="4" fill="#7a5638"/><rect x="8" y="4" width="8" height="4" fill="#7a5638"/><rect y="8" width="8" height="4" fill="#7a5638"/><rect x="8" y="12" width="8" height="4" fill="#7a5638"/>') },
+    1: painting('s', '#d03040'),
+    2: painting('n', '#2848c8'),
+    3: painting('e', '#e0a020'),
+    4: painting('w', '#20a070'),
   },
-  ceiling: { color: '#e8e0d0', height: 2 },
+  ceiling: { color: '#d8d0c0', height: 2 },
+  lighting: { ambient: 0.35, ambientColor: '#fff4e0' },
+  fog: { distance: 7 },
+  // The one room in full color: oversaturated, little grain, almost no dither.
+  effects: { desaturate: -0.5, grain: 0.08, scanlines: 0.05, dither: 0.25, bloom: 0.5 },
   map: [
-    '1##2##1##2##1',
-    '#_____Ek_H__#',
-    '#___________#',
-    '2__1##2##1__2',
-    '#__#######__#',
-    '#__#######__#',
-    '1__2#####2_P1',
-    '#__#######__#',
-    '#__#######__#',
-    '2__1#####1__2',
-    '#__#######__#',
-    '#__#######__#',
-    '1__2#####2_R1',
-    '#__#######__#',
-    '#__#######__#',
-    '2__1#####1__2',
-    '#__#######__#',
-    '#__#######__#',
-    '1__2#####2__1',
-    '#__##1##2#__#',
-    '#2#_@_______#',
-    '###B________2',
-    '##1##2##1##2#',
+    '##1##1##1##1##1####',
+    '#______Ek_H_______#',
+    '3_________________4',
+    '#_________________#',
+    '#_________________#',
+    '###_####2#2####_###',
+    '#_____#######_____#',
+    '3_____4#####3____P#',
+    '#_____#######_____4',
+    '###_#########_____#',
+    '#_____#########_###',
+    '3_____4######_____#',
+    '#_____#######____R4',
+    '###_########3_____#',
+    '#_____#######_____#',
+    '3_____4########_###',
+    '#_____#___________#',
+    '###_###___________#',
+    '#_____#____B______4',
+    '3_____4___________#',
+    '#_____#_________@_4',
+    '#######___________#',
+    '#########2##2##2###',
   ],
   legend: {
     H: her(3, [ph('song', 'her own song, for its own sake: the frames show her colors; none of them show him')], {
@@ -83,5 +99,5 @@ export const gallery = songRoom({
       { color: '#5a3a20', lines: [ph('prince', "lying at the tree's roots")] },
     ),
   },
-  triggers: [{ at: { x: 1, y: 13 }, size: { x: 2, y: 1 }, enter: (ctx) => (ctx.shift({ x: 0, y: -6 }), inc(ctx, 'gallery_laps')) }],
+  triggers: [{ at: { x: 3, y: 13 }, enter: (ctx) => (ctx.shift({ x: 0, y: -4 }), inc(ctx, 'gallery_laps')) }],
 })
