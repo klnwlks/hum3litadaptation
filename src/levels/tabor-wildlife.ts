@@ -1,9 +1,12 @@
 import { ph, tex, type Piece } from './room'
 
-const frond = '<path d="M16 16Q13 9 18 2Q20 8 16 16" fill="#376c31"/><path d="M16 16l2-12" stroke="#86ab52"/><path d="M17 12l-4-3m4 1l4-3m-4 1l-2-3m2 8l3-2" stroke="#609444"/>'
+const frond = '<path d="M16 17l2-14m-2 12 6-4m-5 2-6-4m6 2 6-4m-5 2-5-5m5 3 4-3" fill="none" stroke="#446e38" stroke-width="1.4"/><path d="M16 16l2-13" stroke="#74984e"/>'
+export const fernImages = [0, 22, 43].map((offset) => tex([0, 52, 101, 151, 207, 255, 310].map((angle, i) =>
+  `<g opacity="${i % 3 === 0 ? 0.75 : 1}" transform="rotate(${angle + offset} 16 16)">${frond}</g>`,
+).join(''), 32))
 export const treeFern: Piece = {
   color: '#39703b', height: 0.35, lines: [],
-  image: tex([0, 52, 101, 151, 207, 255, 310].map((angle) => `<g transform="rotate(${angle} 16 16)">${frond}</g>`).join(''), 32),
+  image: fernImages[0],
 }
 
 export const colasisi: Piece = {

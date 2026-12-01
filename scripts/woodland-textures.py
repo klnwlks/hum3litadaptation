@@ -46,11 +46,11 @@ crown(side, ('#20261a', '#77814d'), 13, fruit=True).save(out / 'orchard-crown.pn
 crown(side, ('#32281a', '#c4a354'), 17).save(out / 'gold-crown.png')
 
 # Tabor's overhead canopy: two silhouettes and a separate, subdued mossy floor.
-crown(top, ('#234024', '#a0bc63'), 43).save(out / 'woodland-crown-light.png')
+crown(top, ('#182d1e', '#77914b'), 43).save(out / 'woodland-crown-light.png')
 canopy = [(19, 19, 11, 9), (34, 24, 13, 12), (19, 38, 12, 13), (43, 43, 15, 11)]
-crown(canopy, ('#122c1a', '#63914d'), 51).save(out / 'woodland-crown-dark.png')
+crown(canopy, ('#0c2115', '#49743f'), 51).save(out / 'woodland-crown-dark.png')
 ground = Image.open(out / 'leaf-litter.png').convert('L')
-ImageOps.colorize(ground, '#17261b', '#4b633a').save(out / 'woodland-floor.png')
+ImageOps.colorize(ground, '#101c14', '#34492c').save(out / 'woodland-floor.png')
 # Dark blades over a photographic base. Wrap the clumps across every edge.
 grass = Image.open(out / 'grass.png').convert('L')
 detail = ImageChops.subtract(grass, grass.filter(ImageFilter.GaussianBlur(4)), offset=128)

@@ -1,6 +1,7 @@
 import { resolve } from '../engine/level'
 import type { Level, Thing } from '../engine/types'
 import { photo } from './room'
+import { fernImages, treeFern } from './tabor-wildlife'
 
 export const bark = { shape: 'trunk', color: '#584434', image: photo('trunk') } as const
 
@@ -20,11 +21,30 @@ export function woodland(level: Level, edge = '^'): Level {
   const ground = photo(overhead ? 'woodland-floor' : 'leaf-litter')
   for (let y = 0; y < map.length; y++) {
     for (let x = 0; x < map[y].length; x++) {
-      if (map[y][x] !== edge) continue
-      const near = [map[y - 1]?.[x], map[y + 1]?.[x], map[y][x - 1], map[y][x + 1]].some((ch) => ch && ch !== edge && !level.tiles[ch].solid)
+      const ch = map[y][x]
+      if (ch !== edge && !(overhead && ch === '.')) continue
       const hash = (x * 73 + y * 193 + x * y * 31) % 101
+      if (ch !== edge) {
+        const neighbors = [map[y][x - 1], map[y][x + 1], map[y - 1]?.[x], map[y + 1]?.[x]]
+        const trail = neighbors.includes(':')
+        if (hash >= (trail ? 60 : 42)) continue
+        if (!trail && !(
+          (neighbors[0] === '.' && map[y][x - 2] === ':') || (neighbors[1] === '.' && map[y][x + 2] === ':') ||
+          (neighbors[2] === '.' && map[y - 2]?.[x] === ':') || (neighbors[3] === '.' && map[y + 2]?.[x] === ':')
+        )) continue
+        if (level.things.some((t) => x >= t.at.x && x < t.at.x + (t.size?.x ?? 1) && y >= t.at.y && y < t.at.y + (t.size?.y ?? 1))) continue
+        const width = 0.74 + (hash % 9) * 0.08
+        const cx = x + 0.17 + (hash % 11) * 0.065
+        const cy = y + 0.16 + ((hash * 13) % 11) * 0.065
+        things.push({
+          ...treeFern, id: `fern:${x},${y}`, at: { x: cx - width / 2, y: cy - width / 2 },
+          size: { x: width, y: width }, image: fernImages[hash % fernImages.length], solid: false,
+        })
+        continue
+      }
+      const near = [map[y - 1]?.[x], map[y + 1]?.[x], map[y][x - 1], map[y][x + 1]].some((ch) => ch && ch !== edge && !level.tiles[ch].solid)
       if (overhead) {
-        if (hash >= (near ? 46 : 40)) continue
+        if (hash >= (near ? 61 : 62)) continue
         // The map controls the terrain boundary, not the shape of the canopy.
         const sway = (x * 37 + y * 71 + x * y * 17) % 97
         const cx = x + 0.1 + (hash % 11) * 0.08
@@ -60,7 +80,7 @@ export function woodland(level: Level, edge = '^'): Level {
     things,
     tiles: {
       ...level.tiles,
-      [edge]: { color: overhead ? '#273821' : '#26281c', image: ground, solid: true, wall: false },
+      [edge]: { color: overhead ? '#1b2b1b' : '#26281c', image: ground, solid: true, wall: false },
       ...(overhead && { '.': { ...level.tiles['.'], color: '#30522b', image: photo('tabor-grass') } }),
     },
     lighting: overhead ? (s) => {
