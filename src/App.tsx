@@ -3,5 +3,5 @@ import { items } from './items'
 import { levels } from './levels'
 
 export default function App() {
-  return <Game levels={levels} items={items} start="sample" />
+  return <Game levels={levels} items={items} start="r_title" />
 }
