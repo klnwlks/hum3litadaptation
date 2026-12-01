@@ -29,6 +29,8 @@ uniform float uAberration;
 uniform float uWobble;
 uniform float uDither;
 uniform float uDesaturate;
+uniform float uBloom;
+uniform vec2 uTexel;
 varying vec2 vUv;
 
 float hash(vec2 p) {
@@ -48,6 +50,16 @@ void main() {
 
   vec2 split = (uv - 0.5) * 0.012 * uAberration;
   vec3 c = vec3(texture2D(tScene, uv + split).r, texture2D(tScene, uv).g, texture2D(tScene, uv - split).b);
+  // Bloom: bright light bleeds into a ring of 12 taps, 3 and 7 pixels out; low threshold, since scenes are dark.
+  if (uBloom > 0.0) {
+    vec3 glow = vec3(0.0);
+    for (int i = 0; i < 12; i++) {
+      float a = float(i) * 0.5236;
+      vec2 o = vec2(cos(a), sin(a)) * uTexel * (mod(float(i), 2.0) == 0.0 ? 3.0 : 7.0);
+      glow += max(texture2D(tScene, uv + o).rgb - 0.08, 0.0);
+    }
+    c += glow * (uBloom / 6.0);
+  }
   // Target holds linear color; effects act on display values.
   c = linearToOutputTexel(vec4(c, 1.0)).rgb;
   c = mix(c, vec3(dot(c, vec3(0.299, 0.587, 0.114))), uDesaturate);
@@ -88,6 +100,8 @@ function createPass(): Pass {
       uWobble: { value: 0 },
       uDither: { value: 0 },
       uDesaturate: { value: 0 },
+      uBloom: { value: 0 },
+      uTexel: { value: new Vector2() },
     },
     depthTest: false,
     depthWrite: false,
@@ -130,6 +144,8 @@ export function PostFX({ effects }: { effects: Effects }) {
     u.uWobble.value = effects.wobble ?? 0
     u.uDither.value = effects.dither ?? 0
     u.uDesaturate.value = effects.desaturate ?? 0
+    u.uBloom.value = effects.bloom ?? 0
+    u.uTexel.value.set(1 / drawingBuffer.x, 1 / drawingBuffer.y)
     gl.render(pass.scene, pass.camera)
   }, 1)
 

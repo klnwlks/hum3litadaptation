@@ -38,7 +38,7 @@ A level is:
 | `enter`    | `Dyn<Line[]>` played every time the level loads. |
 | `ceiling`  | `{ color, image?, height? }`. Seen only in 3D; `height` (default 1.5) is also the wall height. |
 | `lighting` | `Dyn<{ ambient?, ambientColor?, player? }>`. `ambient` 0 (black) to 1 (unshaded, the default); `player` is a light carried by the player. |
-| `effects`  | `Dyn<{ vignette?, grain?, scanlines?, aberration?, wobble?, dither?, desaturate? }>`, each 0 to 1. `dither` reduces colors with an ordered (Bayer) pattern; `desaturate` 1 is grayscale. |
+| `effects`  | `Dyn<{ vignette?, grain?, scanlines?, aberration?, wobble?, dither?, desaturate?, bloom? }>`, each 0 to 1. `dither` reduces colors with an ordered (Bayer) pattern; `desaturate` 1 is grayscale; `bloom` makes bright light bleed into its surroundings. |
 | `fog`      | `Dyn<{ color?, distance } \| undefined>`: fades everything to `color` (default black) by `distance` tiles from the player. In top-down this reads as a vision radius. |
 | `ambience` | `Dyn<{ src, volume? } \| undefined>`: looping background sound. |
 | `triggers` | `{ at, size?, when?, enter(ctx) }[]`: `enter` fires each time the player walks into the area while `when` holds. Set a flag in `enter` and test it in `when` to fire once. |

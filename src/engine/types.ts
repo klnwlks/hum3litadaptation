@@ -118,6 +118,8 @@ export interface Effects {
   dither?: number
   // 1 = grayscale.
   desaturate?: number
+  // Bright light bleeds into its surroundings.
+  bloom?: number
 }
 
 export interface Thing extends Look {
