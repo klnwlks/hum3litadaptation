@@ -1,9 +1,10 @@
 import type { Trigger } from '../engine/types'
 import { addLethargy, cut, num } from '../game/state'
-import { findKnife, her, knifeFound, songRoom, twin } from './dream'
-import { ph, tex } from './room'
+import { findKnife, flickering, her, knifeFound, pair, songRoom, twin, type Real } from './dream'
+import { FLASHLIGHT, photo, ph, tex, type Piece } from './room'
+import { bark, foliage, woodland } from './woodland'
 
-const GOLD = '#a07830'
+const NIGHT = '#000000'
 const REACH_LETHARGY = 25 // TUNE
 const CENTER_LANE = 7
 
@@ -16,71 +17,72 @@ const lanes = [1, 4, 10, 13, 16].map(
   }),
 )
 
-// Tree sprites: a canopy hung with fruit over a trunk; `face` puts a man in the bark.
-const treeImage = (fruit: boolean, face: string) =>
-  tex(
-    `${fruit ? '<rect x="2" y="1" width="16" height="14" fill="#4a5a20"/><rect x="5" y="4" width="2" height="2" fill="#f0c820"/><rect x="12" y="3" width="2" height="2" fill="#f0c820"/><rect x="9" y="9" width="2" height="2" fill="#f0c820"/><rect x="4" y="11" width="2" height="2" fill="#f0c820"/><rect x="14" y="10" width="2" height="2" fill="#f0c820"/>' : '<rect x="9" y="4" width="2" height="12" fill="#4a3a2a"/><rect x="4" y="6" width="5" height="1" fill="#4a3a2a"/><rect x="11" y="8" width="5" height="1" fill="#4a3a2a"/>'}<rect x="7" y="15" width="6" height="17" fill="#5a4a2a"/><rect x="8" y="19" width="1" height="1" fill="${face}"/><rect x="11" y="19" width="1" height="1" fill="${face}"/><rect x="9" y="23" width="2" height="1" fill="${face}"/>`,
-    20,
-    32,
-  )
-const STATUE = { color: '#7a7a80', image: undefined }
+const STATUE = { color: '#7a7a80', image: undefined, shape: undefined, height: 1.1 }
 
-// Look closely and the trunks are men: he harvests his pain from the princes before him.
-const tree = twin(
-  { color: '#6a5a3a', image: treeImage(true, '#54442a'), height: 1.6, lines: [ph('prince', 'a calamansi tree, every fruit ripe; the trunk looks like a man')] },
-  { ...STATUE, height: 1.1, lines: [ph('statue_real', 'a statue')] },
+function fruitTree(dream: Omit<Piece, 'color' | 'wrap'>, real: Real): Piece {
+  return {
+    ...bark, height: 2.6, ...dream,
+    wrap: (t) => [
+      ...pair(t, real),
+      { ...foliage(`${t.id}:crown`, t.at.x + 0.5, t.at.y + 0.5, 2.7, 1.25, 1.8, 'orchard-crown'), shown: (s) => !flickering(s) },
+    ],
+  }
+}
+
+const tree = fruitTree(
+  { lines: [ph('prince', 'a calamansi tree, every fruit ripe; the trunk looks like a man')] },
+  { ...STATUE, lines: [ph('statue_real', 'a statue')] },
 )
 
 // Song 6, yellow: ripening, harvest. Knife: risk it.
-export const orchard = songRoom({
+export const orchard = woodland(songRoom({
   n: 6,
   view: '3d',
-  sky: GOLD,
-  ceiling: { color: GOLD, height: 3 },
-  fog: { color: GOLD, distance: 7 },
+  sky: NIGHT,
+  ceiling: { color: NIGHT, height: 4 },
+  fog: { color: NIGHT, distance: 10 },
   tiles: {
-    '.': { color: '#5a4a2a', image: tex('<rect width="16" height="16" fill="#5a4a2a"/><rect x="3" y="4" width="2" height="1" fill="#c0a030"/><rect x="11" y="10" width="2" height="1" fill="#8a6a20"/><rect x="7" y="13" width="1" height="1" fill="#3a2a18"/>') },
-    '#': { color: '#3a4a18', solid: true, image: tex('<rect width="16" height="16" fill="#3a4a18"/><rect x="2" y="3" width="4" height="3" fill="#4a5a20"/><rect x="9" y="9" width="5" height="4" fill="#4a5a20"/><rect x="12" y="2" width="2" height="2" fill="#f0c820"/>') },
+    '.': { color: '#5a4a2a', image: photo('leaf-litter') },
+    '#': { color: NIGHT, solid: true },
   },
-  // Golden hour in a heat haze: everything left of color goes yellow.
-  effects: { wobble: 0.2, bloom: 0.7, tint: { color: '#ffc040', amount: 0.25 } },
+  // Night among the trunks: his light finds bark, leaves and yellow fruit; everything else is black.
+  effects: { bloom: 0.4, grain: 0.3 },
+  lighting: { ambient: 0.07, player: { ...FLASHLIGHT, color: '#fff0d0', intensity: 1.15, radius: 6 } },
   map: [
     '###################',
     '#.H.....F.........#',
     '#....k....B...N...#',
     '#.................#',
-    '#..U..U..U..U..U..#',
+    '#.................#',
     '#..T..T..T..T..T..#',
-    '#..U..U..U..U..U..#',
+    '#.................#',
     '#..T..T..T..T..T..#',
-    '#..U..U..U..U..U..#',
+    '#.................#',
     '#..T..T..T..T.fT..#',
-    '#..U..U..U..U..U..#',
+    '#.................#',
     '#..T..T..T..T..T..#',
-    '#..U..U.fU..U..U..#',
+    '#.......f.........#',
     '#..T..T..T..T..T..#',
-    '#..U..U..U..U..U..#',
+    '#.................#',
     '#.fT..T..T..T..T..#',
-    '#..U..U..U..U..U..#',
+    '#.................#',
     '#..T..T..T..T..T..#',
-    '#..U..U..U..U..U..#',
+    '#.................#',
     '#..T..T..T..T..T..#',
-    '#..U..U..U..U..U..#',
+    '#.................#',
     '#..T@.T..T..T..T..#',
     '###################',
   ],
   legend: {
-    // Two letters so trees in a column stay separate.
     T: tree,
-    U: tree,
     H: her(6, [ph('song', 'ripeness, harvest: the yellow is her color before it is his tool')], { elevation: 1.2 }),
-    F: twin(
-      { id: 'e_face_tree', color: '#6a5a3a', image: treeImage(true, '#1a1008'), height: 1.8, lines: [ph('prince', 'a face in the bark')] },
+    F: fruitTree(
+      { id: 'e_face_tree', image: photo('trunk-face'), lines: [ph('prince', 'a face in the bark')] },
       { ...STATUE, lines: [ph('prince', 'his brother')] },
     ),
     N: twin(
-      { id: 'e_bare_tree', color: '#4a3a2a', image: treeImage(false, '#5a4a2a'), height: 1.6, lines: [ph('prince', 'a bare tree: no fruit, no face')] },
-      { color: '#2a2a2a', image: undefined, lines: [ph('prince', "the place where he'll stand")] },
+      { id: 'e_bare_tree', ...bark, height: 2.2, lines: [ph('prince', 'a bare tree: no fruit, no face')] },
+      { ...STATUE, color: '#2a2a2a', lines: [ph('prince', "the place where he'll stand")] },
     ),
     B: twin(
       { id: 'e_basket', color: '#8a6a3a', height: 0.4, lines: [ph('prince', 'a harvest basket')] },
@@ -123,4 +125,4 @@ export const orchard = songRoom({
     ),
   },
   triggers: lanes,
-})
+}), '#')
