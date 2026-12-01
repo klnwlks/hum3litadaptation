@@ -2,7 +2,6 @@ import { pickup } from '../engine/helpers'
 import { EQUIPMENT } from '../items'
 import { cardRoom, grayBox, ph } from './room'
 import { camp, firepit } from './tabor-camps'
-import { birdwing, bones, butterfly, colasisi, deer, hornbill, log, mountainWhiteEye, mushrooms, pig, rock, treeFern, wildflowers, withFauna } from './tabor-wildlife'
 import { bark, woodland } from './woodland'
 
 const SKY = '#0a0d1a'
