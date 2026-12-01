@@ -2,7 +2,7 @@ import { pickup } from '../engine/helpers'
 import { EQUIPMENT } from '../items'
 import { cardRoom, grayBox, ph } from './room'
 import { camp, firepit } from './tabor-camps'
-import { birdwing, colasisi, mountainWhiteEye, treeFern } from './tabor-wildlife'
+import { birdwing, colasisi, mountainWhiteEye, treeFern, withFauna } from './tabor-wildlife'
 import { bark, woodland } from './woodland'
 
 const SKY = '#0a0d1a'
@@ -15,7 +15,7 @@ export const title = cardRoom('r_title', 's01_title', [ph('legend', 'the order: 
 const puzzle = { color: '#4a4a4a', lines: [ph('system', 'optional tool puzzle')] }
 
 // An avenue of the legend: monuments face the path in pairs; above them, an empty plinth where the next pair would stand.
-export const foot = woodland(grayBox({
+export const foot = withFauna(woodland(grayBox({
   id: 'r_foot',
   view: 'top',
   sky: SKY,
@@ -63,10 +63,9 @@ export const foot = woodland(grayBox({
   },
   enter: [ph('system', 'first inventory check')],
   exit: ({ goto }) => goto('r_ascent_a'),
-}))
 
 // Easy switchbacks; her traces wait off the path for whoever wanders.
-export const ascentA = woodland(grayBox({
+export const ascentA = withFauna(woodland(grayBox({
   id: 'r_ascent_a',
   view: 'top',
   sky: SKY,
@@ -127,10 +126,9 @@ export const ascentA = woodland(grayBox({
   },
   enter: [ph('prince', 'the climb is eerily easy')],
   exit: ({ goto }) => goto('r_ascent_b'),
-}))
 
 // The path narrows toward the top; the second son got further than the eldest.
-export const ascentB = woodland(grayBox({
+export const ascentB = withFauna(woodland(grayBox({
   id: 'r_ascent_b',
   view: 'top',
   sky: SKY,
@@ -188,4 +186,3 @@ export const ascentB = woodland(grayBox({
     v: treeFern,
   },
   exit: ({ goto }) => goto('r_tree'),
-}))
