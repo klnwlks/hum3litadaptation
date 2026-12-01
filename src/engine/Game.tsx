@@ -14,7 +14,8 @@ import { World } from './World'
 
 const RENDER_LINES = 240
 const FLASH_MS = 90
-const BLINK_MS = 180
+// Each way: fade out, swap levels, fade in.
+const FADE_MS = 250
 
 const EMPTY: State = { flags: {}, items: new Set(), view: 'top' }
 const DEFAULT_PLAYER: Look = { color: '#ffffff' }
@@ -61,6 +62,7 @@ export function Game({ levels, items, start, player = DEFAULT_PLAYER }: Props) {
   const ctxRef = useRef<Ctx | null>(null)
   const timers = useRef(new Set<number>())
   const [flash, setFlash] = useState<string>()
+  const [fading, setFading] = useState(false)
   const later = (ms: number, fn: () => void) => {
     const id = window.setTimeout(() => {
       timers.current.delete(id)
@@ -124,15 +126,19 @@ export function Game({ levels, items, start, player = DEFAULT_PLAYER }: Props) {
       },
       goto(id, at) {
         const next = levelById(levels, id)
-        playerRef.current = { ...playerRef.current, pos: tileCenter(at ?? next.spawn) }
-        setLevel(next)
-        if (next.view) setViewTarget(next.view)
-        setFlash('#000000')
-        later(BLINK_MS, () => setFlash(undefined))
-        setSteps({})
-        const opened = opening(next, current)
-        dialogueOpen.current = opened !== null
-        setDialogue(opened)
+        // Holds timers until the swap; the new level's dialogue, if any, holds them after.
+        dialogueOpen.current = true
+        setFading(true)
+        later(FADE_MS, () => {
+          playerRef.current = { ...playerRef.current, pos: tileCenter(at ?? next.spawn) }
+          setLevel(next)
+          if (next.view) setViewTarget(next.view)
+          setSteps({})
+          const opened = opening(next, ctxRef.current?.state ?? current)
+          dialogueOpen.current = opened !== null
+          setDialogue(opened)
+          setFading(false)
+        })
       },
       play: playOnce,
       view: setViewTarget,
@@ -166,6 +172,7 @@ export function Game({ levels, items, start, player = DEFAULT_PLAYER }: Props) {
     const onKey = (e: KeyboardEvent) => {
       const now = performance.now()
       unlockAudio()
+      if (fading) return
       if (VIEW_KEYS[e.code] && !dialogue && !e.repeat && !level.view) {
         e.preventDefault()
         return setViewTarget((v) => (v === '3d' ? 'top' : '3d'))
@@ -194,7 +201,7 @@ export function Game({ levels, items, start, player = DEFAULT_PLAYER }: Props) {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [dialogue, items, level, levels, state, steps])
+  }, [dialogue, fading, items, level, levels, state, steps])
 
   // After the effect above, so drained timers get the fresh ctx.
   useEffect(() => {
@@ -216,7 +223,7 @@ export function Game({ levels, items, start, player = DEFAULT_PLAYER }: Props) {
           state={state}
           playerRef={playerRef}
           playerLook={player}
-          paused={dialogue !== null}
+          paused={dialogue !== null || fading}
           viewTarget={viewTarget}
           onView={(view) => setState((s) => ({ ...s, view }))}
           onTrigger={(trigger) => ctxRef.current && trigger.enter(ctxRef.current)}
@@ -227,6 +234,10 @@ export function Game({ levels, items, start, player = DEFAULT_PLAYER }: Props) {
         <Flipbook frames={backdrop} className="pointer-events-none absolute inset-0 h-full w-full object-contain [image-rendering:pixelated]" />
       )}
       {flash && <div className="pointer-events-none absolute inset-0" style={{ background: flash }} />}
+      <div
+        className="pointer-events-none absolute inset-0 bg-black transition-opacity ease-linear"
+        style={{ opacity: fading ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}
+      />
       <Inventory held={state.items} items={items} />
       <TouchControls />
       {dialogue && <DialogueBox dialogue={dialogue} choices={choicesOf(dialogue.lines[dialogue.index], state)} />}
