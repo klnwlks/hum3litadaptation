@@ -7,6 +7,7 @@ import { blinkOn, facingOf, move, PLAYER_SIZE, type Player } from './level'
 import { useLighting } from './lighting'
 import { animateMaterials, box, litMaterial, plane } from './material'
 import type { Level, Look, Side, State, Thing, Trigger, View } from './types'
+import { Proto } from './Proto'
 
 const SPEED = 4 // tiles/s
 const TURN_SPEED = 2.6 // rad/s
@@ -112,6 +113,7 @@ export function World({ level, things, state, playerRef, playerLook, paused, vie
           <ThingMesh thing={t} view={state.view} />
         </Blink>
       ))}
+      <Proto />
       <group ref={body}>
         {playerLook.image ?? playerLook.imageTop ? (
           <mesh
