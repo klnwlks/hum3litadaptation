@@ -63,6 +63,7 @@ export const foot = withFauna(woodland(grayBox({
   },
   enter: [ph('system', 'first inventory check')],
   exit: ({ goto }) => goto('r_ascent_a'),
+})), [{ piece: birdwing, weight: 3 }, { piece: colasisi, weight: 2 }, { piece: mountainWhiteEye, weight: 2 }], 0.03)
 
 // Easy switchbacks; her traces wait off the path for whoever wanders.
 export const ascentA = withFauna(woodland(grayBox({
@@ -126,6 +127,7 @@ export const ascentA = withFauna(woodland(grayBox({
   },
   enter: [ph('prince', 'the climb is eerily easy')],
   exit: ({ goto }) => goto('r_ascent_b'),
+})), [{ piece: birdwing, weight: 1 }, { piece: mountainWhiteEye, weight: 1 }], 0.012)
 
 // The path narrows toward the top; the second son got further than the eldest.
 export const ascentB = withFauna(woodland(grayBox({
@@ -186,3 +188,4 @@ export const ascentB = withFauna(woodland(grayBox({
     v: treeFern,
   },
   exit: ({ goto }) => goto('r_tree'),
+})), [{ piece: mountainWhiteEye, weight: 1 }], 0.004)
