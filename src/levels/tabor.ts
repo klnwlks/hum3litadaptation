@@ -1,6 +1,7 @@
 import { pickup } from '../engine/helpers'
 import { EQUIPMENT } from '../items'
 import { cardRoom, grayBox, ph } from './room'
+import { camp, firepit } from './tabor-camps'
 import { birdwing, colasisi, mountainWhiteEye, treeFern } from './tabor-wildlife'
 import { bark, woodland } from './woodland'
 
@@ -11,8 +12,6 @@ export const title = cardRoom('r_title', 's01_title', [ph('legend', 'the order: 
   ctx.goto('r_foot')
 })
 
-const camp = (who: string) => ({ color: '#5a3a2a', height: 0.8, lines: [ph('prince', `${who} abandoned camp`)] })
-const firepit = { color: '#3a2a20', height: 0.15, lines: [ph('prince', 'a firepit')] }
 const puzzle = { color: '#4a4a4a', lines: [ph('system', 'optional tool puzzle')] }
 
 // An avenue of the legend: monuments face the path in pairs; above them, an empty plinth where the next pair would stand.
@@ -112,7 +111,7 @@ export const ascentA = woodland(grayBox({
     '##########################',
   ],
   legend: {
-    C: { id: 'e_camp_eldest', ...camp("the eldest's") },
+    C: { id: 'e_camp_eldest', ...camp("the eldest's", false) },
     o: { id: 'e_firepit_eldest', ...firepit },
     d: { id: 'e_dropped_eldest', color: '#7a6a4a', height: 0.15, lines: [ph('prince', 'something the eldest dropped')] },
     f: { id: 'e_trace_flowers', color: '#9a5a8a', height: 0.3, lines: [ph('prince', 'flowers out of season')] },
@@ -170,7 +169,7 @@ export const ascentB = woodland(grayBox({
     '######################',
   ],
   legend: {
-    C: { id: 'e_camp_second', ...camp("the second son's") },
+    C: { id: 'e_camp_second', ...camp("the second son's", true) },
     o: { id: 'e_firepit_second', ...firepit },
     B: mountainWhiteEye,
     W: { id: 'e_carved_tree', ...bark, height: 2.8, lines: [ph('prince', 'a mark carved into a tree')] },

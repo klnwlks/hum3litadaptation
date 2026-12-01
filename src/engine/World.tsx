@@ -187,6 +187,14 @@ function ThingMesh({ thing, view }: { thing: Thing; view: View }) {
   const bottom = thing.elevation ?? 0
   const x = thing.at.x + size.x / 2
   const z = thing.at.y + size.y / 2
+  if (thing.model)
+    return (
+      <group position={[x, bottom, z]}>
+        {thing.model.map((part, index) => (
+          <mesh key={index} position={part.position} rotation={part.rotation} geometry={part.geometry} material={litMaterial(part, 'stretch')} />
+        ))}
+      </group>
+    )
   if (thing.shape === 'trunk') {
     const dx = thing.lean?.x ?? 0
     const dz = thing.lean?.y ?? 0

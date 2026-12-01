@@ -1,3 +1,5 @@
+import type { BufferGeometry } from 'three'
+
 // Map units are tiles, y grows south. In 3D, tile (x, y) is world (x, height, y).
 export type Vec = { x: number; y: number }
 
@@ -150,6 +152,12 @@ export interface Effects {
   bleed?: number
 }
 
+export interface ModelPart extends Look {
+  geometry: BufferGeometry
+  position: [number, number, number]
+  rotation?: [number, number, number]
+}
+
 export interface Thing extends Look {
   // `pickup`/`door` use it as a flag name: keep those unique across levels.
   id: string
@@ -157,6 +165,8 @@ export interface Thing extends Look {
   size?: Vec
   height?: number
   elevation?: number
+  // Meshes in tile units relative to the footprint center and base elevation.
+  model?: readonly ModelPart[]
   // A tapered, textured trunk within the thing's existing footprint.
   shape?: 'trunk'
   // For a trunk: offset of its top from its base, in tiles.
