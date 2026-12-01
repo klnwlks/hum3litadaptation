@@ -224,4 +224,5 @@ function songRoom(form: Form) {
   })
 }
 
-export const songRooms = forms.map(songRoom)
+// Songs not yet reworked into their own rooms.
+export const songRooms = forms.slice(1).map(songRoom)
