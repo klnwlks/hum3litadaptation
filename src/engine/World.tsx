@@ -1,6 +1,6 @@
 import { useFrame } from '@react-three/fiber'
 import { useRef, type ReactNode, type RefObject } from 'react'
-import type { Group, Mesh, PerspectiveCamera } from 'three'
+import { BufferGeometry, Float32BufferAttribute, type Group, type Mesh, type PerspectiveCamera, type Points } from 'three'
 import { playOnce, useSoundscape } from './audio'
 import { axes, useHeldKeys } from './input'
 import { blinkOn, facingOf, move, PLAYER_SIZE, type Player } from './level'
@@ -24,6 +24,25 @@ const DEFAULT_CEILING_HEIGHT = 1.5
 const STEP_LENGTH = 0.6 // tiles per footstep
 const BOB = 0.035
 
+// Fixed in sky directions, not map coordinates: walking doesn't move distant stars.
+const stars = (() => {
+  let seed = 17
+  const next = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32)
+  const positions: number[] = []
+  const colors: number[] = []
+  for (let i = 0; i < 420; i++) {
+    const angle = next() * 2 * Math.PI
+    const y = 0.035 + next() * 0.965
+    const radius = Math.sqrt(1 - y * y)
+    positions.push(160 * radius * Math.cos(angle), 160 * y, 160 * radius * Math.sin(angle))
+    const light = (0.17 + 0.63 * next() ** 3) * Math.min(1, y * 7)
+    colors.push(light * 0.82, light * 0.89, light)
+  }
+  return new BufferGeometry()
+    .setAttribute('position', new Float32BufferAttribute(positions, 3))
+    .setAttribute('color', new Float32BufferAttribute(colors, 3))
+})()
+
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 
 type Props = {
@@ -41,6 +60,7 @@ type Props = {
 export function World({ level, things, state, playerRef, playerLook, paused, viewTarget, onView, onTrigger }: Props) {
   const held = useHeldKeys()
   const body = useRef<Group>(null)
+  const skyPoints = useRef<Points>(null)
   const tilt = useRef(state.view === '3d' ? 1 : 0)
   const walked = useRef(0)
   const inside = useRef(new Set<Trigger>())
@@ -100,12 +120,21 @@ export function World({ level, things, state, playerRef, playerLook, paused, vie
     camera.position.set(pos.x, Math.exp(lerp(Math.log(TOP_HEIGHT), Math.log(EYE_HEIGHT), eased)) + bob * eased, pos.y)
     // Wrapped yaw so the tilt turns the short way.
     camera.rotation.set(lerp(-Math.PI / 2, 0, eased), -Math.atan2(Math.sin(yaw), Math.cos(yaw)) * eased, 0, 'YXZ')
+    skyPoints.current?.position.copy(camera.position)
   })
 
   const ceiling = level.sky ? null : (level.ceiling ?? DEFAULT_CEILING)
   return (
     <>
-      {level.sky && state.view === '3d' && <color attach="background" args={[level.sky]} />}
+      {level.sky && state.view === '3d' && (
+        <>
+          <color attach="background" args={[level.sky]} />
+          <points ref={skyPoints} frustumCulled={false}>
+            <primitive object={stars} attach="geometry" />
+            <pointsMaterial size={4.5} sizeAttenuation={false} vertexColors />
+          </points>
+        </>
+      )}
       {level.map.flatMap((row, y) =>
         [...row].map((ch, x) => (
           <TileMesh key={`${x},${y}`} x={x} y={y} tile={level.tiles[ch]} ceiling={ceiling} height={ceilingHeight} />
