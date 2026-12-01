@@ -77,6 +77,8 @@ export interface Look {
   fps?: number
   // Full color regardless of light and fog: a beacon visible from anywhere.
   glow?: boolean
+  // Adds the surface's own color to its lighting, while keeping fog and shadows.
+  emission?: number
 }
 
 // `name`/`desc` show in the menu; `desc` can change with the story.

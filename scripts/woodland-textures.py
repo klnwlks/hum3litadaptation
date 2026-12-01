@@ -10,6 +10,10 @@ leaves = Image.open(out / 'canopy.png').convert('RGB')
 bark = Image.open(out / 'trunk.png').convert('RGB')
 size = leaves.size
 
+# Keep the willow grain but grade its highlights from antique brass to pale gold.
+gold_grain = ImageOps.autocontrast(bark.convert('L'), cutoff=2)
+ImageOps.colorize(gold_grain, '#513313', '#ecc36b', mid='#a67732').save(out / 'gold-bark.png')
+
 
 def crown(clumps, tones, seed, fruit=False):
     rng = Random(seed)

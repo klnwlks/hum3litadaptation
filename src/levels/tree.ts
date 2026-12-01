@@ -1,7 +1,8 @@
 import type { Level, Line, Thing } from '../engine/types'
 import { addLethargy, SAVE_LETHARGY } from '../game/state'
-import { card, grayBox, ph, photo, type Piece } from './room'
-import { bark, foliage, woodland } from './woodland'
+import { goldenCanopy, goldenTreeModel } from './golden-tree'
+import { card, grayBox, ph, type Piece } from './room'
+import { woodland } from './woodland'
 
 const NIGHT = '#0a0d1a'
 // Outdoors: open night sky, taller rock walls, fog fading into the sky.
@@ -13,12 +14,6 @@ const statue = (lines: Line[], id?: string): Piece => ({
   height: 1.1,
   lines,
   wrap: (t: Thing) => ({ ...t, after: ({ set }) => set(`statues_listened:${t.id}`, true) }),
-})
-
-const gold = { ...bark, image: photo('gold-bark'), glow: true }
-const bough = (id: string, x: number, y: number, elevation: number, dx: number, dy: number, height: number): Thing => ({
-  ...gold, id, at: { x: x - 0.4, y: y - 0.4 }, size: { x: 0.8, y: 0.8 },
-  elevation, height, lean: { x: dx, y: dy }, solid: false, lines: [],
 })
 
 // The clearing: statues ring the tree as her audience; the tree glows through the fog like a lighthouse.
@@ -58,8 +53,8 @@ export const tree = woodland(grayBox({
   legend: {
     Y: {
       id: 'e_tree',
-      ...gold,
-      height: 4.7,
+      color: '#ab883d',
+      model: goldenTreeModel,
       light: { color: '#ffe0a4', radius: 10, intensity: 1.45 },
       lines: [ph('prince', 'the golden tree')],
     },
@@ -94,12 +89,12 @@ export const tree = woodland(grayBox({
     },
   },
   things: [
-    bough('e_tree_bough_left', 13.3, 11.6, 2.15, -2, -0.3, 1.65),
-    bough('e_tree_bough_right', 13.6, 11.3, 2.5, 1.8, -1.15, 1.3),
-    bough('e_tree_bough_front', 13.45, 11.7, 2.85, -0.15, 1.1, 1.65),
-    foliage('e_tree_crown_left', 11.4, 11.4, 5.6, 2.4, 3, 'gold-crown'),
-    foliage('e_tree_crown_right', 15.1, 10, 5.3, 2.65, 2.9, 'gold-crown'),
-    foliage('e_tree_crown_high', 13.4, 12.4, 6, 3.1, 3.3, 'gold-crown'),
+    ...goldenCanopy,
+    // Grazing light picks out the flutes and buttress roots instead of flattening the bark with glow.
+    { id: 'e_tree_bark_light', at: { x: 15.3, y: 13.7 }, color: '#000000', model: [], solid: false, lines: [],
+      light: { color: '#ffc785', radius: 7, intensity: 1.65 } },
+    { id: 'e_tree_crown_fill', at: { x: 10.8, y: 8.8 }, color: '#000000', model: [], solid: false, lines: [],
+      light: { color: '#f3cd83', radius: 7.5, intensity: 1.45 } },
   ],
   enter: [ph('prince', 'first sight: she sings to the statues, not to him')],
 }))

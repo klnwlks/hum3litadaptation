@@ -56,5 +56,4 @@ done
 # Bark wraps all the way around the trunk. Put the face on its south-facing side (u=0.5).
 texture trunk bark_willow
 texture trunk-face bark_willow "drawbox=x=26:y=24:w=4:h=5:color=black@0.38:t=fill,drawbox=x=34:y=23:w=4:h=5:color=black@0.38:t=fill,drawbox=x=30:y=32:w=3:h=6:color=black@0.3:t=fill"
-texture gold-bark bark_willow "colorchannelmixer=rr=1.12:gg=0.87:bb=0.57,eq=brightness=0.045"
 python3 scripts/woodland-textures.py "$OUT"

@@ -35,6 +35,7 @@ void main() {
 
 const fragmentShader = /* glsl */ `
 uniform vec3 uColor;
+uniform float uEmission;
 uniform sampler2D uImage;
 varying vec3 vWorld;
 varying vec3 vNormal;
@@ -68,7 +69,7 @@ void main() {
 #ifdef GLOW
   gl_FragColor = vec4(base.rgb, 1.0);
 #else
-  gl_FragColor = vec4(fogged(base.rgb * lightAt(tile, n), vWorld.xz), 1.0);
+  gl_FragColor = vec4(fogged(base.rgb * (lightAt(tile, n) + uEmission), vWorld.xz), 1.0);
 #endif
 }`
 
@@ -85,13 +86,14 @@ export function animateMaterials(seconds: number) {
 export function litMaterial(look: Look, mapping: Mapping): ShaderMaterial {
   const urls = look.image === undefined ? [] : [look.image].flat()
   const fps = look.fps ?? DEFAULT_FPS
-  const key = `${look.color}|${urls.join(',')}|${fps}|${mapping}|${look.glow ?? false}`
+  const emission = look.emission ?? 0
+  const key = `${look.color}|${urls.join(',')}|${fps}|${mapping}|${look.glow ?? false}|${emission}`
   const cached = materials.get(key)
   if (cached) return cached
   const material = new ShaderMaterial({
     vertexShader,
     fragmentShader,
-    uniforms: { ...lightingUniforms, uColor: { value: new Color(look.color) }, uImage: { value: null } },
+    uniforms: { ...lightingUniforms, uColor: { value: new Color(look.color) }, uImage: { value: null }, uEmission: { value: emission } },
     defines: {
       ...(mapping === 'grid' ? { GRID_UV: '' } : mapping === 'sprite' ? { SPRITE: '' } : {}),
       ...(look.glow ? { GLOW: '' } : {}),
