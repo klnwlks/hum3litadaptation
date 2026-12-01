@@ -13,9 +13,9 @@ export const card = (label: string, color = '#3a3a3a') =>
   )}`
 
 const TILES: Level['tiles'] = {
-  '#': { color: '#3a3a3a', solid: true },
-  '.': { color: '#161616' },
-  x: { color: '#4a4a20' },
+  '#': { color: '#4a443c', solid: true },
+  '.': { color: '#2c2620' },
+  x: { color: '#8a7a3a' },
 }
 
 // Covers the whole room and sets the `room` flag, so it fires once per visit, when the player is placed.
@@ -35,9 +35,11 @@ type Room = Omit<Level, 'tiles' | 'triggers'> & {
   arrive?: (ctx: Ctx) => void
 }
 
-// TUNE: the shared look. First person is near-black outside the torch.
+// TUNE: the shared look. Both views are dark outside the torch; top-down keeps a little ambient to read the room.
 const TORCH: Light = { color: '#ffb060', intensity: 1.3, radius: 4.5, flicker: 0.35 }
 const EFFECTS: Effects = { vignette: 0.7, grain: 0.25, scanlines: 0.2, dither: 0.6, bloom: 0.8 }
+// Grain and dither crawl over the void around a top-down room; bloom blows out the player.
+const TOP_EFFECTS: Effects = { grain: 0.12, scanlines: 0.12, dither: 0.35, bloom: 0.35 }
 
 // Gray-box room; `x` tiles run `exit` while `exitWhen` holds.
 export function grayBox({ exit, exitWhen, arrive, ...level }: Room): Level {
@@ -46,10 +48,10 @@ export function grayBox({ exit, exitWhen, arrive, ...level }: Room): Level {
   )
   return defineLevel({
     ceiling: { color: '#0d0d10', height: 1.5 },
-    lighting: (s) => (s.view === '3d' ? { ambient: 0.03, player: TORCH } : { ambient: 0.3, player: { radius: 4 } }),
+    lighting: (s) => ({ ambient: s.view === '3d' ? 0.03 : 0.12, player: s.view === '3d' ? TORCH : { ...TORCH, radius: 5.5 } }),
     fog: (s) => (s.view === '3d' ? { distance: 6.5 } : { distance: 11 }),
     ...level,
-    effects: (s) => ({ ...EFFECTS, ...(level.effects && resolve(level.effects, s)) }),
+    effects: (s) => ({ ...EFFECTS, ...(s.view === 'top' && TOP_EFFECTS), ...(level.effects && resolve(level.effects, s)) }),
     tiles: TILES,
     triggers: [arrival(level.id, arrive), ...exits],
   })
