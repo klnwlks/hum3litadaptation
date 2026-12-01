@@ -1,7 +1,7 @@
 import type { Thing, Trigger } from '../engine/types'
 import { dreamAction, num } from '../game/state'
 import { findKnife, her, songRoom } from './dream'
-import { card, ph } from './room'
+import { card, ph, tex } from './room'
 
 const C = 10
 const LIGHT = '#f0d080'
@@ -49,7 +49,12 @@ const closing = RINGS.map(
 export const cage = songRoom({
   n: 7,
   view: '3d',
-  tiles: { '.': { color: '#3a3220' }, '#': { color: '#c0a050', solid: true } },
+  tiles: {
+    '.': { color: '#3a3220', image: tex('<rect width="16" height="16" fill="#2a2418"/><rect width="16" height="1" fill="#a08840"/><rect width="1" height="16" fill="#a08840"/>') },
+    '#': { color: '#c0a050', solid: true, glow: true, image: tex('<rect width="16" height="16" fill="#2a2418"/><rect x="1" width="2" height="16" fill="#f0d080"/><rect x="7" width="2" height="16" fill="#f0d080"/><rect x="13" width="2" height="16" fill="#f0d080"/>') },
+  },
+  // The most beautiful room: gold bloom, closing in at the edges as he walks inward.
+  effects: (s) => ({ bloom: 1, dither: 0.3, tint: { color: '#ffd060', amount: 0.35 }, vignette: 0.4 + 0.15 * num(s, 'cage_ring') }),
   ceiling: { color: '#f0e0a0', height: 4, glow: true },
   lighting: { ambient: 0.4, ambientColor: '#ffe0a0' },
   fog: (s) => ({ color: '#f0e0a0', distance: 10 - 2 * num(s, 'cage_ring') }),

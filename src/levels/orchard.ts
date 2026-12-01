@@ -1,7 +1,7 @@
 import type { Trigger } from '../engine/types'
 import { addLethargy, cut, num } from '../game/state'
 import { findKnife, her, knifeFound, songRoom, twin } from './dream'
-import { ph } from './room'
+import { ph, tex } from './room'
 
 const GOLD = '#a07830'
 const REACH_LETHARGY = 25 // TUNE
@@ -16,10 +16,19 @@ const lanes = [1, 4, 10, 13, 16].map(
   }),
 )
 
+// Tree sprites: a canopy hung with fruit over a trunk; `face` puts a man in the bark.
+const treeImage = (fruit: boolean, face: string) =>
+  tex(
+    `${fruit ? '<rect x="2" y="1" width="16" height="14" fill="#4a5a20"/><rect x="5" y="4" width="2" height="2" fill="#f0c820"/><rect x="12" y="3" width="2" height="2" fill="#f0c820"/><rect x="9" y="9" width="2" height="2" fill="#f0c820"/><rect x="4" y="11" width="2" height="2" fill="#f0c820"/><rect x="14" y="10" width="2" height="2" fill="#f0c820"/>' : '<rect x="9" y="4" width="2" height="12" fill="#4a3a2a"/><rect x="4" y="6" width="5" height="1" fill="#4a3a2a"/><rect x="11" y="8" width="5" height="1" fill="#4a3a2a"/>'}<rect x="7" y="15" width="6" height="17" fill="#5a4a2a"/><rect x="8" y="19" width="1" height="1" fill="${face}"/><rect x="11" y="19" width="1" height="1" fill="${face}"/><rect x="9" y="23" width="2" height="1" fill="${face}"/>`,
+    20,
+    32,
+  )
+const STATUE = { color: '#7a7a80', image: undefined }
+
 // Look closely and the trunks are men: he harvests his pain from the princes before him.
 const tree = twin(
-  { color: '#6a5a3a', height: 1.6, lines: [ph('prince', 'a calamansi tree, every fruit ripe; the trunk looks like a man')] },
-  { color: '#7a7a80', height: 1.1, lines: [ph('statue_real', 'a statue')] },
+  { color: '#6a5a3a', image: treeImage(true, '#54442a'), height: 1.6, lines: [ph('prince', 'a calamansi tree, every fruit ripe; the trunk looks like a man')] },
+  { ...STATUE, height: 1.1, lines: [ph('statue_real', 'a statue')] },
 )
 
 // Song 6, yellow: ripening, harvest. Knife: risk it.
@@ -29,10 +38,15 @@ export const orchard = songRoom({
   sky: GOLD,
   ceiling: { color: GOLD, height: 3 },
   fog: { color: GOLD, distance: 7 },
-  tiles: { '.': { color: '#5a4a2a' } },
+  tiles: {
+    '.': { color: '#5a4a2a', image: tex('<rect width="16" height="16" fill="#5a4a2a"/><rect x="3" y="4" width="2" height="1" fill="#c0a030"/><rect x="11" y="10" width="2" height="1" fill="#8a6a20"/><rect x="7" y="13" width="1" height="1" fill="#3a2a18"/>') },
+    '#': { color: '#3a4a18', solid: true, image: tex('<rect width="16" height="16" fill="#3a4a18"/><rect x="2" y="3" width="4" height="3" fill="#4a5a20"/><rect x="9" y="9" width="5" height="4" fill="#4a5a20"/><rect x="12" y="2" width="2" height="2" fill="#f0c820"/>') },
+  },
+  // Golden hour in a heat haze: everything left of color goes yellow.
+  effects: { wobble: 0.2, bloom: 0.7, tint: { color: '#ffc040', amount: 0.35 } },
   map: [
     '###################',
-    '#.H....FF.........#',
+    '#.H.....F.........#',
     '#....k....B...N...#',
     '#.................#',
     '#..U..U..U..U..U..#',
@@ -61,12 +75,12 @@ export const orchard = songRoom({
     U: tree,
     H: her(6, [ph('song', 'ripeness, harvest: the yellow is her color before it is his tool')], { elevation: 1.2 }),
     F: twin(
-      { id: 'e_face_tree', color: '#6a5a3a', height: 1.8, lines: [ph('prince', 'a face in the bark')] },
-      { color: '#7a7a80', lines: [ph('prince', 'his brother')] },
+      { id: 'e_face_tree', color: '#6a5a3a', image: treeImage(true, '#1a1008'), height: 1.8, lines: [ph('prince', 'a face in the bark')] },
+      { ...STATUE, lines: [ph('prince', 'his brother')] },
     ),
     N: twin(
-      { id: 'e_bare_tree', color: '#4a3a2a', height: 1.6, lines: [ph('prince', 'a bare tree: no fruit, no face')] },
-      { color: '#2a2a2a', lines: [ph('prince', "the place where he'll stand")] },
+      { id: 'e_bare_tree', color: '#4a3a2a', image: treeImage(false, '#5a4a2a'), height: 1.6, lines: [ph('prince', 'a bare tree: no fruit, no face')] },
+      { color: '#2a2a2a', image: undefined, lines: [ph('prince', "the place where he'll stand")] },
     ),
     B: twin(
       { id: 'e_basket', color: '#8a6a3a', height: 0.4, lines: [ph('prince', 'a harvest basket')] },

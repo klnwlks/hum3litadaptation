@@ -13,9 +13,9 @@ export const card = (label: string, color = '#3a3a3a') =>
     `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240"><rect width="320" height="240" fill="${color}"/><text x="160" y="124" fill="#ddd" font-family="monospace" font-size="14" text-anchor="middle">${label}</text></svg>`,
   )}`
 
-// Pixel texture from SVG shapes on a `size` square: tiles repeat it once per tile.
-export const tex = (shapes: string, size = 16) =>
-  `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" shape-rendering="crispEdges">${shapes}</svg>`)}`
+// Pixel texture from SVG shapes on a `w` by `h` canvas: tiles repeat it once per tile, sprites stretch it.
+export const tex = (shapes: string, w = 16, h = w) =>
+  `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" shape-rendering="crispEdges">${shapes}</svg>`)}`
 
 const TILES: Level['tiles'] = {
   '#': { color: '#4a443c', solid: true },
