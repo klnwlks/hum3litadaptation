@@ -1,7 +1,7 @@
 import type { Thing } from '../engine/types'
 import { inc, num } from '../game/state'
 import { findKnife, her, knifeFound, rest, songRoom, twin } from './dream'
-import { ph } from './room'
+import { ph, tex } from './room'
 
 const DUSK = '#5a3a50'
 const WATER = '#3a5a78'
@@ -27,7 +27,14 @@ export const shore = songRoom({
   sky: DUSK,
   ceiling: { color: DUSK, height: 3 },
   fog: { color: DUSK, distance: 7 },
-  tiles: { ',': { color: '#a08a68' }, '~': { color: WATER }, ';': { color: DUSK, solid: true } },
+  // Warm dusk, water shimmering, the low sun blooming.
+  effects: { wobble: 0.35, bloom: 0.9, vignette: 0.6, tint: { color: '#ff9a70', amount: 0.25 } },
+  tiles: {
+    ',': { color: '#a08a68', image: tex('<rect width="16" height="16" fill="#a08a68"/><rect x="1" y="4" width="6" height="1" fill="#b49c78"/><rect x="9" y="11" width="5" height="1" fill="#b49c78"/><rect x="4" y="13" width="1" height="1" fill="#8a7456"/>') },
+    '~': { color: WATER, image: tex(`<rect width="16" height="16" fill="${WATER}"/><rect x="2" y="5" width="4" height="1" fill="#6a8aa8"/><rect x="10" y="12" width="4" height="1" fill="#6a8aa8"/><rect x="8" y="2" width="2" height="1" fill="#e0a080"/>`) },
+    // The horizon: glows so it reads as sky, not wall.
+    ';': { color: DUSK, solid: true, glow: true },
+  },
   map: [
     ';;;;;;;;;;;;;;;;;',
     ';~~~~~~~H~~~~~~~;',

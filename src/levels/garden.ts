@@ -1,7 +1,7 @@
 import type { Thing, Trigger, Vec } from '../engine/types'
 import { inc, num } from '../game/state'
 import { findKnife, her, knifeFound, rest, songRoom, twin } from './dream'
-import { card, ph } from './room'
+import { card, ph, tex } from './room'
 
 // The garden runs north: each doorway grows shut once he is two rows past it.
 const MAP = [
@@ -33,6 +33,7 @@ const blooms = cells.map(
     height: 0.1,
     solid: false,
     color: '#c06080',
+    image: tex('<rect x="3" y="3" width="3" height="3" fill="#e07aa0"/><rect x="4" y="4" width="1" height="1" fill="#ffe080"/><rect x="10" y="8" width="3" height="3" fill="#c090e0"/><rect x="11" y="9" width="1" height="1" fill="#ffe080"/><rect x="5" y="11" width="3" height="3" fill="#ffffff"/><rect x="6" y="12" width="1" height="1" fill="#ffe080"/>'),
     shown: (s) => s.flags[`bloom:${key(c)}`] === true,
     lines: [],
   }),
@@ -53,13 +54,20 @@ const steps = cells.map(
 export const garden = songRoom({
   n: 2,
   view: 'top',
-  tiles: { '=': { color: '#6a5038' } },
+  tiles: {
+    '=': { color: '#6a5038', image: tex('<rect width="16" height="16" fill="#6a5038"/><rect y="7" width="16" height="1" fill="#4a3826"/><rect x="5" width="1" height="7" fill="#4a3826"/><rect x="12" y="8" width="1" height="8" fill="#4a3826"/><rect x="9" y="3" width="1" height="2" fill="#4a8a3a"/><rect x="2" y="11" width="1" height="2" fill="#4a8a3a"/>') },
+    '#': { color: '#7a6a5a', solid: true, image: tex('<rect width="16" height="16" fill="#7a6a5a"/><rect x="3" width="1" height="16" fill="#6a8a4a"/><rect x="4" y="5" width="2" height="1" fill="#6a8a4a"/><rect x="11" width="1" height="16" fill="#6a8a4a"/><rect x="9" y="10" width="2" height="1" fill="#6a8a4a"/>') },
+  },
+  // Spring: everything blooms and turns pink at the edges.
+  effects: { bloom: 1, desaturate: -0.25, dither: 0.4, tint: { color: '#ff90c0', amount: 0.15 } },
+  lighting: { ambient: 0.5, ambientColor: '#fff0f4' },
   map: MAP,
   legend: {
     O: {
       id: 'e_overgrowth',
       tile: '=',
       color: '#3a6a3a',
+      image: tex('<rect width="16" height="16" fill="#2a5a2a"/><rect x="2" y="1" width="3" height="14" fill="#3a7a3a"/><rect x="9" y="3" width="4" height="12" fill="#3a7a3a"/><rect x="4" y="6" width="2" height="2" fill="#e07aa0"/><rect x="11" y="10" width="2" height="2" fill="#e07aa0"/>'),
       lines: [ph('prince', 'the way he came is grown over')],
       wrap: (t) => ({ ...t, shown: (s) => s.flags[`seal:${key(t.at)}`] === true }),
     },
