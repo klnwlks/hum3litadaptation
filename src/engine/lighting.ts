@@ -152,6 +152,8 @@ vec3 lightAt(vec2 tile, vec3 normal) {
     vec2 from = inWall ? clamp(light, vec2(own) + 0.001, vec2(own) + 0.999) : tile;
     sum += uLightColor[i] * falloff * falloff * facing * visible(from, light);
   }
+  // Wall tops read lighter than their sides, so walls look like solid blocks from above.
+  if (inWall && normal.y > 0.5) sum = sum * 1.8 + 0.05;
   return sum;
 }
 `

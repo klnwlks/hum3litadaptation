@@ -11,9 +11,9 @@ import type { Level, Look, Side, State, Thing, Trigger, View } from './types'
 const SPEED = 4 // tiles/s
 const TURN_SPEED = 2.6 // rad/s
 const TILT_SECONDS = 0.9
-// Narrow FOV from far above reads as a flat map.
-const TOP_FOV = 10
-const TOP_HEIGHT = 8 / Math.tan(((TOP_FOV / 2) * Math.PI) / 180) // ~16 tiles tall
+// Wide enough that wall sides show away from the player (perspective), narrow enough to still read as a map.
+const TOP_FOV = 45
+const TOP_HEIGHT = 8 / Math.tan(((TOP_FOV / 2) * Math.PI) / 180) // ~19 tiles up; frames 16 tiles at floor level
 const EYE_FOV = 70
 const EYE_HEIGHT = 0.5
 const PLAYER_HEIGHT = 0.6
