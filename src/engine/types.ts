@@ -131,7 +131,7 @@ export interface Effects {
   desaturate?: number
   // Bright light bleeds into its surroundings.
   bloom?: number
-  // Grades the picture toward `color`, keeping its light and dark.
+  // A color filter toward `color`'s hue: whites take the hue, darks stay dark.
   tint?: { color: string; amount: number }
   // Red seeps in from the edges in veins, throbbing like a pulse; near 1 the whole picture runs red.
   bleed?: number

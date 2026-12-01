@@ -69,7 +69,8 @@ void main() {
   c = linearToOutputTexel(vec4(c, 1.0)).rgb;
   float luma = dot(c, vec3(0.299, 0.587, 0.114));
   c = mix(c, vec3(luma), uDesaturate);
-  c = mix(c, uTint * (0.2 + luma * 1.6), uTintAmount);
+  // Tint: a color filter at the tint's hue (brightest channel kept at 1), so darks stay dark.
+  c = mix(c, c * uTint / max(max(uTint.r, uTint.g), max(uTint.b, 0.001)), uTintAmount);
   // Bleed: veins of red creep in from the edges on a slow pulse, and the rest of the picture warms toward red.
   if (uBleed > 0.0) {
     vec2 p = vUv - 0.5;
