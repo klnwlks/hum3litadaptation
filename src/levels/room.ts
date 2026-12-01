@@ -17,14 +17,21 @@ export const card = (label: string, color = '#3a3a3a') =>
 export const tex = (shapes: string, w = 16, h = w) =>
   `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" shape-rendering="crispEdges">${shapes}</svg>`)}`
 
+// Photo textures (public/textures, CC0), crushed to 64×64: see CREDITS.md there.
+export const photo = (name: string) => `/textures/${name}.png`
+
+// Outdoors on Tabor: rock, forest, grass, dirt paths and a night stream.
 const TILES: Level['tiles'] = {
-  '#': { color: '#4a443c', solid: true },
-  '^': { color: '#2a4630', solid: true },
-  '.': { color: '#2c2620' },
-  ':': { color: '#5e4e36' },
-  '~': { color: '#24405a' },
+  '#': { color: '#4a443c', solid: true, image: photo('rock') },
+  '^': { color: '#2a4630', solid: true, image: photo('canopy') },
+  '.': { color: '#2c2620', image: photo('grass') },
+  ':': { color: '#5e4e36', image: photo('dirt') },
+  '~': { color: '#24405a', water: { color: '#16283a', sky: '#0a0d1a', waves: 0.7 } },
   x: { color: '#8a7a3a' },
 }
+
+// A cold handheld light for the dream rooms; the default torch is for the real mountain.
+export const FLASHLIGHT: Light = { color: '#f2ece0', intensity: 1.5, radius: 5.5, flicker: 0.04 }
 
 // Covers the whole room and sets the `room` flag, so it fires once per visit, when the player is placed.
 const arrival = (id: string, arrive?: (ctx: Ctx) => void): Trigger => ({

@@ -1,7 +1,7 @@
 import type { Trigger } from '../engine/types'
 import { collapse } from '../game/state'
 import { findKnife, her, knifeFound, rest, songRoom, twin } from './dream'
-import { ph, tex } from './room'
+import { FLASHLIGHT, photo, ph } from './room'
 
 const HALL = { x: 9, y: 11 }
 // Every door leads back into the banquet hall.
@@ -17,12 +17,12 @@ export const palace = songRoom({
   view: 'top',
   tiles: {
     '0': { color: '#d0d8e0', solid: true, glow: true },
-    '.': { color: '#5a3a3a', image: tex('<rect width="16" height="16" fill="#d8d0c0"/><rect width="8" height="8" fill="#3a3030"/><rect x="8" y="8" width="8" height="8" fill="#3a3030"/>') },
-    '#': { color: '#6a5a4a', solid: true, image: tex('<rect width="16" height="16" fill="#6a5a4a"/><rect width="16" height="2" fill="#c0a040"/><rect y="8" width="16" height="1" fill="#5a4a3a"/><rect x="8" width="1" height="8" fill="#5a4a3a"/>') },
+    '.': { color: '#5a3a3a', image: photo('marble-checker') },
+    '#': { color: '#6a5a4a', solid: true, image: photo('hall-wall') },
   },
-  // Glory in crimson, already coming apart: heavy dither, split color, scanlines.
-  effects: { dither: 0.75, aberration: 0.25, scanlines: 0.3, bloom: 0.8, tint: { color: '#ff5070', amount: 0.4 } },
-  lighting: { ambient: 0.4, ambientColor: '#ffe0e0' },
+  // Glory by candlelight, already coming apart: heavy dither, split color, scanlines.
+  effects: { dither: 0.75, aberration: 0.25, scanlines: 0.3, bloom: 0.8, tint: { color: '#ff5070', amount: 0.25 } },
+  lighting: { ambient: 0.1, ambientColor: '#ffd0b0', player: { ...FLASHLIGHT, intensity: 0.9, radius: 5 } },
   map: [
     '#####################',
     '########...##########',
@@ -41,7 +41,15 @@ export const palace = songRoom({
     '#####################',
   ],
   legend: {
-    T: { id: 'e_feast_table', color: '#7a5a30', height: 0.6, lines: [ph('prince', 'a feast in his honor')] },
+    T: {
+      id: 'e_feast_table',
+      color: '#7a5a30',
+      image: photo('table'),
+      height: 0.6,
+      // The candles down the table: the hall's only light.
+      light: { color: '#ffb070', intensity: 1.6, radius: 7, flicker: 0.3 },
+      lines: [ph('prince', 'a feast in his honor')],
+    },
     F: twin(
       { id: 'e_father', color: '#c0a060', height: 0.9, lines: [ph('prince', 'his father, healed, offers his hand in thanks')] },
       { color: '#5a3a20', lines: [ph('prince', 'a branch of the tree')] },

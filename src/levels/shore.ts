@@ -1,7 +1,7 @@
 import type { Thing } from '../engine/types'
 import { inc, num } from '../game/state'
 import { findKnife, her, knifeFound, rest, songRoom, twin } from './dream'
-import { ph, tex } from './room'
+import { ph, photo, tex } from './room'
 
 const SKY = '#b08a8c'
 const DEEP = '#24405e'
@@ -68,15 +68,15 @@ export const shore = songRoom({
   effects: { wobble: 0.08, bloom: 0.9, vignette: 0.5, tint: { color: '#ffd0c8', amount: 0.1 } },
   lighting: { ambient: 0.45, ambientColor: '#ffd8d0' },
   tiles: {
-    ',': { color: '#a89070', image: tex('<rect width="16" height="16" fill="#a89070"/><rect x="1" y="4" width="6" height="1" fill="#bca282"/><rect x="9" y="11" width="5" height="1" fill="#bca282"/><rect x="4" y="13" width="1" height="1" fill="#8a7456"/>') },
-    ';': { color: WET, image: tex(`<rect width="16" height="16" fill="${WET}"/><rect x="3" y="6" width="5" height="1" fill="#8a7a62"/><rect x="10" y="12" width="3" height="1" fill="#8a7a62"/>`) },
+    ',': { color: '#a89070', image: photo('sand') },
+    ';': { color: WET, image: photo('wet-sand') },
     '*': { color: SHALLOW, image: SURF, fps: 4 },
     // Open water, deepening away from the beach; it mirrors the sky and glitters toward the sun.
     '-': { color: SHALLOW, water: { color: SHALLOW, sky: SKY, sun: SUN, waves: 0.6 } },
     '~': { color: MID, water: { color: MID, sky: SKY, sun: SUN } },
     '"': { color: DEEP, water: { color: DEEP, sky: SKY, sun: SUN, waves: 1.3 } },
     // The bluff behind the beach: sand with dune grass.
-    '^': { color: '#9a8262', solid: true, image: tex('<rect width="16" height="16" fill="#9a8262"/><rect x="2" y="2" width="1" height="4" fill="#6a7a4a"/><rect x="4" y="3" width="1" height="3" fill="#6a7a4a"/><rect x="10" y="9" width="1" height="4" fill="#6a7a4a"/><rect x="12" y="10" width="1" height="3" fill="#6a7a4a"/><rect x="6" y="13" width="4" height="1" fill="#8a7252"/>') },
+    '^': { color: '#9a8262', solid: true, image: photo('bluff') },
   },
   // Wide enough that the sides fade into the haze before the map ends.
   map: [

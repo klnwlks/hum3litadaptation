@@ -1,7 +1,7 @@
 import type { State, Thing } from '../engine/types'
 import { inc, num, REDACTION } from '../game/state'
 import { findKnife, flickering, her, knifeFound, pair, rest, songRoom, type Real } from './dream'
-import { card, ph, tex } from './room'
+import { card, ph, photo, tex } from './room'
 
 const WIDTH = 13
 // Each crossing of the middle row flips the room in a blink; the brothers' beds step toward the window.
@@ -88,20 +88,20 @@ export const childhood = songRoom({
   view: '3d',
   tiles: {
     '0': { color: '#fff0c0', solid: true, glow: true, image: tex('<rect width="16" height="16" fill="#fff0c0"/><rect x="7" width="2" height="16" fill="#c0a070"/><rect y="7" width="16" height="2" fill="#c0a070"/>') },
-    '.': { color: '#8a6a48', image: tex('<rect width="16" height="16" fill="#8a6a48"/><rect y="3" width="16" height="1" fill="#6a4a30"/><rect y="11" width="16" height="1" fill="#6a4a30"/><rect x="6" y="4" width="1" height="7" fill="#6a4a30"/>') },
-    '#': { color: '#b09070', solid: true, image: tex('<rect width="16" height="16" fill="#c8a888"/><rect x="2" width="3" height="16" fill="#d8bc9c"/><rect x="10" width="3" height="16" fill="#d8bc9c"/><rect x="7" y="5" width="1" height="1" fill="#a07858"/><rect x="15" y="12" width="1" height="1" fill="#a07858"/>') },
+    '.': { color: '#8a6a48', image: photo('bedroom-floor') },
+    '#': { color: '#b09070', solid: true, image: photo('bedroom-wall') },
   },
-  // A sunlit memory, overexposed; once the room has flipped, the picture splits a little.
+  // A dark room and one bar of sun from the window; once the room has flipped, the picture splits a little.
   effects: (s) => ({
-    bloom: 0.5,
+    bloom: 0.8,
     grain: 0.15,
     vignette: 0.45,
     tint: { color: '#ffe8d8', amount: 0.3 },
     aberration: (mirrored(s) ? 0.4 : 0) + (flickering(s) ? 0.6 : 0),
   }),
-  ceiling: { color: '#f0e8e0', height: 1.5 },
-  lighting: { ambient: 0.45, ambientColor: '#fff4ec' },
-  fog: { color: '#f0e8e4', distance: 14 },
+  ceiling: { color: '#3a332c', height: 1.5 },
+  lighting: { ambient: 0.07, ambientColor: '#ffe8d0' },
+  fog: { distance: 12 },
   map: [
     '#####000#####',
     '#.....H.....#',
@@ -110,10 +110,15 @@ export const childhood = songRoom({
     '#############',
   ],
   legend: {
-    H: her(4, [
-      { ...ph('song', 'a lullaby to the newest stones, his brothers'), image: card('her eyes on him (real register)') },
-      ph('song', 'she looks at him and keeps singing'),
-    ]),
+    H: her(
+      4,
+      [
+        { ...ph('song', 'a lullaby to the newest stones, his brothers'), image: card('her eyes on him (real register)') },
+        ph('song', 'she looks at him and keeps singing'),
+      ],
+      // The sun comes in behind her.
+      { light: { color: '#fff0d8', intensity: 2.2, radius: 10 } },
+    ),
   },
   things,
   triggers: [{ at: { x: 1, y: 5 }, size: { x: 11, y: 1 }, enter: (ctx) => (ctx.flash('#000000'), inc(ctx, 'mirror_flips')) }],

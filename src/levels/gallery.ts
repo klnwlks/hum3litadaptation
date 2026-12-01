@@ -1,14 +1,15 @@
 import type { Tile } from '../engine/types'
 import { inc } from '../game/state'
 import { findKnife, her, knifeFound, rest, songRoom, twin } from './dream'
-import { ph, tex } from './room'
+import { FLASHLIGHT, photo, ph } from './room'
 
 const WALL = '#e4dccb'
-// A framed color field, hung on one side of a wall tile; tall walls hang them salon-style, one above another.
-const painting = (side: 'n' | 'e' | 's' | 'w', field: string): Tile => ({
+// A framed color field hung on one side of a wall tile; tall walls hang them salon-style, one above another.
+const painting = (side: 'n' | 'e' | 's' | 'w', name: string, field: string): Tile => ({
   color: WALL,
   solid: true,
-  faces: { [side]: { color: field, image: tex(`<rect width="16" height="16" fill="${WALL}"/><rect x="2" y="3" width="12" height="10" fill="#b08a30"/><rect x="3" y="4" width="10" height="8" fill="${field}"/>`) } },
+  image: photo('plaster'),
+  faces: { [side]: { color: field, image: photo(`painting-${name}`) } },
 })
 
 // Song 3, sheer splendor: her own song, expression for its own sake. Knife: an art tool seen as a weapon.
@@ -19,15 +20,16 @@ export const gallery = songRoom({
   n: 3,
   view: '3d',
   tiles: {
-    '#': { color: WALL, solid: true },
-    _: { color: '#6a4a30', image: tex('<rect width="16" height="16" fill="#6a4a30"/><rect width="8" height="4" fill="#7a5638"/><rect x="8" y="4" width="8" height="4" fill="#7a5638"/><rect y="8" width="8" height="4" fill="#7a5638"/><rect x="8" y="12" width="8" height="4" fill="#7a5638"/>') },
-    1: painting('s', '#d03040'),
-    2: painting('n', '#2848c8'),
-    3: painting('e', '#e0a020'),
-    4: painting('w', '#20a070'),
+    '#': { color: WALL, solid: true, image: photo('plaster') },
+    _: { color: '#6a4a30', image: photo('parquet') },
+    1: painting('s', 'red', '#d03040'),
+    2: painting('n', 'blue', '#2848c8'),
+    3: painting('e', 'ochre', '#e0a020'),
+    4: painting('w', 'green', '#20a070'),
   },
-  ceiling: { color: '#d8d0c0', height: 2 },
-  lighting: { ambient: 0.4, ambientColor: '#ffffff' },
+  ceiling: { color: '#2a2824', height: 2 },
+  // A closed museum at night: his light along the walls, her canvas the only thing that glows.
+  lighting: { ambient: 0.06, player: FLASHLIGHT },
   fog: { distance: 7 },
   // The one room in full color: oversaturated, little grain, almost no dither.
   effects: { desaturate: -0.5, grain: 0.08, scanlines: 0.05, dither: 0.25, bloom: 0.5 },

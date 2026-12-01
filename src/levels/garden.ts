@@ -1,7 +1,7 @@
 import type { Thing, Trigger, Vec } from '../engine/types'
 import { inc, num } from '../game/state'
 import { findKnife, her, knifeFound, rest, songRoom, twin } from './dream'
-import { card, ph, tex } from './room'
+import { card, FLASHLIGHT, photo, ph, tex } from './room'
 
 // The garden runs north: each doorway grows shut once he is two rows past it.
 const MAP = [
@@ -55,24 +55,27 @@ export const garden = songRoom({
   n: 2,
   view: 'top',
   tiles: {
-    '=': { color: '#6a5038', image: tex('<rect width="16" height="16" fill="#6a5038"/><rect y="7" width="16" height="1" fill="#4a3826"/><rect x="5" width="1" height="7" fill="#4a3826"/><rect x="12" y="8" width="1" height="8" fill="#4a3826"/><rect x="9" y="3" width="1" height="2" fill="#4a8a3a"/><rect x="2" y="11" width="1" height="2" fill="#4a8a3a"/>') },
-    '#': { color: '#7a6a5a', solid: true, image: tex('<rect width="16" height="16" fill="#7a6a5a"/><rect x="3" width="1" height="16" fill="#6a8a4a"/><rect x="4" y="5" width="2" height="1" fill="#6a8a4a"/><rect x="11" width="1" height="16" fill="#6a8a4a"/><rect x="9" y="10" width="2" height="1" fill="#6a8a4a"/>') },
+    '=': { color: '#6a5038', image: photo('floorboards') },
+    '#': { color: '#7a6a5a', solid: true, image: photo('wallpaper') },
   },
-  // Spring: everything blooms and turns pink at the edges.
-  effects: { bloom: 1, desaturate: -0.25, dither: 0.4, tint: { color: '#ff90c0', amount: 0.3 } },
-  lighting: { ambient: 0.5, ambientColor: '#fff0f4' },
+  // Spring in a dark house: only his light and her corner show the flowers.
+  effects: { bloom: 0.6, desaturate: -0.25, dither: 0.4, tint: { color: '#ff90c0', amount: 0.2 } },
+  lighting: { ambient: 0.12, player: { ...FLASHLIGHT, radius: 7 } },
   map: MAP,
   legend: {
     O: {
       id: 'e_overgrowth',
       tile: '=',
       color: '#3a6a3a',
-      image: tex('<rect width="16" height="16" fill="#2a5a2a"/><rect x="2" y="1" width="3" height="14" fill="#3a7a3a"/><rect x="9" y="3" width="4" height="12" fill="#3a7a3a"/><rect x="4" y="6" width="2" height="2" fill="#e07aa0"/><rect x="11" y="10" width="2" height="2" fill="#e07aa0"/>'),
+      image: photo('overgrowth'),
       lines: [ph('prince', 'the way he came is grown over')],
       wrap: (t) => ({ ...t, shown: (s) => s.flags[`seal:${key(t.at)}`] === true }),
     },
     P: { tile: '=', color: '#a04070', height: 0.3, lines: [ph('prince', 'flowers through the floorboards, turned toward her song')] },
-    H: her(2, [ph('song', 'the mountain waking; the flowers open and turn to follow the sound, not him')], { tile: '=' }),
+    H: her(2, [ph('song', 'the mountain waking; the flowers open and turn to follow the sound, not him')], {
+      tile: '=',
+      light: { color: '#ffa0c8', intensity: 1.3, radius: 5 },
+    }),
     k: twin(
       {
         id: 'e_shears',
