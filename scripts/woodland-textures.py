@@ -51,10 +51,24 @@ canopy = [(19, 19, 11, 9), (34, 24, 13, 12), (19, 38, 12, 13), (43, 43, 15, 11)]
 crown(canopy, ('#122c1a', '#63914d'), 51).save(out / 'woodland-crown-dark.png')
 ground = Image.open(out / 'leaf-litter.png').convert('L')
 ImageOps.colorize(ground, '#17261b', '#4b633a').save(out / 'woodland-floor.png')
-# Remove the repeating broad light/dark patches; retain the photographed blades.
+# Dark blades over a photographic base. Wrap the clumps across every edge.
 grass = Image.open(out / 'grass.png').convert('L')
-grass = ImageChops.subtract(grass, grass.filter(ImageFilter.GaussianBlur(4)), offset=128)
-ImageOps.colorize(grass, '#193a27', '#649449').save(out / 'tabor-grass.png')
+detail = ImageChops.subtract(grass, grass.filter(ImageFilter.GaussianBlur(4)), offset=128)
+grass = ImageOps.colorize(detail, '#0b1610', '#233c24')
+draw = ImageDraw.Draw(grass)
+rng = Random(123)
+for _ in range(84):
+    x, y = rng.randrange(64), rng.randrange(64)
+    palette = rng.choice([('#13281a', '#29492a'), ('#182e1d', '#355330'), ('#203820', '#45613a')])
+    for dx in (-3, 0, 3):
+        lean, length = dx + rng.randint(-2, 2), rng.randint(5, 11)
+        for sx in (-64, 0, 64):
+            for sy in (-64, 0, 64):
+                bx, by = x + dx + sx, y + sy
+                tip = (bx + lean, by - length)
+                draw.polygon([(bx - 1, by + 1), (bx + 2, by), tip], fill=palette[0])
+                draw.line([(bx, by - 1), tip], fill=palette[1])
+grass.save(out / 'tabor-grass.png')
 
 # Background tree: a single cutout, including the taper and crooked branches.
 matte = Image.new('L', size)
