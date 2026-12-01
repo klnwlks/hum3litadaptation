@@ -3,6 +3,9 @@ import { fullyRevealed, lineText, revealed, type Dialogue } from "./dialogue";
 import { Flipbook } from "./Flipbook";
 import type { Choice } from "./types";
 
+// Layout after RPG Maker (name tab, separate choice window, pause arrow); look is the engine's own.
+const BOX = "border-4 border-white bg-black";
+
 export function DialogueBox({
   dialogue,
   choices,
@@ -16,6 +19,7 @@ export function DialogueBox({
   const portrait = typeof line === "string" ? undefined : line.portrait;
   const image = typeof line === "string" ? undefined : line.image;
   const full = typeof line === "string" ? false : line.full;
+  const done = fullyRevealed(dialogue, now);
   return (
     <>
       {image && (
@@ -23,32 +27,30 @@ export function DialogueBox({
           <Flipbook frames={image} className={`${full ? "h-full" : "h-[60%]"} w-full object-contain`} />
         </div>
       )}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center p-6 pointer-coarse:pb-56">
-        <div className="flex w-full max-w-3xl gap-4 border-4 border-white bg-black p-4 font-mono text-lg leading-relaxed text-white">
-          {portrait && (
-            <Flipbook
-              frames={portrait}
-              className="size-24 shrink-0 object-contain [image-rendering:pixelated]"
-            />
-          )}
-          <div className="min-w-0 flex-1">
-            {speaker && <h2 className="mb-1 font-bold">{speaker}</h2>}
-            <p>{lineText(line).slice(0, revealed(dialogue, now))}</p>
-            {fullyRevealed(dialogue, now) && choices.length > 0 && (
-              <ul className="mt-3">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center p-4 pointer-coarse:pb-56">
+        <div className="relative w-full max-w-3xl font-mono text-lg leading-relaxed text-white">
+          {speaker && <h2 className={`${BOX} absolute bottom-full left-0 mb-1 px-3 py-0.5 font-bold`}>{speaker}</h2>}
+          {done && choices.length > 0 && (
+            <div className={`${BOX} absolute right-0 bottom-full mb-1 p-2`}>
+              <ul>
                 {choices.map((c, i) => (
                   <li
                     key={c.text}
-                    className={
-                      i === dialogue.choice
-                        ? "bg-white px-2 text-black"
-                        : "px-2"
-                    }
+                    className={i === dialogue.choice ? "bg-white px-2 text-black" : "px-2"}
                   >
                     {c.text}
                   </li>
                 ))}
               </ul>
+            </div>
+          )}
+          <div className={`${BOX} relative flex min-h-32 gap-4 p-4`}>
+            {portrait && (
+              <Flipbook frames={portrait} className="size-24 shrink-0 object-contain [image-rendering:pixelated]" />
+            )}
+            <p className="min-w-0 flex-1">{lineText(line).slice(0, revealed(dialogue, now))}</p>
+            {done && choices.length === 0 && (
+              <span className="absolute bottom-0.5 left-1/2 -translate-x-1/2 animate-pulse text-sm">▼</span>
             )}
           </div>
         </div>
