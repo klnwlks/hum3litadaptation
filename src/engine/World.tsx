@@ -100,9 +100,10 @@ export function World({ level, things, state, playerRef, playerLook, paused, vie
     camera.rotation.set(lerp(-Math.PI / 2, 0, eased), -Math.atan2(Math.sin(yaw), Math.cos(yaw)) * eased, 0, 'YXZ')
   })
 
-  const ceiling = level.ceiling ?? DEFAULT_CEILING
+  const ceiling = level.sky ? null : (level.ceiling ?? DEFAULT_CEILING)
   return (
     <>
+      {level.sky && state.view === '3d' && <color attach="background" args={[level.sky]} />}
       {level.map.flatMap((row, y) =>
         [...row].map((ch, x) => (
           <TileMesh key={`${x},${y}`} x={x} y={y} tile={level.tiles[ch]} ceiling={ceiling} height={ceilingHeight} />
@@ -135,7 +136,8 @@ function topLook(look: Look): Look {
   return look.imageTop ? { ...look, image: look.imageTop } : look
 }
 
-function TileMesh({ x, y, tile, ceiling, height }: { x: number; y: number; tile: Level['tiles'][string]; ceiling: Look; height: number }) {
+// `ceiling` null: open sky.
+function TileMesh({ x, y, tile, ceiling, height }: { x: number; y: number; tile: Level['tiles'][string]; ceiling: Look | null; height: number }) {
   if (tile.solid) {
     const side = (s: Side) => litMaterial(tile.faces?.[s] ?? tile, 'grid')
     const top = litMaterial(tile, 'grid')
@@ -152,12 +154,14 @@ function TileMesh({ x, y, tile, ceiling, height }: { x: number; y: number; tile:
     <>
       <mesh position={[x + 0.5, 0, y + 0.5]} rotation-x={-Math.PI / 2} geometry={plane(1, 1)} material={litMaterial(tile, 'grid')} />
       {/* Faces down: back-face culling hides it from above. */}
-      <mesh
-        position={[x + 0.5, height, y + 0.5]}
-        rotation-x={Math.PI / 2}
-        geometry={plane(1, 1)}
-        material={litMaterial(tile.ceiling ?? ceiling, 'grid')}
-      />
+      {ceiling && (
+        <mesh
+          position={[x + 0.5, height, y + 0.5]}
+          rotation-x={Math.PI / 2}
+          geometry={plane(1, 1)}
+          material={litMaterial(tile.ceiling ?? ceiling, 'grid')}
+        />
+      )}
     </>
   )
 }

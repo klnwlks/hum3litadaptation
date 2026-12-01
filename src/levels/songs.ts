@@ -9,6 +9,10 @@ const statue = (id: string, x: number, y: number, lines: Line[]) =>
 export const tree = grayBox({
   id: 'r_tree',
   view: '3d',
+  // Outdoors: open night sky, taller rock walls, fog fading into the sky.
+  sky: '#0a0d1a',
+  ceiling: { color: '#0a0d1a', height: 3 },
+  fog: { color: '#0a0d1a', distance: 7 },
   map: ['#########', '#.......#', '#.......#', '#.......#', '#.......#', '#.......#', '#.......#', '#########'],
   spawn: { x: 4, y: 6 },
   enter: [ph('prince', 'first sight: she sings to the statues, not to him')],

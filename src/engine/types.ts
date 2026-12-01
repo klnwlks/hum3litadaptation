@@ -162,7 +162,10 @@ export interface Level {
   enter?: Lines
   lighting?: Dyn<Lighting>
   effects?: Dyn<Effects>
+  // `height` is also the wall height, sky or not.
   ceiling?: Look & { height?: number }
+  // Open sky in this color instead of a ceiling (3D only; top-down keeps the black void).
+  sky?: string
   ambience?: Dyn<Sound | undefined>
   fog?: Dyn<Fog | undefined>
   triggers?: Trigger[]
