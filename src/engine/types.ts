@@ -88,10 +88,21 @@ export type Stats = (state: State) => [string, string | number][]
 
 export type Side = 'n' | 'e' | 's' | 'w'
 
+// A floor that is water: rolling waves that reflect `sky` at grazing angles, show `color` looking down,
+// and glint toward the sun. `sun.at` is a tile position, `sun.height` in tiles; `waves` scales the swell (default 1).
+export interface Water {
+  color: string
+  sky: string
+  sun?: { at: Vec; height: number; color: string }
+  waves?: number
+}
+
 export interface Tile extends Look {
   solid?: boolean
   faces?: Partial<Record<Side, Look>>
   ceiling?: Look
+  // Drawn as water instead of `color`/`image` (walkable unless `solid`; a solid tile ignores it).
+  water?: Water
   // Footstep sound while walking on this tile.
   step?: string
 }

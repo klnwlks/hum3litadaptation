@@ -8,6 +8,7 @@ import { useLighting } from './lighting'
 import { animateMaterials, box, litMaterial, plane } from './material'
 import type { Level, Look, Side, State, Thing, Trigger, View } from './types'
 import { Proto } from './Proto'
+import { waterMaterial, waterTime } from './water'
 
 const SPEED = 4 // tiles/s
 const TURN_SPEED = 2.6 // rad/s
@@ -49,6 +50,7 @@ export function World({ level, things, state, playerRef, playerLook, paused, vie
 
   useFrame((three, dt) => {
     animateMaterials(three.clock.elapsedTime)
+    waterTime.value = three.clock.elapsedTime
     // Clamp so a stalled frame can't tunnel through walls.
     const step = Math.min(dt, 0.1)
     const before = tilt.current
@@ -152,7 +154,12 @@ function TileMesh({ x, y, tile, ceiling, height }: { x: number; y: number; tile:
   }
   return (
     <>
-      <mesh position={[x + 0.5, 0, y + 0.5]} rotation-x={-Math.PI / 2} geometry={plane(1, 1)} material={litMaterial(tile, 'grid')} />
+      <mesh
+        position={[x + 0.5, 0, y + 0.5]}
+        rotation-x={-Math.PI / 2}
+        geometry={plane(1, 1)}
+        material={tile.water ? waterMaterial(tile.water) : litMaterial(tile, 'grid')}
+      />
       {/* Faces down: back-face culling hides it from above. */}
       {ceiling && (
         <mesh

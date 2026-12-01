@@ -33,7 +33,7 @@ A level is:
 | ---------- | ------- |
 | `id`       | Key used by `goto`. |
 | `map`      | One string per row, one character per tile. All rows equal width. |
-| `tiles`    | Character → `{ color, image?, solid?, faces?, ceiling?, step? }`. Solid tiles are walls. `faces: { n?, e?, s?, w? }` gives a wall side its own look; `ceiling` overrides the ceiling above a floor tile; `step` is a footstep sound played while walking on it. |
+| `tiles`    | Character → `{ color, image?, solid?, faces?, ceiling?, water?, step? }`. Solid tiles are walls. `faces: { n?, e?, s?, w? }` gives a wall side its own look; `ceiling` overrides the ceiling above a floor tile; `water: { color, sky, sun?, waves? }` draws a floor tile as moving water that reflects `sky` at grazing angles, shows `color` looking down and glitters toward `sun: { at, height, color }`; `step` is a footstep sound played while walking on it. |
 | `spawn`    | Tile where the player starts. |
 | `view`     | `'top'` or `'3d'`: locks the camera. Entering the level tilts to it and Q does nothing. |
 | `things`   | Interactables (below). |
