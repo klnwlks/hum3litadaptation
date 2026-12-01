@@ -80,5 +80,6 @@ export function move(level: Level, things: Thing[], pos: Vec, delta: Vec): Vec {
 export function thingAhead(things: Thing[], center: Vec, facing: Vec): Thing | undefined {
   const reach = PLAYER_SIZE / 2 + 0.3
   const probe = { x: center.x + facing.x * reach, y: center.y + facing.y * reach }
-  return things.find((t) => contains(boxOf(t), probe)) ?? things.find((t) => contains(boxOf(t), center))
+  const interactable = (t: Thing) => t.after || typeof t.lines === 'function' || t.lines.length > 0
+  return things.find((t) => interactable(t) && contains(boxOf(t), probe)) ?? things.find((t) => interactable(t) && contains(boxOf(t), center))
 }

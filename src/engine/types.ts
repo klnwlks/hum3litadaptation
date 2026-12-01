@@ -100,6 +100,8 @@ export interface Water {
 export interface Tile extends Look {
   solid?: boolean
   faces?: Partial<Record<Side, Look>>
+  // A solid tile drawn as ground, e.g. the unwalkable forest beyond a path.
+  wall?: false
   ceiling?: Look
   // Drawn as water instead of `color`/`image` (walkable unless `solid`; a solid tile ignores it).
   water?: Water
@@ -155,6 +157,10 @@ export interface Thing extends Look {
   size?: Vec
   height?: number
   elevation?: number
+  // A tapered, textured trunk within the thing's existing footprint.
+  shape?: 'trunk'
+  // For a trunk: offset of its top from its base, in tiles.
+  lean?: Vec
   // Seconds visible, then the same hidden, hard cuts. Visual only: it still collides and interacts.
   blink?: number
   solid?: boolean

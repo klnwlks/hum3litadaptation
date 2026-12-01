@@ -1,6 +1,7 @@
 import {
   BoxGeometry,
   Color,
+  CylinderGeometry,
   DoubleSide,
   FrontSide,
   NearestFilter,
@@ -118,6 +119,14 @@ export function litMaterial(look: Look, mapping: Mapping): ShaderMaterial {
 
 const boxes = new Map<string, BoxGeometry>()
 const planes = new Map<string, PlaneGeometry>()
+const trunks = new Map<string, CylinderGeometry>()
+
+export function trunk(width: number, height: number): CylinderGeometry {
+  const key = `${width},${height}`
+  let geometry = trunks.get(key)
+  if (!geometry) trunks.set(key, (geometry = new CylinderGeometry(width * 0.28, width * 0.46, height, 9).rotateY(Math.PI)))
+  return geometry
+}
 
 export function box(x: number, y: number, z: number): BoxGeometry {
   const key = `${x},${y},${z}`

@@ -5,7 +5,7 @@ import { playOnce, useSoundscape } from './audio'
 import { axes, useHeldKeys } from './input'
 import { blinkOn, facingOf, move, PLAYER_SIZE, type Player } from './level'
 import { useLighting } from './lighting'
-import { animateMaterials, box, litMaterial, plane } from './material'
+import { animateMaterials, box, litMaterial, plane, trunk } from './material'
 import type { Level, Look, Side, State, Thing, Trigger, View } from './types'
 import { Proto } from './Proto'
 import { waterMaterial, waterTime } from './water'
@@ -140,7 +140,7 @@ function topLook(look: Look): Look {
 
 // `ceiling` null: open sky.
 function TileMesh({ x, y, tile, ceiling, height }: { x: number; y: number; tile: Level['tiles'][string]; ceiling: Look | null; height: number }) {
-  if (tile.solid) {
+  if (tile.solid && tile.wall !== false) {
     const side = (s: Side) => litMaterial(tile.faces?.[s] ?? tile, 'grid')
     const top = litMaterial(tile, 'grid')
     // BoxGeometry face order: east, west, top, bottom, south, north.
@@ -187,6 +187,18 @@ function ThingMesh({ thing, view }: { thing: Thing; view: View }) {
   const bottom = thing.elevation ?? 0
   const x = thing.at.x + size.x / 2
   const z = thing.at.y + size.y / 2
+  if (thing.shape === 'trunk') {
+    const dx = thing.lean?.x ?? 0
+    const dz = thing.lean?.y ?? 0
+    return (
+      <mesh
+        position={[x + dx / 2, bottom + height / 2, z + dz / 2]}
+        rotation={[Math.atan2(dz, height), 0, -Math.atan2(dx, Math.hypot(height, dz))]}
+        geometry={trunk(Math.min(size.x, size.y), Math.hypot(dx, height, dz))}
+        material={litMaterial(thing, 'stretch')}
+      />
+    )
+  }
   if (view === 'top' && (thing.image || thing.imageTop))
     return (
       <mesh position={[x, bottom + height, z]} rotation-x={-Math.PI / 2} geometry={plane(size.x, size.y)} material={litMaterial(topLook(thing), 'sprite')} />
