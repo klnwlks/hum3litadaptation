@@ -1,3 +1,4 @@
+import type { Level } from '../engine/types'
 import { ph, tex, type Piece } from './room'
 
 const frond = '<path d="M16 17l2-14m-2 12 6-4m-5 2-6-4m6 2 6-4m-5 2-5-5m5 3 4-3" fill="none" stroke="#446e38" stroke-width="1.4"/><path d="M16 16l2-13" stroke="#74984e"/>'
@@ -40,4 +41,25 @@ export const mountainWhiteEye: Piece = {
     <path d="M21 10h4v4h-4z" fill="#ede6ce"/><rect x="22" y="11" width="2" height="2" fill="#29292a"/>
     <path d="M27 11l4 1-4 2z" fill="#3c4140"/>`, 32),
   lines: [ph('prince', 'a mountain white-eye watches him. The birds have gone silent')],
+}
+
+// Life thins as the prince nears the tree: each level scatters its own mix over open grass, deterministically.
+export type Fauna = { piece: Piece, weight: number }
+export function withFauna(level: Level, mix: Fauna[], density: number): Level {
+  const total = mix.reduce((sum, f) => sum + f.weight, 0)
+  const things = [...level.things]
+  const taken = (x: number, y: number) => things.some((t) => !t.id.startsWith('fern:') && x >= t.at.x - 0.5 && x < t.at.x + (t.size?.x ?? 1) + 0.5 && y >= t.at.y - 0.5 && y < t.at.y + (t.size?.y ?? 1) + 0.5)
+  level.map.forEach((row, y) => [...row].forEach((ch, x) => {
+    if (ch !== '.') return
+    const hash = (x * 131 + y * 71 + x * y * 19) % 1009
+    if (hash >= density * 1009 || taken(x, y)) return
+    let pick = ((hash * 7) % 97) / 97 * total
+    const { piece } = mix.find((f) => (pick -= f.weight) < 0) ?? mix[0]
+    const size = 0.6 + (hash % 5) * 0.05
+    things.push({
+      ...piece, id: `fauna:${x},${y}`, at: { x: x + 0.2 + (hash % 7) * 0.08, y: y + 0.2 + ((hash >> 3) % 7) * 0.08 },
+      size: { x: size, y: size }, solid: false,
+    })
+  }))
+  return { ...level, things }
 }
