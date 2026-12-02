@@ -1,4 +1,4 @@
-import { palette, sculpture } from './stone-sculpture'
+import { palette, sculpture, stoneGrowth } from './stone-sculpture'
 
 // Eldest: stayed on his feet. A broad mantle and high folded headcloth hold the silhouette.
 function eldest() {
@@ -24,7 +24,8 @@ function eldest() {
   seam('fault', [[0.132, 0.855, 0.041], [0.091, 0.785, 0.092], [0.106, 0.735, 0.107], [0.048, 0.679, 0.126],
     [0.060, 0.633, 0.128], [0.023, 0.603, 0.132]], 0.0045)
   seam('fault', [[0.048, 0.679, 0.126], [-0.009, 0.665, 0.126], [-0.035, 0.615, 0.128]], 0.0035)
-  return finish()
+  return [...finish(), ...stoneGrowth([[0.156, 0.083, 0.135, 0.085, 0.045, 0.068],
+    [-0.114, 0.139, 0.146, 0.042, 0.079, 0.029], [0.082, 0.505, 0.124, 0.048, 0.033, 0.025]])]
 }
 
 // Second son: one knee buckled, one hand still reaching toward the tree.
@@ -51,7 +52,8 @@ function second() {
     [-0.210, 0.947, 0.139, 0.040, 0.025]], 4)
   chip('edge', [0.105, 0.938, 0.096], [0.045, 0.045, 0.020], 0.25)
   seam('fault', [[0.123, 0.939, 0.098], [0.108, 0.898, 0.100], [0.083, 0.873, 0.112], [0.091, 0.832, 0.129], [0.061, 0.806, 0.138]], 0.0045)
-  return finish()
+  return [...finish(), ...stoneGrowth([[-0.151, 0.045, 0.16, 0.08, 0.037, 0.088],
+    [0.153, 0.136, 0.23, 0.054, 0.068, 0.034], [-0.111, 0.292, 0.066, 0.041, 0.071, 0.030]])]
 }
 
 function remnant(pose: 'hood' | 'bust' | 'fallen') {
@@ -85,7 +87,12 @@ function remnant(pose: 'hood' | 'bust' | 'fallen') {
     chip('edge', [-0.194, 0.153, 0.184], [0.069, 0.040, 0.065], 0.23)
     chip('stone', [0.097, 0.112, -0.209], [0.092, 0.135, 0.088], -0.2)
   }
-  return finish()
+  return [...finish(), ...stoneGrowth([
+    [0.104, 0.059, 0.125, 0.092, 0.041, 0.065], [-0.138, 0.073, -0.096, 0.072, 0.051, 0.059],
+    ...(pose === 'hood' ? [[0.070, 0.263, 0.083, 0.061, 0.083, 0.035] as const]
+      : pose === 'bust' ? [[-0.065, 0.207, 0.119, 0.073, 0.073, 0.032] as const]
+        : [[-0.061, 0.209, -0.004, 0.100, 0.058, 0.073] as const]),
+  ])]
 }
 
 export const eldestStatue = eldest()

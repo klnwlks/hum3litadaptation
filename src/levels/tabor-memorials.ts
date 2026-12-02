@@ -1,17 +1,41 @@
-import { palette, sculpture } from './stone-sculpture'
+import { palette, sculpture, stoneGrowth } from './stone-sculpture'
 
-// Dressed blocks and inset tablets distinguish the commissioned memorials from the summit figures.
+// Votive reliefs carved into upright sandstone steles, not natural bodies turned to stone.
 function memorial(pose: 'staff' | 'sun' | 'empty') {
-  const { section, chip, seam, head, finish } = sculpture(palette('#a6a297', '#787970', '#c1b397', '#56544b', '#696960'))
+  const { section, chip, seam, finish } = sculpture(palette('#b39678', '#96785f', '#d1b68c', '#654e40', '#847058'))
   section('scree', [[0, 0, 0, 0.60, 0.52], [0, 0.09, 0, 0.60, 0.52], [0, 0.13, 0, 0.49, 0.43]], 4)
   section('stone', [[0, 0.12, 0, 0.48, 0.43], [0, 0.49, 0, 0.48, 0.43]], 4)
   section('edge', [[0, 0.47, 0, 0.47, 0.42], [0, 0.52, 0, 0.55, 0.48], [0, 0.58, 0, 0.55, 0.48],
     [0, 0.62, 0, 0.46, 0.41]], 4)
   section('fault', [[0, 0.22, 0.303, 0.305, 0.022], [0, 0.40, 0.303, 0.305, 0.022]], 4)
-  if (pose === 'empty') return finish()
+  for (let row = 0; row < 3; row++) {
+    const y = 0.269 + row * 0.037, end = 0.145 - (row % 2) * 0.041
+    seam('edge', [[-0.155, y, 0.321], [end, y, 0.321]], 0.006)
+  }
+  const upperVines: [number, number, number][][] = pose === 'staff'
+    ? [[[0.206, 1.929, -0.036], [0.238, 1.792, -0.017], [0.234, 1.643, 0.081], [0.206, 1.513, 0.124]]]
+    : pose === 'sun' ? [[[-0.207, 1.915, -0.002], [-0.26, 1.775, -0.011], [-0.221, 1.646, 0.097],
+      [-0.259, 1.521, 0.102], [-0.249, 1.401, 0.134]]] : []
+  const growth = stoneGrowth([
+    [-0.25, 0.061, 0.29, 0.12, 0.065, 0.095], [0.29, 0.086, 0.22, 0.095, 0.058, 0.105],
+    [-0.24, 0.542, 0.28, 0.14, 0.045, 0.091], [0.15, 0.611, -0.18, 0.13, 0.027, 0.110],
+    ...(pose === 'staff' ? [
+      [0.205, 1.863, -0.102, 0.075, 0.136, 0.070], [-0.205, 1.634, 0.023, 0.066, 0.087, 0.062],
+    ] as const : pose === 'sun' ? [
+      [-0.206, 1.831, -0.024, 0.08, 0.115, 0.073], [0.245, 1.52, -0.034, 0.061, 0.105, 0.064],
+    ] as const : [[0.21, 0.608, 0.19, 0.13, 0.043, 0.14]] as const),
+  ], [
+    [[-0.24, 0.58, 0.308], [-0.232, 0.47, 0.334], [-0.217, 0.36, 0.322], [-0.248, 0.233, 0.320], [-0.291, 0.13, 0.302]],
+    [[0.232, 0.60, -0.23], [0.311, 0.503, -0.229], [0.35, 0.392, -0.167], [0.353, 0.245, -0.123]],
+    ...upperVines,
+  ])
+  if (pose === 'empty') return [...finish(), ...growth]
 
   // The figures stand square to the path, commissioned poses rather than bodies caught mid-fall.
   if (pose === 'staff') {
+    section('fold', [[0, 0.60, -0.133, 0.316, 0.157], [0, 1.91, -0.133, 0.316, 0.157],
+      [0, 2.11, -0.133, 0.245, 0.15]], 4)
+    section('edge', [[0, 1.89, -0.129, 0.328, 0.166], [0, 1.951, -0.129, 0.306, 0.167]], 4)
     for (const x of [-0.13, 0.13]) {
       section('fold', [[x, 0.61, 0.027, 0.115, 0.141], [x, 0.74, -0.02, 0.102, 0.105], [x * 0.85, 1.22, -0.028, 0.124, 0.122]], 4)
     }
@@ -25,6 +49,9 @@ function memorial(pose: 'staff' | 'sun' | 'empty') {
     }
     section('fold', [[0, 1.21, -0.05, 0.202, 0.13], [0, 1.28, -0.052, 0.199, 0.128]], 6)
   } else {
+    section('fold', [[0, 0.60, -0.145, 0.40, 0.143], [0, 1.59, -0.145, 0.4, 0.143],
+      [0, 1.88, -0.145, 0.36, 0.126], [0, 2.02, -0.145, 0.23, 0.116]], 4)
+    chip('edge', [0, 1.857, -0.075], [0.265, 0.27, 0.114], 0.18)
     section('fold', [[0, 0.61, -0.041, 0.29, 0.183], [0, 1.12, -0.077, 0.268, 0.158],
       [0, 1.69, -0.042, 0.273, 0.149], [0, 1.77, -0.035, 0.114, 0.096]], 6, 0.10)
     section('stone', [[0, 0.61, 0.007, 0.186, 0.153], [0, 1.20, 0.008, 0.164, 0.133],
@@ -40,9 +67,11 @@ function memorial(pose: 'staff' | 'sun' | 'empty') {
       seam('edge', [[0.071 * x, 1.43 + 0.071 * y, 0.244], [0.131 * x, 1.43 + 0.131 * y, 0.219]], 0.019)
     }
   }
-  section('stone', [[0, 1.69, -0.027, 0.084, 0.077], [0, 1.85, -0.01, 0.063, 0.058]], 4)
-  head([0, 1.895, 0.011], pose === 'staff' ? -0.08 : 0.09, 0, pose === 'staff')
-  return finish()
+  // A single stepped mask ties the figures to the monument's dressed stone.
+  section('stone', [[0, 1.67, -0.018, 0.121, 0.091], [0, 1.81, 0.067, 0.137, 0.084],
+    [0, 1.98, 0.041, 0.143, 0.091], [0, 2.032, 0.012, 0.107, 0.061]], 4)
+  section('edge', [[0, 1.916, 0.075, 0.140, 0.078], [0, 1.949, 0.075, 0.141, 0.076]], 4)
+  return [...finish(), ...growth]
 }
 
 export const staffMemorial = memorial('staff')

@@ -102,3 +102,26 @@ export function sculpture(colors: Record<Tone, string>) {
   return { section, chip, seam, head, scree, finish }
 }
 
+type MossPatch = readonly [...Point, width: number, height: number, depth: number]
+
+// Author patches against stone surfaces; the growth batches use the same tile scale as the sculpture.
+export function stoneGrowth(patches: MossPatch[], vines: Point[][] = []) {
+  const { chip, section, seam, finish } = sculpture(palette('#526839', '#35482d', '#73834a', '#35482d', '#405437'))
+  for (const [i, [x, y, z, w, h, d]] of patches.entries()) {
+    chip('scree', [x, y, z], [w, h, d], i * 1.29)
+    chip(i % 2 ? 'stone' : 'edge', [x + w * 0.39, y + h * 0.24, z + d * 0.24], [w * 0.64, h * 0.77, d * 0.67], i + 0.4)
+  }
+  for (const path of vines) {
+    seam('fold', path, 0.017)
+    for (let i = 1; i < path.length; i++) {
+      const [x, y, z] = path[i]
+      const side = i % 2 ? -1 : 1
+      section(i % 2 ? 'stone' : 'edge', [
+        [x, y, z, 0.007, 0.006], [x + side * 0.043, y + 0.023, z + 0.021, 0.036, 0.013],
+        [x + side * 0.081, y + 0.045, z + 0.022, 0.004, 0.004],
+      ], 4)
+    }
+  }
+  return finish()
+}
+
