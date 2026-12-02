@@ -60,6 +60,7 @@ const sun: Thing = {
 // No walls: the sea runs to the edge of the map and fades into the sky.
 export const shore = songRoom({
   n: 1,
+  name: 'The Shore',
   view: '3d',
   sky: SKY,
   ceiling: { color: SKY, height: 3 },

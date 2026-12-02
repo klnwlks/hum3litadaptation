@@ -18,6 +18,7 @@ const painting = (side: 'n' | 'e' | 's' | 'w', name: string, field: string): Til
 // start never comes back.
 export const gallery = songRoom({
   n: 3,
+  name: 'The Gallery',
   view: '3d',
   tiles: {
     '#': { color: WALL, solid: true, image: photo('plaster') },

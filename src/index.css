@@ -1,1 +1,6 @@
 @import "tailwindcss";
+
+@keyframes location-banner {
+  0%, 100% { opacity: 0; }
+  12%, 80% { opacity: 1; }
+}

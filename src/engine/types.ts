@@ -207,6 +207,8 @@ export interface Trigger {
 
 export interface Level {
   id: string
+  // Shown as a banner on entering.
+  name?: string
   map: string[]
   tiles: Record<string, Tile>
   spawn: Vec

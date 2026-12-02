@@ -37,6 +37,7 @@ const tree = fruitTree(
 // Song 6, yellow: ripening, harvest. Knife: risk it.
 export const orchard = woodland(songRoom({
   n: 6,
+  name: 'The Orchard',
   view: '3d',
   sky: NIGHT,
   ceiling: { color: NIGHT, height: 4 },

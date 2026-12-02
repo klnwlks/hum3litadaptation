@@ -14,6 +14,7 @@ const brother = (id: string) =>
 // The lure is glory, not sleep. Knife: take it from the feast.
 export const palace = songRoom({
   n: 5,
+  name: 'The Palace Hall',
   view: 'top',
   tiles: {
     '0': { color: '#d0d8e0', solid: true, glow: true },

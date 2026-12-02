@@ -85,6 +85,7 @@ const things: Thing[] = [
 // Song 4, summer: a lullaby to the newest stones, his brothers. Knife: choose the toy. The turning point.
 export const childhood = songRoom({
   n: 4,
+  name: 'The Bedroom',
   view: '3d',
   tiles: {
     '0': { color: '#fff0c0', solid: true, glow: true, image: tex('<rect width="16" height="16" fill="#fff0c0"/><rect x="7" width="2" height="16" fill="#c0a070"/><rect y="7" width="16" height="2" fill="#c0a070"/>') },

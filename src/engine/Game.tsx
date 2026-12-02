@@ -8,6 +8,7 @@ import { CHOICE_KEYS, CUT_KEYS, INTERACT_KEYS, MENU_KEYS, VIEW_KEYS } from './in
 import { Menu } from './Menu'
 import { TouchControls } from './TouchControls'
 import { Inventory } from './Inventory'
+import { LocationBanner } from './LocationBanner'
 import { crushes, facingOf, patrolAt, placed, resolve, shownThings, thingAhead, tileCenter, type Player } from './level'
 import { perceptionFrame, type PerceptionFrame } from './perception'
 import { PostFX } from './PostFX'
@@ -271,6 +272,7 @@ export function Game({ levels, items, start, player = DEFAULT_PLAYER, stats }: P
         className="pointer-events-none absolute inset-0 bg-black transition-opacity ease-linear"
         style={{ opacity: fading ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}
       />
+      {level.name && !fading && <LocationBanner key={level.id} name={level.name} />}
       <Inventory held={state.items} items={items} />
       <TouchControls />
       {dialogue && <DialogueBox dialogue={dialogue} choices={choicesOf(dialogue.lines[dialogue.index], state)} />}

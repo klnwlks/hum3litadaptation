@@ -31,6 +31,7 @@ const statue = (lines: Line[], id?: string): Piece => ({
 // The clearing: statues ring the tree as her audience; the tree glows through the fog like a lighthouse.
 export const tree = woodland(grayBox({
   id: 'r_tree',
+  name: 'The Tree',
   view: '3d',
   ...OUTDOORS,
   map: [

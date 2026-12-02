@@ -53,6 +53,7 @@ const steps = cells.map(
 // Song 2, asters in early spring: the mountain waking, flowers opening. Knife: recognize it in disguise.
 export const garden = songRoom({
   n: 2,
+  name: 'The Garden',
   view: 'top',
   tiles: {
     '=': { color: '#6a5038', image: photo('floorboards') },

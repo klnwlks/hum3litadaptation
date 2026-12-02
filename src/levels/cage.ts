@@ -48,6 +48,7 @@ const closing = RINGS.map(
 // Song 7, gold: the cycle closing, "a century of peace". Knife: accept it. No flicker: the cut proves nothing.
 export const cage = songRoom({
   n: 7,
+  name: 'The Cage',
   view: '3d',
   tiles: {
     '.': { color: '#3a3220', image: photo('black-marble') },
