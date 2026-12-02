@@ -18,8 +18,8 @@ const statue = (lines: Line[], id?: string): Piece => ({
     const { x, y } = t.at
     const model = id === 'e_brother_eldest' ? eldestStatue : id === 'e_brother_second' ? secondStatue
       : id === 'e_statue_telltale' ? suitorStatues[0] : suitorStatues[(x * 7 + y * 5) % suitorStatues.length]
-    const yaw = id === 'e_brother_eldest' ? 0.30 : id === 'e_brother_second' ? -0.22
-      : Math.atan2(13 - x, 11 - y) + (((x + y) % 5) - 2) * 0.16
+    // Models face +Z; aim each one at the center tile of the tree's 3×3 footprint.
+    const yaw = Math.atan2(13 - x, 11 - y)
     return {
       ...t,
       model: model.map((part) => ({ ...part, rotation: [0, yaw, 0] })),
