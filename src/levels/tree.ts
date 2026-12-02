@@ -1,6 +1,7 @@
 import type { Level, Line, Thing } from '../engine/types'
 import { addLethargy, SAVE_LETHARGY } from '../game/state'
 import { goldenCanopy, goldenTreeModel } from './golden-tree'
+import { eldestStatue, secondStatue, suitorStatues } from './petrified'
 import { card, grayBox, ph, type Piece } from './room'
 import { woodland } from './woodland'
 
@@ -13,7 +14,18 @@ const statue = (lines: Line[], id?: string): Piece => ({
   color: '#7a7a80',
   height: 1.1,
   lines,
-  wrap: (t: Thing) => ({ ...t, after: ({ set }) => set(`statues_listened:${t.id}`, true) }),
+  wrap: (t: Thing) => {
+    const { x, y } = t.at
+    const model = id === 'e_brother_eldest' ? eldestStatue : id === 'e_brother_second' ? secondStatue
+      : id === 'e_statue_telltale' ? suitorStatues[0] : suitorStatues[(x * 7 + y * 5) % suitorStatues.length]
+    const yaw = id === 'e_brother_eldest' ? 0.30 : id === 'e_brother_second' ? -0.22
+      : Math.atan2(13 - x, 11 - y) + (((x + y) % 5) - 2) * 0.16
+    return {
+      ...t,
+      model: model.map((part) => ({ ...part, rotation: [0, yaw, 0] })),
+      after: ({ set }) => set(`statues_listened:${t.id}`, true),
+    }
+  },
 })
 
 // The clearing: statues ring the tree as her audience; the tree glows through the fog like a lighthouse.
