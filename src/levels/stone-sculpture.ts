@@ -57,16 +57,12 @@ export function sculpture(colors: Record<Tone, string>) {
     const ring = (tone: Tone, rings: Ring[]) => local.push([tone, loft(rings, 6)])
     const facet = (tone: Tone, p: Point, size: Point, roll = 0) => local.push([tone,
       new IcosahedronGeometry(1, 0).scale(...size).rotateZ(roll).translate(...p)])
-    ring('stone', [
-      [0, -0.135, 0.026, 0.066, 0.055], [0, -0.075, 0.005, 0.112, 0.085],
-      [0, -0.012, -0.009, 0.116, 0.094], [0, 0.037, -0.009, 0.110, 0.116],
-      [0, 0.115, -0.021, 0.098, 0.093],
-    ])
-    for (const side of [-1, 1]) {
-      facet('fold', [side * 0.036, -0.003, 0.083], [0.032, 0.009, 0.012], side * 0.15)
-    }
-    facet('stone', [0, -0.035, 0.081], [0.025, 0.047, 0.044])
-    facet('fold', [0, -0.092, 0.077], [0.033, 0.006, 0.010])
+    // Three rings give the face a jaw and brow without separate features.
+    local.push(['stone', loft([
+      [0, -0.135, 0.018, 0.084, 0.065],
+      [0, -0.018, 0, 0.150, 0.117],
+      [0, 0.078, -0.012, 0.107, 0.094],
+    ], 4)])
     if (royal) {
       ring('fold', [[0, 0.044, -0.014, 0.121, 0.119], [-0.014, 0.112, -0.024, 0.131, 0.122],
         [-0.046, 0.170, -0.045, 0.057, 0.056]])
