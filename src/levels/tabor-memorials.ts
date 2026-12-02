@@ -2,7 +2,7 @@ import { palette, sculpture, stoneGrowth } from './stone-sculpture'
 
 // Votive reliefs carved into upright sandstone steles, not natural bodies turned to stone.
 function memorial(pose: 'staff' | 'sun' | 'empty') {
-  const { section, chip, seam, finish } = sculpture(palette('#b39678', '#96785f', '#d1b68c', '#654e40', '#847058'))
+  const { section, chip, seam, finish } = sculpture(palette('#b39678', '#96785f', '#d1b68c', '#654e40', '#847058'), 'sandstone')
   section('scree', [[0, 0, 0, 0.60, 0.52], [0, 0.09, 0, 0.60, 0.52], [0, 0.13, 0, 0.49, 0.43]], 4)
   section('stone', [[0, 0.12, 0, 0.48, 0.43], [0, 0.49, 0, 0.48, 0.43]], 4)
   section('edge', [[0, 0.47, 0, 0.47, 0.42], [0, 0.52, 0, 0.55, 0.48], [0, 0.58, 0, 0.55, 0.48],

@@ -2,10 +2,17 @@
 import { BufferGeometry, Float32BufferAttribute, IcosahedronGeometry, Vector3 } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { ModelPart } from '../engine/types'
+import { photo } from './room'
 
 type Point = [number, number, number]
 type Ring = [...Point, width: number, depth: number]
 type Tone = 'stone' | 'fold' | 'edge' | 'fault' | 'scree'
+
+const SURFACES = {
+  rock: { image: photo('statue-rock'), repeat: 1.65 },
+  sandstone: { image: photo('statue-sandstone'), repeat: 1.25 },
+  moss: { image: photo('statue-moss'), repeat: 5 },
+}
 
 // Low-sided sections follow the pose; the half-step puts a broad plane at the front.
 function loft(rings: Ring[], sides: number, folds = 0) {
@@ -36,7 +43,7 @@ function loft(rings: Ring[], sides: number, folds = 0) {
 
 export const palette = (stone: string, fold: string, edge: string, fault: string, scree: string) => ({ stone, fold, edge, fault, scree })
 
-export function sculpture(colors: Record<Tone, string>) {
+export function sculpture(colors: Record<Tone, string>, surface: keyof typeof SURFACES) {
   const layers = new Map<Tone, BufferGeometry[]>()
   const add = (tone: Tone, geo: BufferGeometry) => {
     geo.deleteAttribute('uv').deleteAttribute('normal')
@@ -97,7 +104,23 @@ export function sculpture(colors: Record<Tone, string>) {
     for (const geo of flat) geo.dispose()
     // Split vertices let the game shader light each triangle as its own plane.
     geometry.computeVertexNormals()
-    return { geometry, position: [0, 0, 0], color: colors[tone] }
+    const color = colors[tone]
+    if (tone === 'fault') return { geometry, position: [0, 0, 0], color }
+    const { image, repeat } = SURFACES[surface]
+    const { position, normal } = geometry.attributes
+    const uv = new Float32Array(position.count * 2)
+    // Project in model space at one density; narrow parts don't stretch a whole tile of grain.
+    for (let i = 0; i < position.count; i += 3) {
+      const x = Math.abs(normal.getX(i)), y = Math.abs(normal.getY(i)), z = Math.abs(normal.getZ(i))
+      const top = y >= Math.max(x, z)
+      const side = !top && x > z
+      for (let j = i; j < i + 3; j++) {
+        uv[j * 2] = (side ? position.getZ(j) : position.getX(j)) * repeat
+        uv[j * 2 + 1] = (top ? -position.getZ(j) : position.getY(j)) * repeat
+      }
+    }
+    geometry.setAttribute('uv', new Float32BufferAttribute(uv, 2))
+    return { geometry, position: [0, 0, 0], color, image }
   })
   return { section, chip, seam, head, scree, finish }
 }
@@ -106,7 +129,7 @@ type MossPatch = readonly [...Point, width: number, height: number, depth: numbe
 
 // Author patches against stone surfaces; the growth batches use the same tile scale as the sculpture.
 export function stoneGrowth(patches: MossPatch[], vines: Point[][] = []) {
-  const { chip, section, seam, finish } = sculpture(palette('#526839', '#35482d', '#73834a', '#35482d', '#405437'))
+  const { chip, section, seam, finish } = sculpture(palette('#526839', '#35482d', '#73834a', '#35482d', '#405437'), 'moss')
   for (const [i, [x, y, z, w, h, d]] of patches.entries()) {
     chip('scree', [x, y, z], [w, h, d], i * 1.29)
     chip(i % 2 ? 'stone' : 'edge', [x + w * 0.39, y + h * 0.24, z + d * 0.24], [w * 0.64, h * 0.77, d * 0.67], i + 0.4)

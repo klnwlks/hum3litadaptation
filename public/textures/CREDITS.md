@@ -26,3 +26,6 @@ Rebuild the 64×64 camera grade and cutouts with `sh scripts/textures.sh`.
 | dirt | dirt |
 | canopy, forest-crown, forest-top, forest-distant, orchard-crown, gold-crown, woodland-crown-* | forest_leaves_02 |
 | rock | mossy_rock |
+| statue-rock | mossy_rock, regraded for petrified figures |
+| statue-sandstone | mossy_sandstone, regraded with horizontal dressing marks |
+| statue-moss | moss_wood, regraded for statue overgrowth |

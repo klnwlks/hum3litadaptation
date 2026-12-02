@@ -2,7 +2,7 @@ import { palette, sculpture, stoneGrowth } from './stone-sculpture'
 
 // Eldest: stayed on his feet. A broad mantle and high folded headcloth hold the silhouette.
 function eldest() {
-  const { section, chip, seam, head, scree, finish } = sculpture(palette('#888e87', '#727d75', '#9a9b89', '#424b45', '#535e52'))
+  const { section, chip, seam, head, scree, finish } = sculpture(palette('#888e87', '#727d75', '#9a9b89', '#424b45', '#535e52'), 'rock')
   scree(0.32, 0.22, 3)
   section('fold', [[-0.13, 0.08, 0.09, 0.099, 0.126], [-0.15, 0.41, 0.020, 0.083, 0.088], [-0.11, 0.71, 0, 0.109, 0.111]], 4)
   section('fold', [[0.14, 0.08, -0.020, 0.094, 0.114], [0.13, 0.40, -0.04, 0.084, 0.088], [0.085, 0.72, 0, 0.102, 0.107]], 4)
@@ -30,7 +30,7 @@ function eldest() {
 
 // Second son: one knee buckled, one hand still reaching toward the tree.
 function second() {
-  const { section, chip, seam, head, scree, finish } = sculpture(palette('#8c8580', '#716a68', '#9c9081', '#4d4643', '#5e5551'))
+  const { section, chip, seam, head, scree, finish } = sculpture(palette('#8c8580', '#716a68', '#9c9081', '#4d4643', '#5e5551'), 'rock')
   scree(0.31, 0.29, 3)
   section('stone', [[0.15, 0.077, 0.16, 0.086, 0.115], [0.149, 0.32, 0.124, 0.090, 0.096],
     [0.12, 0.54, 0.13, 0.110, 0.100], [0.059, 0.537, -0.088, 0.127, 0.109]], 4)
@@ -57,7 +57,7 @@ function second() {
 }
 
 function remnant(pose: 'hood' | 'bust' | 'fallen') {
-  const { section, chip, seam, head, scree, finish } = sculpture(palette('#7d817a', '#626c63', '#8f9081', '#414a43', '#515b4f'))
+  const { section, chip, seam, head, scree, finish } = sculpture(palette('#7d817a', '#626c63', '#8f9081', '#414a43', '#515b4f'), 'rock')
   scree(0.28, pose === 'fallen' ? 0.33 : 0.23, pose === 'fallen' ? 2 : 3)
   if (pose === 'hood') {
     // The face is deliberately blank beneath the broken hood.
