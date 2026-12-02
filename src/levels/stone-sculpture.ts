@@ -1,4 +1,4 @@
-// Shared geometry and finish for the Piedras Platas statues.
+// Shared geometry and finish for the Mount Tabor statues.
 import { BufferGeometry, Float32BufferAttribute, IcosahedronGeometry, Vector3 } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { ModelPart } from '../engine/types'
@@ -76,11 +76,12 @@ export function sculpture(colors: Record<Tone, string>) {
     for (const [tone, geo] of local) add(tone, geo.rotateX(pitch).rotateY(yaw).translate(...at))
   }
   const scree = (width: number, depth: number, count: number) => {
-    section('scree', [[0, 0, 0, width * 0.94, depth * 0.91], [-0.01, 0.047, 0.01, width, depth],
-      [0.018, 0.091, -0.016, width * 0.65, depth * 0.58]], 7, 0.13)
+    section('scree', [[0, 0, 0, width * 0.96, depth * 0.92], [-0.027, 0.052, 0.016, width, depth],
+      [0.027, 0.089, -0.025, width * 0.66, depth * 0.61]], 6, 0.16)
     for (let i = 0; i < count; i++) {
-      const a = 1.6 + i * 2.4, r = 0.65 + (i % 4) * 0.16, size = 0.018 + (i % 3) * 0.012
-      chip(i % 4 ? 'scree' : 'edge', [Math.sin(a) * width * r, size * 0.48, Math.cos(a) * depth * r], [size * 1.6, size * 0.8, size], a)
+      const a = 1.3 + i * 2.4, size = 0.050 - i * 0.007
+      chip(i === 1 ? 'fold' : 'scree', [Math.sin(a) * width * 0.89, size * 0.5, Math.cos(a) * depth * 0.93],
+        [size * 1.5, size * 0.84, size], a)
     }
   }
   const finish = (): ModelPart[] => [...layers].map(([tone, geos]) => {

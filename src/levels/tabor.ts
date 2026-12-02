@@ -2,6 +2,7 @@ import { pickup } from '../engine/helpers'
 import { EQUIPMENT } from '../items'
 import { cardRoom, grayBox, ph } from './room'
 import { camp, firepit } from './tabor-camps'
+import { emptyMemorialPlinth, staffMemorial, sunMemorial } from './tabor-memorials'
 import { birdwing, bones, butterfly, colasisi, deer, hornbill, log, mountainWhiteEye, mushrooms, pig, rock, wildflowers } from './tabor-props'
 import { treeFern, withFauna } from './tabor-wildlife'
 import { bark, woodland } from './woodland'
@@ -55,8 +56,20 @@ export const foot = withFauna(woodland(grayBox({
   legend: {
     C: { id: 'e_camp_foothills', ...camp('an earlier party’s', true) },
     o: { id: 'e_firepit_foothills', ...firepit },
-    M: { id: 'e_monument', color: '#6a6a60', height: 1.4, lines: [ph('legend', 'a monument: the proud legend of a past prince')] },
-    Q: { id: 'e_plinth_empty', color: '#4a4a44', height: 0.5, lines: [ph('legend', 'an empty plinth')] },
+    M: {
+      id: 'e_monument', color: '#a6a297', height: 1.4,
+      lines: [ph('legend', 'a monument: the proud legend of a past prince')],
+      wrap: (thing) => {
+        const { x, y } = thing.at
+        const model = (x + y) % 2 ? staffMemorial : sunMemorial
+        const yaw = x < 13 ? Math.PI / 2 : -Math.PI / 2
+        return { ...thing, model: model.map((part) => ({ ...part, rotation: [0, yaw, 0] })) }
+      },
+    },
+    Q: {
+      id: 'e_plinth_empty', color: '#696960', height: 0.42, lines: [ph('legend', 'an empty plinth')],
+      model: emptyMemorialPlinth.map((part) => ({ ...part, rotation: [0, Math.PI / 2, 0] })),
+    },
     k: { id: 'e_wreath', color: '#4a5a2a', height: 0.1, lines: [ph('prince', 'a withered wreath')] },
     g: { id: 'e_marker', color: '#6a5a40', height: 0.6, lines: [ph('legend', 'Mount Tabor')] },
     c: colasisi,
