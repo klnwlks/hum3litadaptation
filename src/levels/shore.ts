@@ -1,8 +1,9 @@
-import type { Thing } from '../engine/types'
+import type { Line, ModelPart, Thing } from '../engine/types'
 import { inc, num } from '../game/state'
 import { findKnife, her, knifeFound, rest, songRoom, twin } from './dream'
-import { ph, photo, tex } from './room'
-import { seashell } from './tabor-props'
+import { eldestStatue, suitorStatues } from './petrified'
+import { type Piece, ph, photo, tex } from './room'
+import { seashell, yawed } from './tabor-props'
 
 const SKY = '#b08a8c'
 const DEEP = '#24405e'
@@ -24,14 +25,33 @@ const SHALLOWS = water(SHALLOW, '#8ab8c0', '#ffe0c8')
 const SURF = [0, 1, 2, 3, 2, 1].map((i) =>
   tex(`<rect width="16" height="16" fill="${WET}"/><rect width="16" height="${3 + i * 3}" fill="${SHALLOW}"/><rect y="${3 + i * 3}" width="16" height="2" fill="#f0eee4"/>`),
 )
-// A stick-figure silhouette standing with its back to the camera.
-const FIGURE = tex('<rect x="6" y="1" width="4" height="4" fill="#2a2028"/><rect x="5" y="5" width="6" height="9" fill="#2a2028"/><rect x="5" y="14" width="2" height="10" fill="#2a2028"/><rect x="9" y="14" width="2" height="10" fill="#2a2028"/>', 16, 24)
+// Every statue on the beach faces her: models face +Z, so aim each at the adarna's tile.
+const ADARNA = { x: 20, y: 1 }
+const statue = (id: string, lines: Line[], model?: readonly ModelPart[]): Piece => ({
+  id,
+  tile: ';',
+  color: '#7a7a80',
+  height: 1.1,
+  lines,
+  wrap: (t: Thing) => ({
+    ...t,
+    model: yawed(model ?? suitorStatues[(t.at.x * 7 + t.at.y * 5) % suitorStatues.length], Math.atan2(ADARNA.x - t.at.x, ADARNA.y - t.at.y)),
+  }),
+})
+
+// Open water is uniform for 16 rows, wider than the thickest haze can see across, so looping is seamless.
+const SURF_ROW = 22
+const LOOP_TOP = 10
+const LOOP_ROWS = 4
+const LAPS = 3
+// Fog distance by depth: shallows, middle, open sea.
+const HAZE = [18, 11, 5]
 
 // The tide rises one row up the beach each time the horizon sends him back.
 const tide = [1, 2, 3, 4].map(
   (k): Thing => ({
     id: `e_tide_${k}`,
-    at: { x: 0, y: 10 + k },
+    at: { x: 0, y: SURF_ROW + k },
     size: { x: 41, y: 1 },
     height: 0.03,
     solid: false,
@@ -65,7 +85,7 @@ export const shore = songRoom({
   view: '3d',
   sky: SKY,
   ceiling: { color: SKY, height: 3 },
-  fog: { color: SKY, distance: 18 },
+  fog: (s) => ({ color: SKY, distance: HAZE[num(s, 'shore_haze')] ?? HAZE[2] }),
   // Rose dusk; the light is the sky's, no torch.
   effects: { wobble: 0.08, bloom: 0.9, vignette: 0.5, tint: { color: '#ffd0c8', amount: 0.1 } },
   lighting: { ambient: 0.45, ambientColor: '#ffd8d0' },
@@ -90,6 +110,7 @@ export const shore = songRoom({
     '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
     '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
     '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
+    ...Array<string>(12).fill('~'.repeat(41)),
     '------------------------k----------------',
     '-----------------------------------------',
     '*****************************************',
@@ -117,21 +138,8 @@ export const shore = songRoom({
       },
       { color: '#b0b0c0', image: undefined, lines: [ph('prince', 'the knife in his hand')] },
     ),
-    W: twin(
-      {
-        id: 'e_watcher',
-        tile: ';',
-        color: '#2a2028',
-        image: FIGURE,
-        height: 1.1,
-        lines: [{ ...ph('prince', 'a figure facing the sea, like someone watching a sunset'), choices: [rest('PLACEHOLDER: watch with them')] }],
-      },
-      { color: '#7a7a80', image: undefined, lines: [ph('statue_real', 'a statue')] },
-    ),
-    V: twin(
-      { id: 'e_watcher_brother', tile: ';', color: '#2a2028', image: FIGURE, height: 1.1, lines: [ph('prince', 'a figure facing the sea')] },
-      { color: '#7a7a80', image: undefined, lines: [ph('prince', 'a statue: his brother')] },
-    ),
+    W: statue('e_watcher', [{ ...ph('prince', 'a statue, turned toward her like the rest'), choices: [rest('PLACEHOLDER: watch with them')] }]),
+    V: statue('e_watcher_brother', [ph('prince', 'a statue: his brother')], eldestStatue),
     f: twin(
       { id: 'e_footprints', tile: ',', color: '#8a7454', height: 0.02, lines: [ph('prince', 'prints in the sand, not his, leading to the watchers')] },
       { color: '#5a3a20', lines: [ph('prince', "earlier princes' tracks at the tree's roots")] },
@@ -149,12 +157,26 @@ export const shore = songRoom({
   things: [sun, ...tide],
   // Walking toward the horizon returns him to the beach, facing the other way.
   triggers: [
+    // Haze closes in with depth, so the uniform water is all he can see.
+    { at: { x: 0, y: 20 }, size: { x: 41, y: 4 }, enter: (ctx) => (ctx.set('shore_haze', 0), ctx.set('shore_laps', 0)) },
+    { at: { x: 0, y: 17 }, size: { x: 41, y: 3 }, enter: (ctx) => ctx.set('shore_haze', 1) },
+    { at: { x: 0, y: 15 }, size: { x: 41, y: 2 }, enter: (ctx) => ctx.set('shore_haze', 2) },
+    // The open sea repeats every LOOP_ROWS: a silent shift back makes the walk endless, until the laps are spent.
+    {
+      at: { x: 0, y: LOOP_TOP },
+      size: { x: 41, y: 1 },
+      when: (s) => num(s, 'shore_laps') < LAPS,
+      enter: (ctx) => (ctx.shift({ x: 0, y: LOOP_ROWS }), inc(ctx, 'shore_laps')),
+    },
+    // Near the adarna he is sent back to the beach, facing the other way.
     {
       at: { x: 0, y: 0 },
-      size: { x: 41, y: 5 },
+      size: { x: 41, y: 4 },
       enter: (ctx) => {
         ctx.flash('#000000')
-        ctx.shift({ x: 0, y: 9 }, Math.PI)
+        ctx.shift({ x: 0, y: 22 }, Math.PI)
+        ctx.set('shore_haze', 0)
+        ctx.set('shore_laps', 0)
         inc(ctx, 'shore_tide', 1, 4)
       },
     },
