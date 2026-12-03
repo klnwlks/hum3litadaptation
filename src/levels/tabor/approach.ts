@@ -55,8 +55,8 @@ export const foot = withFauna(woodland(grayBox({
     '############################',
   ],
   legend: {
-    C: { id: 'e_camp_foothills', ...camp('an earlier party’s', true) },
-    o: { id: 'e_firepit_foothills', ...firepit },
+    C: { id: 'e_camp_foothills', ...camp(true), lines: [ph('prince', 'an earlier party’s abandoned camp')] },
+    o: { id: 'e_firepit_foothills', ...firepit, lines: [ph('prince', 'cold ash, charred wood, and a cooking pot left behind')] },
     M: {
       id: 'e_monument', color: '#a6a297', height: 1.4,
       lines: [ph('legend', 'a monument: the proud legend of a past prince')],
@@ -141,10 +141,10 @@ export const ascentA = withFauna(woodland(grayBox({
     '##########################',
   ],
   legend: {
-    C: { id: 'e_camp_eldest', ...camp("the eldest's", false) },
-    o: { id: 'e_firepit_eldest', ...firepit },
-    R: { id: 'e_camp_switchback', ...camp('an earlier party’s', true) },
-    i: { id: 'e_firepit_switchback', ...firepit },
+    C: { id: 'e_camp_eldest', ...camp(false), lines: [ph('prince', "the eldest's abandoned camp")] },
+    o: { id: 'e_firepit_eldest', ...firepit, lines: [ph('prince', 'cold ash, charred wood, and a cooking pot left behind')] },
+    R: { id: 'e_camp_switchback', ...camp(true), lines: [ph('prince', 'an earlier party’s abandoned camp')] },
+    i: { id: 'e_firepit_switchback', ...firepit, lines: [ph('prince', 'cold ash, charred wood, and a cooking pot left behind')] },
     d: { id: 'e_dropped_eldest', color: '#7a6a4a', height: 0.15, model: droppedSatchel, lines: [ph('prince', 'something the eldest dropped')] },
     f: { id: 'e_trace_flowers', color: '#9a5a8a', height: 0.3, model: traceFlowers, lines: [ph('prince', 'flowers out of season')] },
     s: { id: 'e_trace_stream', color: '#24405a', height: 0.02, tile: '~', lines: [ph('prince', 'a stream that changes color')] },
@@ -209,10 +209,10 @@ export const ascentB = withFauna(woodland(grayBox({
     '######################',
   ],
   legend: {
-    C: { id: 'e_camp_second', ...camp("the second son's", true) },
-    o: { id: 'e_firepit_second', ...firepit },
-    i: { id: 'e_firepit_ridge', ...firepit },
-    B: mountainWhiteEye,
+    C: { id: 'e_camp_second', ...camp(true), lines: [ph('prince', "the second son's abandoned camp")] },
+    o: { id: 'e_firepit_second', ...firepit, lines: [ph('prince', 'cold ash, charred wood, and a cooking pot left behind')] },
+    i: { id: 'e_firepit_ridge', ...firepit, lines: [ph('prince', 'cold ash, charred wood, and a cooking pot left behind')] },
+    B: { ...mountainWhiteEye, id: 'e_trace_birds', lines: [ph('prince', 'a mountain white-eye watches him. The birds have gone silent')] },
     W: { id: 'e_carved_tree', ...bark, height: 2.8, lines: [ph('prince', 'a mark carved into a tree')] },
     f: {
       color: '#a0a0a0',

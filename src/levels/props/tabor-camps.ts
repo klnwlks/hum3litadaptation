@@ -1,11 +1,12 @@
 import { BoxGeometry, CylinderGeometry, DodecahedronGeometry, TorusGeometry } from 'three'
 import type { ModelPart } from '../../engine/types'
-import { ph, type Piece } from '../room'
+import type { Piece } from '../room'
 
 const block = (color: string, x: number, y: number, z: number, w: number, h: number, d: number): ModelPart =>
   ({ color, position: [x, y, z], geometry: new BoxGeometry(w, h, d) })
 
-export function camp(who: string, sagged: boolean): Piece {
+// Looks only: a level gives a placed camp its `lines`.
+export function camp(sagged: boolean): Piece {
   const ridge = sagged ? 0.78 : 1.18
   const eave = 0.15
   const halfWidth = 0.77
@@ -29,7 +30,7 @@ export function camp(who: string, sagged: boolean): Piece {
     // Bare front rafters leave the bedroll visible from the trail.
     model.push({ ...roof, color: '#927450', position: [roof.position[0], roof.position[1] - 0.035, 0.62], geometry: new BoxGeometry(width, 0.058, 0.055) })
   }
-  return { color: '#8c7e60', model, lines: [ph('prince', `${who} abandoned camp`)] }
+  return { color: '#8c7e60', model, lines: [] }
 }
 
 const ash = new CylinderGeometry(0.34, 0.36, 0.028, 10)
@@ -53,5 +54,5 @@ export const firepit: Piece = {
     { color: '#656865', geometry: pot, position: [0.34, 0.06, 0.34] },
     { color: '#85877e', geometry: rim, position: [0.34, 0.121, 0.34] },
   ],
-  lines: [ph('prince', 'cold ash, charred wood, and a cooking pot left behind')],
+  lines: [],
 }

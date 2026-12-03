@@ -4,7 +4,7 @@ import {
 } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import type { ModelPart } from '../../engine/types'
-import { ph, tex, type Piece } from '../room'
+import { tex, type Piece } from '../room'
 
 type V3 = [number, number, number]
 type Part = { geometry: BufferGeometry; color: string; at: V3; rot?: V3; scale?: V3; emission?: number }
@@ -368,14 +368,15 @@ function bird(o: { back: string; belly: string; head: string; beak: string; size
   return [rod('#4a3a2a', [0, perch / 2, 0], 0.012, 0.018, perch), rod('#4a3a2a', [0, perch, 0], 0.012, 0.014, 0.34, [0, 0, Math.PI / 2]), ...body]
 }
 
-const piece = (parts: Part[], height: number, lines: string): Piece => ({ color: parts[0].color, height, model: assemble(parts), lines: [ph('prince', lines)] })
+// Looks only: a level gives a placed piece its `lines`.
+const piece = (parts: Part[], height: number): Piece => ({ color: parts[0].color, height, model: assemble(parts), lines: [] })
 
 export const hornbill: Piece = {
   id: 'e_hornbill',
   ...piece(bird({
     back: '#242422', belly: '#2d2d2a', head: '#2a2a28', beak: '#e0ac3c', size: 2.2, tail: '#e6e2cf',
     extra: [blob('#c98a22', [0.12, 0.17, 0], [0.07, 0.04, 0.025])],
-  }), 0.9, 'a hornbill on a low branch, asleep with its head under a wing'),
+  }), 0.9),
 }
 
 export const colasisi: Piece = {
@@ -383,15 +384,15 @@ export const colasisi: Piece = {
   ...piece(bird({
     back: '#3e7f3a', belly: '#78a24a', head: '#4d8f3f', beak: '#c9bf8a', size: 1.7,
     extra: [blob('#d03a2c', [0.085, 0.15, 0], [0.058, 0.03, 0.052]), blob('#e6a14f', [0.1, 0.04, 0], [0.03, 0.03, 0.045])],
-  }), 0.9, 'a colasisi, small and green, with a red crown'),
+  }), 0.9),
 }
 
 export const mountainWhiteEye: Piece = {
-  id: 'e_trace_birds',
+  id: 'e_white_eye',
   ...piece(bird({
     back: '#6f7f3c', belly: '#bfc29a', head: '#7c8c46', beak: '#3a3c38', size: 1.7,
     extra: [blob('#f1ead2', [0.11, 0.1, 0.04], [0.022, 0.022, 0.012]), blob('#f1ead2', [0.11, 0.1, -0.04], [0.022, 0.022, 0.012])],
-  }), 0.9, 'a mountain white-eye watches him. The birds have gone silent'),
+  }), 0.9),
 }
 
 // Hovering butterfly, wings in a shallow V.
@@ -407,10 +408,10 @@ function butterflyParts(wing: string, hind: string, size: number, y: number): Pa
   return parts
 }
 export const butterfly: Piece = {
-  id: 'e_butterfly', ...piece(butterflyParts('#d98a3c', '#8f4f2a', 1.6, 0.55), 0.7, 'a butterfly, orange against the dark'),
+  id: 'e_butterfly', ...piece(butterflyParts('#d98a3c', '#8f4f2a', 1.6, 0.55), 0.7),
 }
 export const birdwing: Piece = {
-  id: 'e_birdwing', ...piece(butterflyParts('#1f2528', '#e0b94e', 3, 0.65), 0.9, 'a Philippine birdwing, black above and gold below'),
+  id: 'e_birdwing', ...piece(butterflyParts('#1f2528', '#e0b94e', 3, 0.65), 0.9),
 }
 
 export const deer: Piece = {
@@ -429,7 +430,7 @@ export const deer: Piece = {
       rod('#c9b48a', [0.45, 1.14, side * 0.12], 0.008, 0.01, 0.13, [side * 0.4, 0, -0.5]),
     ]),
     blob('#e6dcc0', [-0.35, 0.58, 0], [0.04, 0.05, 0.03]),
-  ], 1.2, 'a deer stands still. It does not run'),
+  ], 1.2),
 }
 
 export const pig: Piece = {
@@ -443,7 +444,7 @@ export const pig: Piece = {
     spike('#d8caa8', [0.42, 0.22, 0.07], 0.012, 0.07, [0.4, 0, 0.5]), spike('#d8caa8', [0.42, 0.22, -0.07], 0.012, 0.07, [-0.4, 0, 0.5]),
     ...[[0.17, 0.1], [0.17, -0.1], [-0.17, 0.1], [-0.17, -0.1]].map(([x, z]): Part => rod('#2c231d', [x, 0.1, z], 0.04, 0.034, 0.2)),
     rod('#3a2d24', [-0.32, 0.36, 0], 0.01, 0.02, 0.14, [0, 0, 1.1]),
-  ], 0.8, 'a wild pig, rooting at the base of a tree'),
+  ], 0.8),
 }
 
 export const mushrooms: Piece = {
@@ -451,7 +452,7 @@ export const mushrooms: Piece = {
   ...piece([[0, 0, 0.1, 0.13], [0.15, 0.05, 0.07, 0.09], [-0.1, -0.12, 0.06, 0.07], [0.04, 0.14, 0.05, 0.06]].flatMap(([x, z, h, r]): Part[] => [
     rod('#d8ceb4', [x, h * 0.9, z], r * 0.28, r * 0.35, h * 1.8, [0, 0, 0]),
     blob('#c9a266', [x, h * 1.8, z], [r, r * 0.5, r], undefined, 0.5),
-  ]), 0.3, 'pale mushrooms, glowing faintly'),
+  ]), 0.3),
 }
 
 export const wildflowers: Piece = {
@@ -459,7 +460,7 @@ export const wildflowers: Piece = {
   ...piece([[0, 0, '#b0609e'], [0.12, 0.08, '#e0c25a'], [-0.1, 0.1, '#c9708a'], [0.05, -0.12, '#e0c25a'], [-0.14, -0.06, '#b0609e']].flatMap(([x, z, c], i): Part[] => {
     const h = 0.22 + (i % 3) * 0.06
     return [rod('#3f6a38', [x as number, h / 2, z as number], 0.006, 0.008, h), blob(c as string, [x as number, h + 0.01, z as number], [0.045, 0.03, 0.045])]
-  }), 0.4, 'wildflowers'),
+  }), 0.4),
 }
 
 export const log: Piece = {
@@ -470,7 +471,7 @@ export const log: Piece = {
     blob('#4c6a3a', [-0.1, 0.33, 0.02], [0.4, 0.06, 0.12]),
     rod('#4a3a2a', [0.2, 0.33, 0.14], 0.03, 0.045, 0.28, [0.9, 0, 0]),
     spike('#6a4f3a', [-0.55, 0.06, 0.18], 0.06, 0.12, [0, 0, Math.PI / 2]),
-  ], 0.4, 'a fallen log, furred with moss'),
+  ], 0.4),
 }
 
 // Lumpy boulder: an icosahedron with its vertices shoved by a fixed pattern.
@@ -491,7 +492,7 @@ export const rock: Piece = {
     { geometry: stone, color: '#5a5b52', at: [0, 0.2, 0], scale: [0.42, 0.3, 0.34], rot: [0, 0.5, 0] },
     { geometry: stone, color: '#6a6b60', at: [0.4, 0.1, 0.2], scale: [0.2, 0.15, 0.17], rot: [0, 1.7, 0] },
     blob('#4c6a3a', [-0.04, 0.42, 0.02], [0.24, 0.05, 0.2]),
-  ], 0.6, 'a mossy boulder'),
+  ], 0.6),
 }
 
 export const bones: Piece = {
@@ -505,7 +506,7 @@ export const bones: Piece = {
     blob('#d8d1b6', [0.45, 0.07, 0.02], [0.085, 0.07, 0.07]),
     slab('#cfc8ac', [0.52, 0.03, 0.02], [0.07, 0.025, 0.05]),
     rod('#cfc8ac', [-0.3, 0.02, 0.28], 0.016, 0.02, 0.35, [0, 0.5, Math.PI / 2]),
-  ], 0.2, 'bones, picked clean. Nothing has eaten here in a long time'),
+  ], 0.2),
 }
 
 // Rotating a finished prop about its center keeps groups from looking stamped.
