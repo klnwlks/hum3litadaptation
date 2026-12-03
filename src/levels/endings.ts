@@ -1,16 +1,16 @@
 import { forms } from '../game/forms'
 import { dreamActions } from '../game/state'
-import { card, endRoom, grayBox, ph, prop } from './room'
+import { card, endRoom, grayBox, line, prop } from './room'
 
 const frozen = forms[6]
 
 // What each dream action really was.
 const DONE: Record<string, string> = {
-  cage: 'the cage, readied on the shore',
-  feather: 'the feather taken in the garden',
-  net: 'the net set at the garden gate',
-  rope: 'the rope handled in the gallery',
-  lock: 'the lock turned in the cage',
+  cage: 'On the shore I opened the golden cage and set it ready for her.',
+  feather: 'In the garden I took a feather from her branch.',
+  net: 'At the garden gate I set the net.',
+  rope: 'In the gallery I unhooked the rope and handled it until it was in my hands.',
+  lock: 'In the cage I turned the key in the lock.',
 }
 
 // Leaving song 7: the flicker finally stays. She is already bound and caged by what he did across the rooms.
@@ -20,12 +20,12 @@ export const capture = grayBox({
   map: ['#########', '#.......#', '#.......#', '#.......#', '#.......#', '#.......#', '#########'],
   spawn: { x: 4, y: 5 },
   effects: { desaturate: 1 },
-  things: [prop('e_bird_capture', { x: 4, y: 2 }, '#c0c0c0', [ph('prince', 'bound and caged')])],
+  things: [prop('e_bird_capture', { x: 4, y: 2 }, '#c0c0c0', [line('prince', 'She is bound with the cord and caged in gold. She does not move. This is what safe looks like.')])],
   enter: (s) => [
-    { ...ph('prince', 'the flicker stays: the real tree at night'), image: card('the real tree at night') },
-    ...dreamActions(s).map((a) => ph('prince', DONE[a])),
-    { ...ph('song', 'silence; she stops changing color'), image: card(`${frozen.id} frozen frame`), full: true },
-    { ...ph('song', 'her eyes open, looking back'), image: card('her eyes, open'), full: true },
+    { ...line('prince', 'The tree at night, as it is. No songs. No garden. Only the clearing, and the stones around it.'), image: card('the real tree at night') },
+    ...dreamActions(s).map((a) => line('prince', DONE[a])),
+    { ...line('song', '♪ The last note does not end. It stops. Her colors stop with it. ♪'), image: card(`${frozen.id} frozen frame`), full: true },
+    { ...line('song', '♪ No sound. Her eyes open, and she looks back at him. ♪'), image: card('her eyes, open'), full: true },
   ],
   arrive: ({ wait }) =>
     wait(0, (ctx) => {
@@ -36,9 +36,13 @@ export const capture = grayBox({
 })
 
 export const legend = endRoom('r_legend', 's09_legend', [
-  ph('legend', "moral card: the poem's moral; prince shown as heroic painting"),
-  ph('legend', 'her note or telltale line'),
+  line('legend', 'Of the three princes who climbed Mount Tabor, only the youngest stayed awake. He brought the bird home, and the king was healed.'),
+  line('legend', 'The kingdom knew a century of peace. So it is told: whoever keeps watch and pays for it will be rewarded.'),
+  line('legend', '(Scratched on the inside of the cage door, in no hand the legend records: four notes, once.)'),
 ], card('the end: the heroic painting'))
 
 // The only place song_subtitled appears.
-export const stone = endRoom('r_stone', 's99_stone', [ph('prince', 'he turns to stone'), ph('song_subtitled', 'her song, understood')], card('the end: stone'))
+export const stone = endRoom('r_stone', 's99_stone', [
+  line('prince', 'I sit down at last. Just for a moment. My hands are very heavy, and then they are not mine.'),
+  line('song_subtitled', 'Rest now, all of you. I was never singing you to sleep. I was only keeping you company.'),
+], card('the end: stone'))

@@ -59,10 +59,16 @@ export const perception = (s: State): Perception => ({
 
 export const REDACTION = "████████ (You've chosen to not remember this part.)"
 
+const CUT_TEXT: Record<RealityCheck, string> = {
+  reliable: 'The blade is cold, then hot. The lime bites. I am awake. I am awake.',
+  costly: 'I have to press harder now. The lime bites late, and less. Still awake. I think.',
+  failed: 'I cut. I wait for the sting. It does not come.',
+}
+
 // What the player reads while `cut` runs.
 export function cutLines(s: State): Line[] {
   if (num(s, 'song_index') >= REDACT_FROM_SONG) return [{ speaker: 'redaction', text: REDACTION }]
-  return [{ speaker: 'prince', text: `PLACEHOLDER: the cut, reality check ${realityCheck(s)}` }]
+  return [{ speaker: 'prince', text: CUT_TEXT[realityCheck(s)] }]
 }
 
 // A vulnerable option becomes a cut while the game-wide budget lasts.

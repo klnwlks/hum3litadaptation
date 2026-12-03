@@ -6,7 +6,7 @@ import { figure } from '../props/figures'
 import { bareBranch } from '../props/room-accents'
 import { cageOnDisplay, feastTable, goldenCage } from '../props/royal-props'
 import { chandelier, litFixture } from '../props/room-fixtures'
-import { FLASHLIGHT, photo, ph, tex } from '../room'
+import { FLASHLIGHT, photo, line, footsteps, tex } from '../room'
 
 const HALL = { x: 9, y: 11 }
 const CEILING_HEIGHT = 2.85
@@ -31,8 +31,8 @@ const STONE = { robe: '#7a7a80', trim: '#8d8c90', skin: '#86858a', hair: '#6d6c7
 // At the table, facing north across it.
 const brother = (id: string) =>
   twin(
-    { id, color: BROTHER.robe, height: 0.8, model: figure(BROTHER, 'toasting', 'none', Math.PI), lines: [ph('prince', 'his brother, alive, toasting him')] },
-    { color: STONE.robe, model: figure(STONE, 'toasting', 'none', Math.PI), lines: [ph('prince', 'a statue')] },
+    { id, color: BROTHER.robe, height: 0.8, model: figure(BROTHER, 'toasting', 'none', Math.PI), lines: [line('prince', 'My brother. Alive. He lifts his cup to me.')] },
+    { color: STONE.robe, model: figure(STONE, 'toasting', 'none', Math.PI), lines: [line('statue_real', '…cup… raised… she was… still…')] },
   )
 
 // Song 5, spring: return and renewal. A false awakening: he wakes at home and the legend has come true.
@@ -41,8 +41,9 @@ export const palace = songRoom({
   n: 5,
   name: 'The Palace Hall',
   view: 'top',
+  ambience: { src: '/sounds/palace.ogg', volume: 0.6 },
   tiles: {
-    '.': { color: '#5a3a3a', image: photo('marble-checker') },
+    '.': { color: '#5a3a3a', image: photo('marble-checker'), step: footsteps('marble', 4) },
     '#': WALL,
     w: { ...WALL, wall: false },
   },
@@ -83,11 +84,11 @@ export const palace = songRoom({
       height: 0.6,
       // Candlelight on the tabletop complements the chandeliers above it.
       light: { color: '#ffba80', intensity: 0.65, radius: 5, flicker: 0.24 },
-      lines: [ph('prince', 'a feast in his honor')],
+      lines: [line('prince', 'A feast. For me. All of it, for me.')],
     },
     F: twin(
-      { id: 'e_father', color: KING.robe, height: 0.9, model: figure(KING, 'offering', 'crown', Math.PI / 2), lines: [ph('prince', 'his father, healed, offers his hand in thanks')] },
-      { color: '#5a3a20', model: bareBranch, lines: [ph('prince', 'a branch of the tree')] },
+      { id: 'e_father', color: KING.robe, height: 0.9, model: figure(KING, 'offering', 'crown', Math.PI / 2), lines: [line('prince', 'Father. Well. He gives me his hand. Thanks.')] },
+      { color: '#5a3a20', model: bareBranch, lines: [line('prince', 'A branch. Of the tree. Bare.')] },
     ),
     Y: brother('e_brother_feast_1'),
     Z: brother('e_brother_feast_2'),
@@ -99,16 +100,16 @@ export const palace = songRoom({
         model: figure(COURTIER, 'praising', 'cap', Math.PI),
         lines: [
           {
-            ...ph('prince', 'courtiers praise him'),
-            choices: collapse(['PLACEHOLDER: thank them', 'PLACEHOLDER: raise a glass', 'PLACEHOLDER: say nothing'], [ph('prince', 'the toast goes on')]),
+            ...line('prince', 'They praise me. Good. Brave. The youngest.'),
+            choices: collapse(['Thank them', 'Raise a glass', 'Say nothing'], [line('prince', 'The toast goes on. Good. Good.')]),
           },
         ],
       },
-      { color: STONE.robe, model: figure(STONE, 'praising', 'cap', Math.PI), lines: [ph('legend', "the legend card's moral, spoken aloud")] },
+      { color: STONE.robe, model: figure(STONE, 'praising', 'cap', Math.PI), lines: [line('legend', 'Whoever keeps watch and pays for it will be rewarded.')] },
     ),
     G: twin(
-      { id: 'e_cage_on_display', color: '#c09020', glow: true, height: 0.9, model: cageOnDisplay, lines: [ph('prince', 'a trophy stand: the golden cage, empty; no one notices')] },
-      { color: '#8a6a20', model: goldenCage, lines: [ph('prince', 'the real cage at the tree, waiting')] },
+      { id: 'e_cage_on_display', color: '#c09020', glow: true, height: 0.9, model: cageOnDisplay, lines: [line('prince', 'The golden cage, on its stand. Beautiful. Nobody looks at it.')] },
+      { color: '#8a6a20', model: goldenCage, lines: [line('prince', 'The cage. At the tree. Waiting for her.')] },
     ),
     k: twin(
       {
@@ -118,17 +119,17 @@ export const palace = songRoom({
         shown: (s) => !knifeFound(5)(s),
         lines: [
           {
-            ...ph('prince', 'a carving knife at the feast'),
+            ...line('prince', 'A carving knife by the roast.'),
             choices: [
-              rest('PLACEHOLDER: stay for the toast'),
-              { text: 'PLACEHOLDER: take the knife', lines: [ph('prince', 'taking it means leaving the glory')], after: findKnife(5) },
+              rest('Stay for the toast'),
+              { text: 'Take the knife', lines: [line('prince', 'Taking it means leaving the glory. I take it.')], after: findKnife(5) },
             ],
           },
         ],
       },
-      { color: '#b0b0c0', lines: [ph('prince', 'the knife')] },
+      { color: '#b0b0c0', lines: [line('prince', 'The knife.')] },
     ),
-    H: her(5, [ph('song', 'faint, from outside the windows: return and renewal; the only sound in the hall not about him')]),
+    H: her(5, [line('song', '♪ faint, beyond the windows: a small figure rising again, like first leaves after rain ♪')]),
   },
   triggers: [door({ x: 8, y: 1 }, { x: 3, y: 1 }), door({ x: 0, y: 9 })],
 })

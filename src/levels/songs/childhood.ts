@@ -1,7 +1,7 @@
 import type { State, Thing } from '../../engine/types'
 import { inc, num, REDACTION } from '../../game/state'
 import { findKnife, flickering, her, knifeFound, pair, rest, songRoom, type Real } from './dream'
-import { card, ph, photo, tex } from '../room'
+import { card, line, photo, footsteps, tex } from '../room'
 import { falseWindow, morningSkybox } from '../props/false-windows'
 import { fathersDesk, kingsOrder } from '../props/room-accents'
 import { bedsideLamp, litFixture } from '../props/room-fixtures'
@@ -34,9 +34,9 @@ const beds = BED_ROWS.flatMap((y, step) =>
         height: 0.4,
         model: brotherBeds[brother],
         shown: (s) => Math.min(flips(s), BED_ROWS.length - 1) === step,
-        lines: [ph('prince', "a small unmade bed, his brother's")],
+        lines: [line('prince', "A small bed, not made. My brother's. He never made it.")],
       },
-      { color: '#7a7a80', height: 1.1, model: undefined, lines: [ph('prince', 'his brother, a statue: she is singing to them')] },
+      { color: '#7a7a80', height: 1.1, model: undefined, lines: [line('statue_real', '…the bed… still warm… she sang… by the bed…')] },
     )
     return [bed, { ...statue, size: undefined }]
   }),
@@ -51,7 +51,7 @@ const things: Thing[] = [
       color: '#6a3a1a',
       height: 0.3,
       model: violinCase,
-      lines: [ph('prince', "a child's violin"), { ...ph('prince', "he plays a note that doesn't resolve"), sound: 'sounds/violin.ogg' }],
+      lines: [line('prince', "A child's violin. Small. Mine."), { ...line('prince', 'I play one note. It waits. It does not come down.'), sound: 'sounds/violin.ogg' }],
     },
     {
       color: '#000000',
@@ -62,8 +62,8 @@ const things: Thing[] = [
     },
   ),
   ...furniture(
-    { id: 'e_fathers_letter', at: { x: 9, y: 2 }, color: '#d8d0b0', height: 0.7, model: fathersDesk, lines: [ph('prince', 'a letter from his father on the desk')] },
-    { color: '#d8d0b0', model: kingsOrder, lines: [ph('prince', "the king's order: duty as excuse")] },
+    { id: 'e_fathers_letter', at: { x: 9, y: 2 }, color: '#d8d0b0', height: 0.7, model: fathersDesk, lines: [line('prince', "My father's letter. His hand shakes. He asks. I go.")] },
+    { color: '#d8d0b0', model: kingsOrder, lines: [line('prince', 'The king has ordered it. So it is not mine. I only go.')] },
   ),
   ...furniture(
     {
@@ -75,22 +75,22 @@ const things: Thing[] = [
       shown: (s) => !knifeFound(4)(s),
       lines: [
         {
-          ...ph('prince', 'a wooden sword on the floor'),
+          ...line('prince', 'A wooden sword on the floor. Mine once.'),
           choices: [
-            { text: "PLACEHOLDER: leave it, it's a toy", lines: [ph('prince', 'only a toy')] },
-            { text: 'PLACEHOLDER: take it up as a weapon', lines: [ph('prince', 'steel in his hand')], after: findKnife(4) },
+            { text: "Leave it. It's a toy.", lines: [line('prince', 'Only a toy. I leave it.')] },
+            { text: 'Take it up. I may need it.', lines: [line('prince', 'It is heavier. It is steel. It is… fine.')], after: findKnife(4) },
           ],
         },
       ],
     },
-    { color: '#b0b0c0', lines: [ph('prince', 'the knife, steel')] },
+    { color: '#b0b0c0', lines: [line('prince', 'The knife. Steel. In my hand.')] },
   ),
   ...furniture(
     {
       id: 'e_his_bed', at: { x: 9, y: 8 }, size: { x: 1, y: 2 }, color: '#8a6a5a', height: 0.4, model: princeBed,
-      lines: [{ ...ph('prince', 'his own bed'), choices: [rest('PLACEHOLDER: lie down')] }],
+      lines: [{ ...line('prince', 'My own bed. The sheet is cool.'), choices: [rest('Lie down, only for a little')] }],
     },
-    { color: '#5a3a20', model: undefined, lines: [ph('prince', "lying at the tree's roots")] },
+    { color: '#5a3a20', model: undefined, lines: [line('prince', 'Roots. I am lying on roots. The ground is hard.')] },
   ),
 ]
 
@@ -109,8 +109,9 @@ export const childhood = songRoom({
   n: 4,
   name: 'The Bedroom',
   view: '3d',
+  ambience: { src: '/sounds/childhood.ogg', volume: 0.6 },
   tiles: {
-    '.': { color: '#8a6a48', image: photo('bedroom-floor') },
+    '.': { color: '#8a6a48', image: photo('bedroom-floor'), step: footsteps('wood') },
     '#': WALL,
     w: { ...WALL, wall: false },
   },
@@ -141,8 +142,8 @@ export const childhood = songRoom({
     H: her(
       4,
       [
-        { ...ph('song', 'a lullaby to the newest stones, his brothers'), image: card('her eyes on him (real register)') },
-        ph('song', 'she looks at him and keeps singing'),
+        { ...line('song', '♪ a low cradle-tune, slow, set down gently beside two new stones ♪'), image: card('her eyes on him (real register)') },
+        line('song', '♪ her eyes turn to him. The tune does not change. It goes on ♪'),
       ],
       // The sun comes in behind her.
       { light: { color: '#fff0d8', intensity: 2.2, radius: 10 } },

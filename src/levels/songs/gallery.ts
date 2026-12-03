@@ -5,7 +5,7 @@ import { galleryCeiling, galleryLights } from '../props/gallery-lighting'
 import { galleryPaintings } from '../props/gallery-paintings'
 import { portraitFragment, stoneOwl, veiledFigure } from '../props/gallery-statues'
 import { looseRope, velvetBarrier } from '../props/room-accents'
-import { FLASHLIGHT, photo, ph, type Piece } from '../room'
+import { FLASHLIGHT, line, photo, footsteps, type Piece } from '../room'
 import { emptyFrame, galleryBench, namelessPlaque } from '../props/scenery'
 
 const WALL = '#e4dccb'
@@ -27,9 +27,10 @@ export const gallery = songRoom({
   n: 3,
   name: 'The Gallery',
   view: '3d',
+  ambience: { src: '/sounds/gallery.ogg', volume: 0.6 },
   tiles: {
     '#': { color: WALL, solid: true, image: photo('plaster') },
-    _: { color: '#6a4a30', image: photo('parquet') },
+    _: { color: '#6a4a30', image: photo('parquet'), step: footsteps('wood') },
   },
   things: [...galleryPaintings, ...galleryLights],
   ceiling: galleryCeiling,
@@ -66,14 +67,14 @@ export const gallery = songRoom({
     V: exhibit('e_veiled_figure', veiledFigure),
     O: exhibit('e_stone_owl', stoneOwl),
     F: exhibit('e_portrait_fragment', portraitFragment),
-    H: her(3, [ph('song', 'her own song, for its own sake: the frames show her colors; none of them show him')], {
+    H: her(3, [line('song', '♪ bright and unhurried, a color for its own sake, spilling over the frame ♪'), line('song', '♪ every painting holds her; none holds the one who walks past ♪')], {
       tile: '_',
       elevation: 0.3,
       height: 1.2,
     }),
     E: twin(
-      { id: 'e_empty_frame', tile: '_', color: '#2a2420', elevation: 0.3, height: 1.2, model: emptyFrame, lines: [ph('prince', 'a blank frame on the wall')] },
-      { color: '#1a1410', model: undefined, lines: [ph('prince', "the space by the tree where she'll be put")] },
+      { id: 'e_empty_frame', tile: '_', color: '#2a2420', elevation: 0.3, height: 1.2, model: emptyFrame, lines: [line('prince', 'A frame with nothing in it yet. Someone is saving the wall.')] },
+      { color: '#1a1410', model: undefined, lines: [line('prince', 'Bare ground by the tree. The place is cleared. It is where she will be put.')] },
     ),
     k: twin(
       {
@@ -84,31 +85,31 @@ export const gallery = songRoom({
         shown: (s) => !knifeFound(3)(s),
         lines: [
           {
-            ...ph('prince', 'a palette knife beside the empty frame'),
+            ...line('prince', 'A palette knife lies beside the empty frame.'),
             choices: [
-              { text: 'PLACEHOLDER: put it back', lines: [ph('prince', 'only a tool for paint')] },
-              { text: 'PLACEHOLDER: test the edge', lines: [ph('prince', 'sharp enough')], after: findKnife(3) },
+              { text: 'Leave it where the painter left it', lines: [line('prince', 'Only a tool for paint. I set it down again.')] },
+              { text: 'Try the edge against a thumb', lines: [line('prince', 'Sharp enough. A painter would not mind. I will carry it.')], after: findKnife(3) },
             ],
           },
         ],
       },
-      { color: '#b0b0c0', lines: [ph('prince', 'the knife')] },
+      { color: '#b0b0c0', lines: [line('prince', 'The knife. Steel, no paint on it.')] },
     ),
     P: twin(
-      { id: 'e_nameless_plaque', tile: '_', color: '#8a7a5a', height: 0.6, model: namelessPlaque, lines: [ph('prince', 'a plaque with no name')] },
-      { color: '#9a9a9a', model: namelessPlaque.map((part, i) => ({ ...part, color: ['#58554f', '#706d65', '#9a9790', '#78756e'][i] })), lines: [ph('legend', 'a monument plaque from the foot of Tabor')] },
+      { id: 'e_nameless_plaque', tile: '_', color: '#8a7a5a', height: 0.6, model: namelessPlaque, lines: [line('prince', 'A plaque with no name. The artist was modest.')] },
+      { color: '#9a9a9a', model: namelessPlaque.map((part, i) => ({ ...part, color: ['#58554f', '#706d65', '#9a9790', '#78756e'][i] })), lines: [line('legend', 'A PRINCE OF THE EASTERN COURT. HE CLIMBED THE MOUNTAIN.'), line('legend', 'HE RETURNED WITH THE BIRD. THE KINGDOM WAS MADE WELL.')] },
     ),
     R: twin(
-      { id: 'e_velvet_rope', tile: '_', color: '#7a1a2a', height: 0.5, model: velvetBarrier, lines: [ph('prince', 'a velvet rope in front of a painting; he unhooks it')] },
-      { color: '#8a6a3a', model: looseRope, lines: [ph('prince', "the rope; he's handling it already")] },
+      { id: 'e_velvet_rope', tile: '_', color: '#7a1a2a', height: 0.5, model: velvetBarrier, lines: [line('prince', 'A velvet rope before a painting. I unhook it to see closer.')] },
+      { color: '#8a6a3a', model: looseRope, lines: [line('prince', 'Rope, coarse, not velvet. It is already in my hands. I have been coiling it.')] },
       'rope',
     ),
     B: twin(
       {
         id: 'e_bench', tile: '_', color: '#5a4a3a', height: 0.4, model: galleryBench,
-        lines: [{ ...ph('prince', 'a place to sit and look'), choices: [rest('PLACEHOLDER: sit')] }],
+        lines: [{ ...line('prince', 'A bench, facing the paintings. A good place to sit and look.'), choices: [rest('Sit and look at the colors a while')] }],
       },
-      { color: '#5a3a20', model: undefined, lines: [ph('prince', "lying at the tree's roots")] },
+      { color: '#5a3a20', model: undefined, lines: [line('prince', 'Lying at the roots of the tree. The bark is cold against my back.')] },
     ),
   },
   triggers: [{ at: { x: 3, y: 13 }, enter: (ctx) => (ctx.shift({ x: 0, y: -4 }), inc(ctx, 'gallery_laps')) }],

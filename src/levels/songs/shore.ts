@@ -2,7 +2,7 @@ import type { Line, ModelPart, State, Thing } from '../../engine/types'
 import { inc, num } from '../../game/state'
 import { findKnife, her, knifeFound, rest, songRoom, twin } from './dream'
 import { eldestStatue, suitorStatues } from '../props/petrified'
-import { type Piece, ph, photo, tex } from '../room'
+import { type Piece, line, photo, footsteps, tex } from '../room'
 import { goldenCage } from '../props/royal-props'
 import { beachedBoat, seashell, shoreTracks, yawed } from '../props/scenery'
 
@@ -89,6 +89,7 @@ export const shore = songRoom({
   n: 1,
   name: 'The Shore',
   view: '3d',
+  ambience: { src: '/sounds/shore.ogg', volume: 0.6 },
   sky: SKY,
   ceiling: { color: SKY, height: 3 },
   fog: { color: SKY, distance: 18 },
@@ -96,9 +97,9 @@ export const shore = songRoom({
   effects: { wobble: 0.08, bloom: 0.9, vignette: 0.5, tint: { color: '#ffd0c8', amount: 0.1 } },
   lighting: { ambient: 0.45, ambientColor: '#ffd8d0' },
   tiles: {
-    ',': { color: '#a89070', image: photo('sand') },
-    ';': { color: WET, image: photo('wet-sand') },
-    '*': { color: SHALLOW, image: SURF, fps: 4 },
+    ',': { color: '#a89070', image: photo('sand'), step: footsteps('sand') },
+    ';': { color: WET, image: photo('wet-sand'), step: footsteps('wet-sand') },
+    '*': { color: SHALLOW, image: SURF, fps: 4, step: footsteps('wet-sand') },
     // Open water, deepening away from the beach; it mirrors the sky and glitters toward the sun.
     '-': { color: SHALLOW, water: { color: SHALLOW, sky: SKY, sun: SUN, waves: 0.6 } },
     '~': { color: MID, water: { color: MID, sky: SKY, sun: SUN } },
@@ -125,7 +126,7 @@ export const shore = songRoom({
     lane('^'),
   ],
   legend: {
-    H: her(1, [ph('song', 'a lullaby to the watchers: rest like a tide')], { tile: '"', shown: atSea }),
+    H: her(1, [line('song', '♪ a slow figure, rising and settling, like a tide going out ♪'), line('song', '♪ again, softer, the same shallow water over the same stones ♪')], { tile: '"', shown: atSea }),
     k: twin(
       {
         id: 'e_knife_01',
@@ -136,25 +137,25 @@ export const shore = songRoom({
         glow: true,
         height: 0.35,
         shown: (s) => !knifeFound(1)(s),
-        lines: [ph('prince', 'a knife glinting in the shallows; he picks it up')],
+        lines: [line('prince', 'Something bright in the shallows. A small blade, left by some traveler.'), line('prince', 'I pick it up. It may be useful.')],
         after: findKnife(1),
       },
-      { color: '#b0b0c0', image: undefined, lines: [ph('prince', 'the knife in his hand')] },
+      { color: '#b0b0c0', image: undefined, lines: [line('prince', 'A knife. Steel, with a wet edge. It was in the water, waiting for my hand.')] },
     ),
-    W: statue('e_watcher', [{ ...ph('prince', 'a statue, turned toward her like the rest'), choices: [rest('PLACEHOLDER: watch with them')] }]),
-    V: statue('e_watcher_brother', [ph('prince', 'a statue: his brother')], eldestStatue),
+    W: statue('e_watcher', [{ ...line('prince', 'A watcher on the wet sand. Like the others he faces the sea.'), choices: [rest('Stand beside him a while, and look where he looks')] }]),
+    V: statue('e_watcher_brother', [line('prince', 'My eldest brother. He is facing the water. He would want me to go on.')], eldestStatue),
     f: twin(
-      { id: 'e_footprints', tile: ',', color: '#8a7454', height: 0.02, model: shoreTracks, lines: [ph('prince', 'prints in the sand, not his, leading to the watchers')] },
-      { color: '#5a3a20', model: shoreTracks.map((part) => ({ ...part, color: '#493323' })), lines: [ph('prince', "earlier princes' tracks at the tree's roots")] },
+      { id: 'e_footprints', tile: ',', color: '#8a7454', height: 0.02, model: shoreTracks, lines: [line('prince', 'Prints in the sand. Not mine. They lead down to the watchers and stop.')] },
+      { color: '#5a3a20', model: shoreTracks.map((part) => ({ ...part, color: '#493323' })), lines: [line('prince', 'Boot prints, many, all ending at the roots of one tree. None come back.')] },
     ),
     B: twin(
-      { id: 'e_boat', tile: ',', color: '#6a4a2a', height: 0.5, model: beachedBoat, lines: [ph('prince', 'a boat pulled up on the sand')] },
-      { color: '#c09020', glow: true, model: goldenCage, lines: [ph('prince', 'the cage, waiting')] },
+      { id: 'e_boat', tile: ',', color: '#6a4a2a', height: 0.5, model: beachedBoat, lines: [line('prince', 'A boat drawn up on the sand. Someone meant to return to it.')] },
+      { color: '#c09020', glow: true, model: goldenCage, lines: [line('prince', 'The golden cage, set ready on the sand. The door stands open.')] },
       'cage',
     ),
     s: twin(
-      { id: 'e_shell', tile: ',', color: '#e0d0c0', height: 0.1, model: seashell, lines: [ph('song', 'held to the ear: the sea, and a song under it')] },
-      { color: '#e0d0c0', glow: true, model: undefined, lines: [ph('song', 'her song, briefly clear')] },
+      { id: 'e_shell', tile: ',', color: '#e0d0c0', height: 0.1, model: seashell, lines: [line('song', '♪ the sea in the shell, and under it a thin figure, rising and settling ♪')] },
+      { color: '#e0d0c0', glow: true, model: undefined, lines: [line('song', '♪ clear for a moment: one long falling note, then the water closes over it ♪')] },
     ),
   },
   things: [sun, ...tide],

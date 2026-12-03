@@ -2,7 +2,7 @@ import { resolve } from '../../engine/level'
 import type { Ctx, Level, Line, State, Thing } from '../../engine/types'
 import { forms } from '../../game/forms'
 import { addLethargy, cut, dreamAction, inc, num, saturation, SONG_TICK_SECONDS, vulnerable } from '../../game/state'
-import { card, grayBox, ph, type Piece, type Room } from '../room'
+import { card, grayBox, line, type Piece, type Room } from '../room'
 
 // TUNE: seconds the real state shows after the cut, by song. It shrinks as numbness grows; song 7 shows nothing.
 const FLICKER_SECONDS = [0, 1.6, 1.6, 1.6, 1, 0.1, 0.1, 0]
@@ -23,13 +23,13 @@ const songMusic = (n: number) => (s: State) => {
 // EDIT: what he says on taking up the knife, by song (index 1-7). Plays after the pickup lines, then the cut follows at once.
 const KNIFE_LINES: Line[][] = [
   [],
-  [ph('prince', 'PLACEHOLDER: song 1, he takes the knife')],
-  [ph('prince', 'PLACEHOLDER: song 2, he takes the knife')],
-  [ph('prince', 'PLACEHOLDER: song 3, he takes the knife')],
-  [ph('prince', 'PLACEHOLDER: song 4, he takes the knife')],
-  [ph('prince', 'PLACEHOLDER: song 5, he takes the knife')],
-  [ph('prince', 'PLACEHOLDER: song 6, he takes the knife')],
-  [{ ...ph('prince', 'nothing anywhere; then his hand: he has been holding the knife all along'), image: card('his hand, holding the knife') }],
+  [line('prince', 'One cut, one lime. A small price for a long night. The song is lovely, and I will not let it have me.')],
+  [line('prince', 'The edge is cold against my wrist. The lime bites. I am awake, and I am grateful for it.')],
+  [line('prince', 'I test the edge with my thumb. Sharp enough. Everything here is beautiful, and beauty is how it takes you.')],
+  [line('prince', 'Steel. My hand already knows the weight. I do it quickly, so the rest of it can wait.')],
+  [line('prince', 'The glory can wait. The blade cannot. I cut, and the room goes bright for a moment.')],
+  [line('prince', 'The knife. Yes. One more, and then the last.')],
+  [{ ...line('prince', 'Nothing anywhere. Then my hand: I have been holding the knife all along.'), image: card('his hand, holding the knife') }],
 ]
 
 export const flickering = (s: State) => s.flags.flicker === true
@@ -54,7 +54,7 @@ function cutSong(n: number) {
     if (n <= 3) ctx.view('top')
     // Song 6 sometimes gives only the aftermath, without a glimpse of reality.
     if (seconds > 0 && !(n === 6 && num(ctx.state, 'cuts') % 2 === 0)) ctx.set('flicker', true)
-    if (seconds === 0) ctx.say([ph('prince', 'the cut does nothing; he has no way left to check what is real')])
+    if (seconds === 0) ctx.say([line('prince', 'The cut does nothing. I press, and I cannot tell what is real. I go on.')])
     ctx.wait(Math.max(seconds, CUT_BEAT_SECONDS), (c) => {
       c.set('flicker', false)
       c.goto(n < 7 ? `r_song_0${n + 1}` : 'r_capture')
@@ -98,7 +98,7 @@ export const her = (n: number, lines: Line[], { sound, ...extra }: Partial<Piece
 
 // Refusing to look for the knife: the stone route, never announced.
 export const rest = (text: string) =>
-  vulnerable({ text, lines: [ph('prince', 'he rests')], after: (ctx) => addLethargy(ctx, REST_LETHARGY) })
+  vulnerable({ text, lines: [line('prince', 'Only for a moment. I let myself have it.')], after: (ctx) => addLethargy(ctx, REST_LETHARGY) })
 
 type Song = Omit<Room, 'id' | 'exit' | 'exitWhen'> & { n: number }
 

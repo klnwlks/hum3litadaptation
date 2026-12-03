@@ -1,7 +1,7 @@
 import type { Trigger } from '../../engine/types'
 import { addLethargy, cut, num } from '../../game/state'
 import { findKnife, flickering, her, knifeFound, pair, songRoom, twin, type Real } from './dream'
-import { FLASHLIGHT, photo, ph, tex, type Piece } from '../room'
+import { FLASHLIGHT, photo, line, footsteps, tex, type Piece } from '../room'
 import { harvestBasket } from '../props/scenery'
 import { bark, foliage, woodland } from '../tabor/woodland'
 
@@ -31,8 +31,8 @@ function fruitTree(dream: Omit<Piece, 'color' | 'wrap'>, real: Real): Piece {
 }
 
 const tree = fruitTree(
-  { lines: [ph('prince', 'a calamansi tree, every fruit ripe; the trunk looks like a man')] },
-  { ...STATUE, lines: [ph('statue_real', 'a statue')] },
+  { lines: [line('prince', 'Calamansi. Every fruit ripe. The trunk is a little like a man.')] },
+  { ...STATUE, lines: [line('statue_real', '…ripe… so long… she sang… the harvest…')] },
 )
 
 // Song 6, yellow: ripening, harvest. Knife: risk it.
@@ -40,11 +40,12 @@ export const orchard = woodland(songRoom({
   n: 6,
   name: 'The Orchard',
   view: '3d',
+  ambience: { src: '/sounds/orchard.ogg', volume: 0.5 },
   sky: NIGHT,
   ceiling: { color: NIGHT, height: 4 },
   fog: { color: NIGHT, distance: 10 },
   tiles: {
-    '.': { color: '#5a4a2a', image: photo('leaf-litter') },
+    '.': { color: '#5a4a2a', image: photo('leaf-litter'), step: footsteps('leaves') },
     '#': { color: NIGHT, solid: true },
   },
   // Night among the trunks: his light finds bark, leaves and yellow fruit; everything else is black.
@@ -77,18 +78,18 @@ export const orchard = woodland(songRoom({
   ],
   legend: {
     T: tree,
-    H: her(6, [ph('song', 'ripeness, harvest: the yellow is her color before it is his tool')], { elevation: 1.2 }),
+    H: her(6, [line('song', '♪ full and yellow, a heavy sweetness, fruit bending the branch ♪')], { elevation: 1.2 }),
     F: fruitTree(
-      { id: 'e_face_tree', image: photo('trunk-face'), lines: [ph('prince', 'a face in the bark')] },
-      { ...STATUE, lines: [ph('prince', 'his brother')] },
+      { id: 'e_face_tree', image: photo('trunk-face'), lines: [line('prince', 'A face in the bark. Kind.')] },
+      { ...STATUE, lines: [line('prince', 'My brother. Stone. Here.')] },
     ),
     N: twin(
-      { id: 'e_bare_tree', ...bark, height: 2.2, lines: [ph('prince', 'a bare tree: no fruit, no face')] },
-      { ...STATUE, color: '#2a2a2a', lines: [ph('prince', "the place where he'll stand")] },
+      { id: 'e_bare_tree', ...bark, height: 2.2, lines: [line('prince', 'A bare tree. No fruit. No face.')] },
+      { ...STATUE, color: '#2a2a2a', lines: [line('prince', 'The ground under it is worn. This is where I stand.')] },
     ),
     B: twin(
-      { id: 'e_basket', color: '#8a6a3a', height: 0.4, model: harvestBasket, lines: [ph('prince', 'a harvest basket')] },
-      { color: '#6a9a2a', model: undefined, lines: (s) => [ph('prince', `the calamansi: ${num(s, 'calamansi')} left`)] },
+      { id: 'e_basket', color: '#8a6a3a', height: 0.4, model: harvestBasket, lines: [line('prince', 'A basket. Plenty.')] },
+      { color: '#6a9a2a', model: undefined, lines: (s) => [line('prince', `The calamansi: ${num(s, 'calamansi')} left`)] },
     ),
     f: twin(
       {
@@ -97,10 +98,10 @@ export const orchard = woodland(songRoom({
         image: tex('<rect x="3" y="2" width="1" height="4" fill="#4a5a20"/><rect x="2" y="6" width="3" height="3" fill="#e8c020"/><rect x="11" y="1" width="1" height="5" fill="#4a5a20"/><rect x="10" y="6" width="3" height="3" fill="#d0b818"/><rect x="7" y="4" width="1" height="6" fill="#4a5a20"/><rect x="6" y="10" width="3" height="3" fill="#f0d030"/>'),
         height: 0.5,
         elevation: 0.6,
-        lines: [ph('prince', 'ripe calamansi; he picks one')],
+        lines: [line('prince', 'Ripe. I pick one. It is enough.')],
         after: cut,
       },
-      { color: '#8a1a1a', image: undefined, lines: [ph('prince', 'a cut waiting to happen')] },
+      { color: '#8a1a1a', image: undefined, lines: [line('prince', 'A cut. Waiting for me.')] },
     ),
     k: twin(
       {
@@ -111,19 +112,19 @@ export const orchard = woodland(songRoom({
         shown: (s) => !knifeFound(6)(s),
         lines: [
           {
-            ...ph('prince', 'a harvesting hook on a high branch'),
+            ...line('prince', 'A hook, high on the branch. For the harvest.'),
             choices: [
               {
-                text: 'PLACEHOLDER: stand under the branch and reach',
-                lines: [ph('prince', 'he stands still under the trees a long time')],
+                text: 'Stand under the branch and reach',
+                lines: [line('prince', 'I stand under the trees. A long time. It is fine.')],
                 after: (ctx) => (findKnife(6)(ctx), addLethargy(ctx, REACH_LETHARGY)),
               },
-              { text: 'PLACEHOLDER: leave it' },
+              { text: 'Leave it' },
             ],
           },
         ],
       },
-      { color: '#b0b0c0', lines: [ph('prince', 'the knife')] },
+      { color: '#b0b0c0', lines: [line('prince', 'The knife.')] },
     ),
   },
   triggers: lanes,

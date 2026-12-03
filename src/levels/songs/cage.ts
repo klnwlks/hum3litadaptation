@@ -2,7 +2,7 @@ import type { Thing, Trigger } from '../../engine/types'
 import { dreamAction, num } from '../../game/state'
 import { findKnife, her, songRoom } from './dream'
 import { cageLockAndKey, emptyPerch, openCageDoor } from '../props/royal-props'
-import { card, ph, photo } from '../room'
+import { card, line, photo, footsteps } from '../room'
 
 const C = 10
 const LIGHT = '#f0d080'
@@ -27,7 +27,7 @@ const bars = RINGS.flatMap(({ bars: r }, i): Thing[] =>
     glow: true,
     height: 4,
     shown: (s) => num(s, 'cage_ring') > i,
-    lines: [ph('prince', 'bars of light')],
+    lines: [line('prince', 'Bars of light. Pretty.')],
   })),
 )
 
@@ -50,8 +50,9 @@ export const cage = songRoom({
   n: 7,
   name: 'The Cage',
   view: '3d',
+  ambience: { src: '/sounds/cage.ogg', volume: 0.6 },
   tiles: {
-    '.': { color: '#3a3220', image: photo('black-marble') },
+    '.': { color: '#3a3220', image: photo('black-marble'), step: footsteps('marble', 4) },
     '#': { color: '#c0a050', solid: true, glow: true, image: photo('gold-bars') },
   },
   // The most beautiful room: a cathedral of white light, closing in at the edges as he walks inward.
@@ -69,10 +70,10 @@ export const cage = songRoom({
     '#####################',
   ],
   legend: {
-    H: her(7, [{ ...ph('song', 'gold: the cycle closing, "a century of peace"'), image: card('her, hand-drawn (real register)') }]),
-    P: { id: 'e_perch', color: LIGHT, glow: true, height: 1, model: emptyPerch, lines: [ph('prince', 'an empty perch at the center: where she will be')] },
-    D: { id: 'e_cage_door', color: LIGHT, height: 1.4, model: openCageDoor, lines: [ph('prince', 'the cage door, open, inviting')] },
-    L: { id: 'e_lock_and_key', color: '#c09020', height: 0.6, model: cageLockAndKey, lines: [ph('prince', 'a key in the lock; he turns it')], after: dreamAction('lock') },
+    H: her(7, [{ ...line('song', '♪ gold, round and level, a tune coming back to its first note ♪'), image: card('her, hand-drawn (real register)') }]),
+    P: { id: 'e_perch', color: LIGHT, glow: true, height: 1, model: emptyPerch, lines: [line('prince', 'A perch. Empty. For her.')] },
+    D: { id: 'e_cage_door', color: LIGHT, height: 1.4, model: openCageDoor, lines: [line('prince', 'The door is open. Kind.')] },
+    L: { id: 'e_lock_and_key', color: '#c09020', height: 0.6, model: cageLockAndKey, lines: [line('prince', 'A key. I turn it.')], after: dreamAction('lock') },
   },
   things: bars,
   triggers: closing,

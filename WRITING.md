@@ -13,7 +13,7 @@ Each object on a map gets an entry in that room's `legend`, keyed by its map let
 ```ts
 P: {
   tile: '=', color: '#a04070', height: 0.3, image: tex(...),
-  lines: [ph('prince', 'flowers through the floorboards, turned toward her song')],
+  lines: [line('prince', 'Asters push up through the floorboards. Every head is turned toward her.')],
 },
 ```
 **Only edit what's inside `lines: [...]`** (and choice `text`). Leave `id`, `after`, `shown`, `wrap`, `tile`, `model`, `color` and `height` alone; they're the wiring.
@@ -25,9 +25,8 @@ B: { ...mountainWhiteEye, id: 'e_trace_birds', lines: ['…'] }, // talks
 ```
 Scattered wildlife (`withFauna`) is always silent.
 
-What the placeholder text gives you:
-- `ph('prince', 'the brief')` shows "PLACEHOLDER: the brief". The brief tells you what the line has to do.
-- The first argument is the register, the voice the line is in.
+How lines are written:
+- `line('prince', 'text')` is one line of dialogue. The first argument is the register, the voice the line is in.
 
 ### Files in play order
 | # | File | Contents |
@@ -61,7 +60,7 @@ What the placeholder text gives you:
 ## 4. The rooms' lines
 `enter: [...]` plays every time the room loads, before the player can move:
 ```ts
-enter: [ph('prince', 'the climb is eerily easy')],
+enter: [line('prince', 'The climb is easy. Easier than it should be.')],
 ```
 
 ## 5. Choices
@@ -91,8 +90,8 @@ lines: [
 ## 6. Dream objects and what's really there (`twin`)
 ```ts
 f: twin(
-  { id: 'e_flower', ..., lines: [ph('prince', 'one flower to pick; he picks it')] },   // what he sees
-  { color: '#a0a0a0', lines: [ph('prince', 'a feather off her branch')] },            // what is really there
+  { id: 'e_flower', ..., lines: [line('prince', 'One flower, paler than the rest. I pick it for the king.')] },   // what he sees
+  { color: '#a0a0a0', lines: [line('prince', 'A feather, off her branch. I put it in my coat.')] },            // what is really there
   'feather',                                                                           // read back at the capture
 ),
 ```
@@ -100,7 +99,7 @@ The second set only shows during the flicker right after a cut. Write the first 
 
 ## 7. Her
 ```ts
-H: her(2, [ph('song', 'the mountain waking; the flowers open...')], { ... }),
+H: her(2, [line('song', '♪ small bright notes opening one by one, like a mountain waking ♪')], { ... }),
 ```
 Lines in the `song` register are her singing. The handoff says these are motifs, not words; she never speaks to him. The one place she's understood is `song_subtitled`, and it belongs only in the stone ending (`src/levels/endings.ts`).
 
@@ -129,7 +128,7 @@ What you can read from `s`:
 `num`, `realityCheck`, `saturation` and `dreamActions` come from `src/game/state.ts`; `flickering` and `knifeFound` from `src/levels/songs/dream.ts`. Import what you use.
 
 ## 9. Registers
-| Register | Who speaks | Placeholder now |
+| Register | Who speaks | Shown as |
 |---|---|---|
 | `prince` | Him (an unreliable narrator) | Name tag "prince" |
 | `legend` | Monuments, the narrator, the final card | Name tag "legend" |
@@ -152,8 +151,8 @@ Whether the player should see the name tag at all is a design decision. Once reg
 ### Text you write
 | Helper | File | What it is |
 |---|---|---|
-| `ph(register, brief)` | `src/levels/room.ts` | A placeholder line. Replace the whole call. |
-| `card(label)` | `src/levels/room.ts` | A placeholder **image**: a gray card with the label written on it. Replace it with a real path like `'/art/x.png'`. |
+| `line(register, text)` | `src/levels/room.ts` | One line of dialogue in a register. |
+| `card(label)` | `src/levels/room.ts` | A stand-in **image**: a gray card with the label written on it. Replace it with a real path like `'/art/x.png'` once the art exists. |
 | `KNIFE_LINES` | `src/levels/songs/dream.ts` | What he says when he takes up the knife, one entry per song |
 | `DONE` | `src/levels/endings.ts` | What each dream action really was, read back at the capture |
 | `REDACTION` | `src/game/state.ts` | The redaction text |
@@ -183,7 +182,7 @@ Whether the player should see the name tag at all is a design decision. Once reg
 ## 12. Before you commit
 ```sh
 npx tsc -b                       # catches missing quotes or commas
-grep -rn "ph(\|PLACEHOLDER" src  # what's left
+npx oxlint                       # lint
 ```
 
 ## Suggested order

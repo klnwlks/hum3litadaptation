@@ -4,8 +4,8 @@ import { bleed, perception } from '../game/state'
 
 export type Register = 'prince' | 'legend' | 'statue_real' | 'song' | 'song_subtitled' | 'redaction' | 'system'
 
-// Speaker stands in for the register until registers get their own text box looks.
-export const ph = (register: Register, what: string) => ({ speaker: register, text: `PLACEHOLDER: ${what}` })
+// A spoken line. The speaker is the register; registers will get their own text box looks.
+export const line = (register: Register, text: string) => ({ speaker: register, text })
 
 // Labeled gray card: stand-in for any missing image or video.
 export const card = (label: string, color = '#3a3a3a') =>
@@ -20,12 +20,15 @@ export const tex = (shapes: string, w = 16, h = w) =>
 // Photo textures (public/textures, CC0), crushed to 64×64: see CREDITS.md there.
 export const photo = (name: string) => `/textures/${name}.png`
 
+// Footstep variants built by scripts/sounds.sh: public/sounds/step-<name>-1.ogg and on.
+export const footsteps = (name: string, n = 6) => Array.from({ length: n }, (_, i) => `/sounds/step-${name}-${i + 1}.ogg`)
+
 // Outdoors on Tabor: rock, forest, grass, dirt paths and a night stream.
 const TILES: Level['tiles'] = {
   '#': { color: '#4a443c', solid: true, image: photo('rock') },
   '^': { color: '#2a4630', solid: true, image: photo('canopy') },
-  '.': { color: '#2c2620', image: photo('grass') },
-  ':': { color: '#5e4e36', image: photo('dirt') },
+  '.': { color: '#2c2620', image: photo('grass'), step: footsteps('grass') },
+  ':': { color: '#5e4e36', image: photo('dirt'), step: footsteps('rock') },
   '~': { color: '#24405a', water: { color: '#16283a', sky: '#0a0d1a', waves: 0.7 } },
   x: { color: '#8a7a3a' },
 }
@@ -106,9 +109,9 @@ export type Room = Omit<Level, 'tiles' | 'triggers' | 'spawn' | 'things'> & {
 
 // TUNE: the shared look. Both views are dark outside the torch; top-down keeps a little ambient to read the room.
 const TORCH: Light = { color: '#ffb060', intensity: 1.3, radius: 4.5, flicker: 0.35 }
-const EFFECTS: Effects = { vignette: 0.7, grain: 0.25, scanlines: 0.2, dither: 0.6, bloom: 0.8 }
+const EFFECTS: Effects = { vignette: 0.7, grain: 0.25, scanlines: 0.1, dither: 0.6, bloom: 0.8 }
 // Grain and dither crawl over the void around a top-down room; bloom blows out the player.
-const TOP_EFFECTS: Effects = { grain: 0.12, scanlines: 0.12, dither: 0.35, bloom: 0.35 }
+const TOP_EFFECTS: Effects = { grain: 0.12, scanlines: 0.05, dither: 0.35, bloom: 0.35 }
 
 // Room from an ASCII map; `x` tiles run `exit` while `exitWhen` holds.
 export function grayBox({ exit, exitWhen, arrive, legend = {}, things = [], tiles, triggers = [], ...level }: Room): Level {

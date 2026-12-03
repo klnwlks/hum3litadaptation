@@ -1,7 +1,7 @@
 import type { Thing, Trigger, Vec } from '../../engine/types'
 import { inc, num } from '../../game/state'
 import { findKnife, her, knifeFound, rest, songRoom, twin } from './dream'
-import { card, FLASHLIGHT, photo, ph, tex } from '../room'
+import { card, FLASHLIGHT, line, photo, footsteps, tex } from '../room'
 import { falseWindow, morningSkybox } from '../props/false-windows'
 import { bareBranch, gardenGate, looseNet, standingMirror } from '../props/room-accents'
 import { gardenLantern, litFixture } from '../props/room-fixtures'
@@ -69,8 +69,9 @@ export const garden = songRoom({
   n: 2,
   name: 'The Garden',
   view: '3d',
+  ambience: { src: '/sounds/garden.ogg', volume: 0.6 },
   tiles: {
-    '=': { color: '#6a5038', image: photo('floorboards') },
+    '=': { color: '#6a5038', image: photo('floorboards'), step: footsteps('wood') },
     '#': WALL,
     w: { ...WALL, wall: false },
   },
@@ -86,7 +87,7 @@ export const garden = songRoom({
       tile: '=',
       color: '#3a6a3a',
       image: photo('overgrowth'),
-      lines: [ph('prince', 'the way he came is grown over')],
+      lines: [line('prince', 'The way I came is grown over. Good. No one need follow me in.')],
       wrap: (t) => ({ ...t, shown: (s) => s.flags[`seal:${key(t.at)}`] === true }),
     },
     P: {
@@ -97,9 +98,9 @@ export const garden = songRoom({
         '<path d="M4 2h1v1H4zM10 4h1v1h-1zM15 1h1v1h-1zM21 5h1v1h-1zM27 3h1v1h-1z" fill="#dfb88b"/>',
         32, 10,
       ),
-      lines: [ph('prince', 'flowers through the floorboards, turned toward her song')],
+      lines: [line('prince', 'Asters push up through the floorboards. Every head is turned toward her.')],
     },
-    H: her(2, [ph('song', 'the mountain waking; the flowers open and turn to follow the sound, not him')], {
+    H: her(2, [line('song', '♪ small bright notes opening one by one, like a mountain waking ♪'), line('song', '♪ the petals turn to follow it, away from the door ♪')], {
       tile: '=',
       light: { color: '#ffa0c8', intensity: 1.3, radius: 5 },
     }),
@@ -112,23 +113,23 @@ export const garden = songRoom({
         shown: (s) => !knifeFound(2)(s),
         lines: [
           {
-            ...ph('prince', 'garden shears among the flowers'),
+            ...line('prince', 'Garden shears lie among the flowers.'),
             choices: [
-              { text: 'PLACEHOLDER: trim the flowers', lines: [ph('prince', 'the flowers grow back')] },
-              { text: 'PLACEHOLDER: look at the blades', lines: [ph('prince', 'not shears: the knife')], after: findKnife(2) },
+              { text: 'Trim a few stems', lines: [line('prince', 'The cut stems are open again by the time I turn. They grow back.')] },
+              { text: 'Turn the blades to the light', lines: [line('prince', 'Not shears. A knife, one blade, long. I will keep it. It is for my own arm.')], after: findKnife(2) },
             ],
           },
         ],
       },
-      { color: '#b0b0c0', lines: [ph('prince', 'the knife')] },
+      { color: '#b0b0c0', lines: [line('prince', 'The knife, steel, with grass on it.')] },
     ),
     W: twin(
-      { id: 'e_watering_can', tile: '=', color: '#5a7a8a', height: 0.4, model: wateringCan, lines: [ph('prince', 'water for the garden')] },
-      { color: '#6a9a2a', model: undefined, lines: (s) => [ph('prince', `the calamansi: ${num(s, 'calamansi')} left`)] },
+      { id: 'e_watering_can', tile: '=', color: '#5a7a8a', height: 0.4, model: wateringCan, lines: [line('prince', 'A watering can. The garden has been dry a long time. I will not use it.')] },
+      { color: '#6a9a2a', model: undefined, lines: (s) => [line('prince', `The calamansi. ${num(s, 'calamansi')} left.`)] },
     ),
     f: twin(
-      { id: 'e_flower', tile: '=', color: '#e080a0', height: 0.2, lines: [ph('prince', 'one flower to pick; he picks it')] },
-      { color: '#a0a0a0', lines: [ph('prince', 'a feather off her branch')] },
+      { id: 'e_flower', tile: '=', color: '#e080a0', height: 0.2, lines: [line('prince', 'One flower, paler than the rest. I pick it for the king.')] },
+      { color: '#a0a0a0', lines: [line('prince', 'A feather, off her branch. I put it in my coat.')] },
       'feather',
     ),
     M: twin(
@@ -138,19 +139,19 @@ export const garden = songRoom({
         color: '#8a9aa0',
         height: 1.2,
         model: standingMirror,
-        lines: [ph('prince', 'his reflection'), { ...ph('prince', "then a woman's face"), image: card('bride flicker') }],
+        lines: [line('prince', 'My reflection. Tidy, tired, awake.'), { ...line('prince', 'Behind my shoulder, a woman. Gone. Nerves.'), image: card('bride flicker') }],
         after: (ctx) => inc(ctx, 'bride_flickers'),
       },
-      { color: '#3a3020', model: bareBranch, lines: [ph('prince', 'nothing: a bare branch')] },
+      { color: '#3a3020', model: bareBranch, lines: [line('prince', 'No glass. A bare branch, and no leaves on it.')] },
     ),
     G: twin(
-      { id: 'e_gate_latch', tile: '=', color: '#5a4a3a', height: 0.8, model: gardenGate, lines: [ph('prince', 'a garden gate; he works the latch')] },
-      { color: '#6a6a6a', model: looseNet, lines: [ph('prince', 'a net being set')] },
+      { id: 'e_gate_latch', tile: '=', color: '#5a4a3a', height: 0.8, model: gardenGate, lines: [line('prince', 'A garden gate. The latch is stiff. I work it loose, and the gate swings easy.')] },
+      { color: '#6a6a6a', model: looseNet, lines: [line('prince', 'A net, rusted at the knots, hung across the gate. I am setting it.')] },
       'net',
     ),
     C: {
       id: 'e_overgrown_chair', tile: '=', color: '#4a5a3a', height: 0.6, model: overgrownChair,
-      lines: [{ ...ph('prince', 'an overgrown chair'), choices: [rest('PLACEHOLDER: sit')] }],
+      lines: [{ ...line('prince', 'A chair, grown through with vine. The seat looks soft.'), choices: [rest('Sit down, only for a minute')] }],
     },
   },
   things: [...blooms, ...lanterns, ...windows],
