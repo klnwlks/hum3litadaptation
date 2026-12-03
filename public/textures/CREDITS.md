@@ -30,7 +30,7 @@ Rebuild the 64×64 camera grade and cutouts with `sh scripts/textures.sh`.
 | statue-sandstone | mossy_sandstone, regraded with horizontal dressing marks |
 | statue-moss | moss_wood, regraded for statue overgrowth |
 | statue-marble | white_plaster_rough_01, regraded with procedural veining |
-| skybox-morning-* | kiara_3_morning (HDRI, tonemapped), cut into a 64px cube and regraded with a doubled sun, a ghost ridge and mismatched seams |
+| skybox-morning-* | kiara_3_morning (HDRI, tonemapped), cut into a 1024px cube with the sun pasted onto every side, a ghost ridge and mismatched seams |
 
 ## Gallery paintings
 

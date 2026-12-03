@@ -1,6 +1,6 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useRef, type ReactNode, type RefObject } from 'react'
-import { BufferGeometry, CubeTextureLoader, Float32BufferAttribute, NearestFilter, SRGBColorSpace, type CubeTexture, type Group, type Mesh, type PerspectiveCamera, type Points } from 'three'
+import { BufferGeometry, CubeTextureLoader, Float32BufferAttribute, Scene, SRGBColorSpace, Vector2, WebGLRenderer, type CubeTexture, type Group, type Mesh, type PerspectiveCamera, type Points } from 'three'
 import { playWorld, useSoundscape } from './audio'
 import { axes, useHeldKeys } from './input'
 import { blinkOn, facingOf, move, PLAYER_HEIGHT, PLAYER_SIZE, type Player } from './level'
@@ -46,19 +46,18 @@ const stars = (() => {
 const skyboxes = new Map<string, CubeTexture>()
 const skyboxLoader = new CubeTextureLoader()
 
-// Nearest-filtered and unmipped, so the faces stay blocky and their seams show.
+// Full resolution and smoothly filtered: the one sharp thing in a 240-line world.
 function skyboxTexture(faces: readonly string[]): CubeTexture {
   const key = faces.join('|')
   let texture = skyboxes.get(key)
   if (!texture) {
     texture = skyboxLoader.load([...faces])
     texture.colorSpace = SRGBColorSpace
-    texture.magFilter = texture.minFilter = NearestFilter
-    texture.generateMipmaps = false
     skyboxes.set(key, texture)
   }
   return texture
 }
+const skySize = new Vector2()
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 
@@ -74,9 +73,11 @@ type Props = {
   viewTarget: View
   onView: (view: View) => void
   onTrigger: (trigger: Trigger) => void
+  // Full-resolution canvas under the game's; the skybox draws there, seen wherever the world leaves alpha 0.
+  skyCanvas: RefObject<HTMLCanvasElement | null>
 }
 
-export function World({ level, things, state, playerRef, playerLook, paused, perception, senses, viewTarget, onView, onTrigger }: Props) {
+export function World({ level, things, state, playerRef, playerLook, paused, perception, senses, viewTarget, onView, onTrigger, skyCanvas }: Props) {
   const held = useHeldKeys()
   const body = useRef<Group>(null)
   const skyPoints = useRef<Points>(null)
@@ -95,6 +96,21 @@ export function World({ level, things, state, playerRef, playerLook, paused, per
   const ceilingHeight = level.ceiling?.height ?? DEFAULT_CEILING_HEIGHT
   useLighting(level, things, state, playerRef)
   useSoundscape(level, things, state, playerRef, perception, senses)
+  const sky = useRef<{ renderer: WebGLRenderer; scene: Scene } | null>(null)
+  useEffect(() => {
+    const canvas = skyCanvas.current
+    if (!level.skybox || !canvas) return
+    const renderer = new WebGLRenderer({ canvas, antialias: true })
+    renderer.setPixelRatio(devicePixelRatio)
+    const scene = new Scene()
+    scene.background = skyboxTexture(level.skybox)
+    sky.current = { renderer, scene }
+    return () => {
+      sky.current = null
+      renderer.clear()
+      renderer.dispose()
+    }
+  }, [level.skybox, skyCanvas])
 
   useFrame((three, dt) => {
     animateMaterials(three.clock.elapsedTime)
@@ -160,8 +176,19 @@ export function World({ level, things, state, playerRef, playerLook, paused, per
     skyPoints.current?.position.copy(camera.position)
   }, -1)
 
+  // After the camera moved, with the same camera, so the sky never lags the room.
+  useFrame(({ camera }) => {
+    const s = sky.current
+    if (!s) return
+    const canvas = s.renderer.domElement
+    s.renderer.getSize(skySize)
+    if (skySize.x !== canvas.clientWidth || skySize.y !== canvas.clientHeight) s.renderer.setSize(canvas.clientWidth, canvas.clientHeight, false)
+    if (tilt.current > 0) s.renderer.render(s.scene, camera)
+    else s.renderer.clear()
+  }, 1)
+
   const ceiling = level.sky ? null : (level.ceiling ?? DEFAULT_CEILING)
-  const skybox = level.skybox && skyboxTexture(level.skybox)
+  // The skybox itself draws on its own canvas (see `skyCanvas`); here its openings just stay transparent.
   return (
     <>
       {level.sky && state.view === '3d' && (
@@ -173,7 +200,6 @@ export function World({ level, things, state, playerRef, playerLook, paused, per
           </points>
         </>
       )}
-      {skybox && state.view === '3d' && <primitive attach="background" object={skybox} />}
       {level.map.flatMap((row, y) =>
         [...row].map((ch, x) => (
           <TileMesh key={`${x},${y}`} x={x} y={y} tile={level.tiles[ch]} ceiling={ceiling} height={ceilingHeight} />

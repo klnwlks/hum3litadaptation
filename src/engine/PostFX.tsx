@@ -42,6 +42,8 @@ uniform float uSlash;
 uniform float uSleep;
 uniform float uDimming;
 uniform vec2 uTexel;
+// 1: opaque output. 0: keep the scene's alpha, so the full-resolution sky canvas shows through the openings.
+uniform float uOpaque;
 varying vec2 vUv;
 
 float hash(vec2 p) {
@@ -126,7 +128,8 @@ void main() {
     float aperture = mix(0.68, -0.08, uLid);
     c *= 1.0 - smoothstep(aperture - 0.065, aperture + 0.065, edge);
   }
-  gl_FragColor = vec4(c, 1.0);
+  float a = max(uOpaque, texture2D(tScene, vUv).a);
+  gl_FragColor = vec4(c * a, a);
 }`
 
 const drawingBuffer = new Vector2()
@@ -164,6 +167,7 @@ function createPass(): Pass {
       uSleep: { value: 0 },
       uDimming: { value: 0 },
       uTexel: { value: new Vector2() },
+      uOpaque: { value: 1 },
     },
     depthTest: false,
     depthWrite: false,
@@ -172,7 +176,7 @@ function createPass(): Pass {
   return { target, material, quad, scene: new Scene().add(quad), camera: new OrthographicCamera() }
 }
 
-export function PostFX({ effects, senses }: { effects: Effects; senses: RefObject<PerceptionFrame | null> }) {
+export function PostFX({ effects, senses, sky }: { effects: Effects; senses: RefObject<PerceptionFrame | null>; sky: boolean }) {
   const passRef = useRef<Pass | null>(null)
 
   useEffect(() => {
@@ -217,6 +221,7 @@ export function PostFX({ effects, senses }: { effects: Effects; senses: RefObjec
     u.uSlash.value = frame.slash
     u.uSleep.value = frame.load
     u.uDimming.value = effects.dimming ?? 0
+    u.uOpaque.value = sky ? 0 : 1
     u.uTexel.value.set(1 / drawingBuffer.x, 1 / drawingBuffer.y)
     gl.render(pass.scene, pass.camera)
   }, 1)

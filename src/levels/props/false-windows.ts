@@ -1,12 +1,11 @@
 import { BoxGeometry } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { Level, Look, Side, Thing, Vec } from '../../engine/types'
-import { photo } from '../room'
 
-// A real morning photo, cut into a 64px cube and edited to be wrong; see scripts/skybox-textures.py.
+// A real morning photo cut into a full-resolution cube and edited to be wrong; see scripts/skybox-textures.py.
 export const morningSkybox: NonNullable<Level['skybox']> = [
-  photo('skybox-morning-px'), photo('skybox-morning-nx'), photo('skybox-morning-py'),
-  photo('skybox-morning-ny'), photo('skybox-morning-pz'), photo('skybox-morning-nz'),
+  '/textures/skybox-morning-px.jpg', '/textures/skybox-morning-nx.jpg', '/textures/skybox-morning-py.jpg',
+  '/textures/skybox-morning-ny.jpg', '/textures/skybox-morning-pz.jpg', '/textures/skybox-morning-nz.jpg',
 ]
 
 const yawByFace: Record<Side, number> = { s: 0, e: Math.PI / 2, n: Math.PI, w: -Math.PI / 2 }

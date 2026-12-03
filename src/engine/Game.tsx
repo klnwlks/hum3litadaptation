@@ -66,6 +66,7 @@ export function Game({ levels, items, start, player = DEFAULT_PLAYER, stats }: P
   const playerRef = useRef<Player>({ pos: tileCenter(level.spawn), yaw: Math.PI })
   const perception = useRef<PerceptionFrame>(null)
   perception.current ??= perceptionFrame()
+  const skyCanvas = useRef<HTMLCanvasElement>(null)
   const dpr = useLowResDpr()
   const [steps, setSteps] = useState<Record<string, number>>({})
   const things = placed(shownThings(level, state), steps)
@@ -245,6 +246,7 @@ export function Game({ levels, items, start, player = DEFAULT_PLAYER, stats }: P
 
   return (
     <div className="relative h-dvh w-screen touch-none bg-black">
+      <canvas ref={skyCanvas} className="pointer-events-none absolute inset-0 h-full w-full" />
       <Canvas
         flat
         dpr={dpr}
@@ -264,8 +266,9 @@ export function Game({ levels, items, start, player = DEFAULT_PLAYER, stats }: P
           viewTarget={viewTarget}
           onView={(view) => setState((s) => ({ ...s, view }))}
           onTrigger={(trigger) => ctxRef.current && trigger.enter(ctxRef.current)}
+          skyCanvas={skyCanvas}
         />
-        <PostFX effects={level.effects ? resolve(level.effects, state) : {}} senses={perception} />
+        <PostFX effects={level.effects ? resolve(level.effects, state) : {}} senses={perception} sky={level.skybox !== undefined} />
       </Canvas>
       {backdrop && (
         <Flipbook frames={backdrop} className="pointer-events-none absolute inset-0 h-full w-full object-contain [image-rendering:pixelated]" />
