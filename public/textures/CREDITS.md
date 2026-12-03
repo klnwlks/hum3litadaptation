@@ -29,3 +29,4 @@ Rebuild the 64×64 camera grade and cutouts with `sh scripts/textures.sh`.
 | statue-rock | mossy_rock, regraded for petrified figures |
 | statue-sandstone | mossy_sandstone, regraded with horizontal dressing marks |
 | statue-moss | moss_wood, regraded for statue overgrowth |
+| statue-marble | white_plaster_rough_01, regraded with procedural veining |

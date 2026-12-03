@@ -1,4 +1,4 @@
-// Shared geometry and finish for the Mount Tabor statues.
+// Shared geometry and finish for carved and petrified stone.
 import { BufferGeometry, Float32BufferAttribute, IcosahedronGeometry, Vector3 } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { ModelPart } from '../engine/types'
@@ -8,10 +8,13 @@ type Point = [number, number, number]
 type Ring = [...Point, width: number, depth: number]
 type Tone = 'stone' | 'fold' | 'edge' | 'fault' | 'scree'
 
+export type SculptureSection = (tone: Tone, rings: Ring[], sides?: number, folds?: number) => void
+
 const SURFACES = {
   rock: { image: photo('statue-rock'), repeat: 1.65 },
   sandstone: { image: photo('statue-sandstone'), repeat: 1.25 },
   moss: { image: photo('statue-moss'), repeat: 5 },
+  marble: { image: photo('statue-marble'), repeat: 1.4 },
 }
 
 // Low-sided sections follow the pose; the half-step puts a broad plane at the front.
@@ -51,7 +54,7 @@ export function sculpture(colors: Record<Tone, string>, surface: keyof typeof SU
     if (group) group.push(geo)
     else layers.set(tone, [geo])
   }
-  const section = (tone: Tone, rings: Ring[], sides = 6, folds = 0) => add(tone, loft(rings, sides, folds))
+  const section: SculptureSection = (tone, rings, sides = 6, folds = 0) => add(tone, loft(rings, sides, folds))
   const chip = (tone: Tone, at: Point, size: Point, turn = 0) => {
     add(tone, new IcosahedronGeometry(1, 0).scale(...size).rotateY(turn).translate(...at))
   }

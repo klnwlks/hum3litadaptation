@@ -1,7 +1,8 @@
-import type { Tile } from '../engine/types'
+import type { ModelPart, Tile } from '../engine/types'
 import { inc } from '../game/state'
-import { findKnife, her, knifeFound, rest, songRoom, twin } from './dream'
-import { FLASHLIGHT, photo, ph } from './room'
+import { findKnife, flickering, her, knifeFound, rest, songRoom, twin } from './dream'
+import { portraitFragment, stoneOwl, veiledFigure } from './gallery-statues'
+import { FLASHLIGHT, photo, ph, type Piece } from './room'
 import { emptyFrame, namelessPlaque } from './tabor-props'
 
 const WALL = '#e4dccb'
@@ -11,6 +12,15 @@ const painting = (side: 'n' | 'e' | 's' | 'w', name: string, field: string): Til
   solid: true,
   image: photo('plaster'),
   faces: { [side]: { color: field, image: photo(`painting-${name}`) } },
+})
+
+const exhibit = (id: string, model: readonly ModelPart[]): Piece => ({
+  id,
+  tile: '_',
+  color: '#b3aaa0',
+  model,
+  lines: [],
+  shown: (state) => !flickering(state),
 })
 
 // Song 3, sheer splendor: her own song, expression for its own sake. Knife: an art tool seen as a weapon.
@@ -34,12 +44,12 @@ export const gallery = songRoom({
   lighting: { ambient: 0.06, player: FLASHLIGHT },
   fog: { distance: 7 },
   // The one room in full color: oversaturated, little grain, almost no dither.
-  effects: { desaturate: -0.5, grain: 0.08, scanlines: 0.05, dither: 0.25, bloom: 0.5 },
+  effects: { desaturate: -0.5, grain: 0.08, scanlines: 0.05, dither: 0.25, bloom: 0.16 },
   map: [
     '##1##1##1##1##1####',
     '#______Ek_H_______#',
     '3_________________4',
-    '#_________________#',
+    '#_______F_________#',
     '#_________________#',
     '###_####2#2####_###',
     '#_____#######_____#',
@@ -47,20 +57,23 @@ export const gallery = songRoom({
     '#_____#######_____4',
     '###_#########_____#',
     '#_____#########_###',
-    '3_____4######_____#',
+    '3_____4######___O_#',
     '#_____#######____R4',
     '###_########3_____#',
     '#_____#######_____#',
     '3_____4########_###',
     '#_____#___________#',
     '###_###___________#',
-    '#_____#____B______4',
+    '#_____#____B____V_4',
     '3_____4___________#',
     '#_____#_________@_4',
     '#######___________#',
     '#########2##2##2###',
   ],
   legend: {
+    V: exhibit('e_veiled_figure', veiledFigure),
+    O: exhibit('e_stone_owl', stoneOwl),
+    F: exhibit('e_portrait_fragment', portraitFragment),
     H: her(3, [ph('song', 'her own song, for its own sake: the frames show her colors; none of them show him')], {
       tile: '_',
       elevation: 0.3,
