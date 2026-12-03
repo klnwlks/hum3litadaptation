@@ -6,7 +6,7 @@ import { galleryPaintings } from '../props/gallery-paintings'
 import { portraitFragment, stoneOwl, veiledFigure } from '../props/gallery-statues'
 import { looseRope, velvetBarrier } from '../props/room-accents'
 import { FLASHLIGHT, line, photo, footsteps, type Piece } from '../room'
-import { emptyFrame, galleryBench, namelessPlaque, paletteKnife, steelKnife } from '../props/scenery'
+import { clearedGround, emptyFrame, exposedRoots, galleryBench, namelessPlaque, paletteKnife, steelKnife } from '../props/scenery'
 
 const WALL = '#e4dccb'
 
@@ -74,7 +74,7 @@ export const gallery = songRoom({
     }),
     E: twin(
       { id: 'e_empty_frame', tile: '_', color: '#2a2420', elevation: 0.3, height: 1.2, model: emptyFrame, lines: [line('prince', 'A frame with nothing in it yet. Someone is saving the wall.')] },
-      { color: '#1a1410', model: undefined, lines: [line('prince', 'Bare ground by the tree. The place is cleared. It is where she will be put.')] },
+      { color: '#1a1410', elevation: 0, model: clearedGround, lines: [line('prince', 'Bare ground by the tree. The place is cleared. It is where she will be put.')] },
     ),
     k: twin(
       {
@@ -110,7 +110,7 @@ export const gallery = songRoom({
         id: 'e_bench', tile: '_', color: '#5a4a3a', height: 0.4, model: galleryBench,
         lines: [{ ...line('prince', 'A bench, facing the paintings. A good place to sit and look.'), choices: [rest('Sit and look at the colors a while')] }],
       },
-      { color: '#5a3a20', model: undefined, lines: [line('prince', 'Lying at the roots of the tree. The bark is cold against my back.')] },
+      { color: '#5a3a20', model: exposedRoots, lines: [line('prince', 'Lying at the roots of the tree. The bark is cold against my back.')] },
     ),
   },
   triggers: [{ at: { x: 3, y: 13 }, enter: (ctx) => (ctx.shift({ x: 0, y: -4 }), inc(ctx, 'gallery_laps')) }],

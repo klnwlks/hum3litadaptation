@@ -39,6 +39,14 @@ function rod(from: XYZ, to: XYZ, radius: number) {
     .translate((from[0] + to[0]) / 2, (from[1] + to[1]) / 2, (from[2] + to[2]) / 2)
 }
 
+export function closingCageBars(length: number, yaw: number): readonly ModelPart[] {
+  const tubes = Array.from({ length: length * 2 }, (_, i) =>
+    disc(0.038, 0.048, 4, 2, 5).translate((i + 0.5) / 2 - length / 2, 0, 0),
+  )
+  for (const y of [0.115, 3.87]) tubes.push(rod([-length / 2, y, 0], [length / 2, y, 0], 0.062))
+  return [part({ ...paleGold, emission: 0.85 }, tubes.map((tube) => tube.rotateY(yaw)))]
+}
+
 // Keep textures at plank scale even on the long sides of the parsed table.
 function plank(length: number, height: number, depth: number, y: number, z = 0) {
   const geometry = new BoxGeometry(length, height, depth, Math.ceil(length)).translate(0, y, z)

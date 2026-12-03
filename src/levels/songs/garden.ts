@@ -5,7 +5,7 @@ import { card, FLASHLIGHT, line, photo, footsteps, tex } from '../room'
 import { falseWindow, morningSkybox } from '../props/false-windows'
 import { bareBranch, gardenGate, looseNet, standingMirror } from '../props/room-accents'
 import { gardenLantern, litFixture } from '../props/room-fixtures'
-import { feather, gardenShears, overgrownChair, steelKnife, wateringCan } from '../props/scenery'
+import { calamansiPile, feather, gardenShears, overgrownChair, paleAster, steelKnife, wateringCan } from '../props/scenery'
 
 const CEILING_HEIGHT = 2.1
 const lanterns = [{ x: 8.4, y: 12.1 }, { x: 4.2, y: 8.2 }, { x: 11.7, y: 7.4 }, { x: 7.0, y: 2.55 }]
@@ -126,10 +126,10 @@ export const garden = songRoom({
     ),
     W: twin(
       { id: 'e_watering_can', tile: '=', color: '#5a7a8a', height: 0.4, model: wateringCan, lines: [line('prince', 'A watering can. The garden has been dry a long time. I will not use it.')] },
-      { color: '#6a9a2a', model: undefined, lines: (s) => [line('prince', `The calamansi. ${num(s, 'calamansi')} left.`)] },
+      { color: '#6a9a2a', model: calamansiPile, lines: (s) => [line('prince', `The calamansi. ${num(s, 'calamansi')} left.`)] },
     ),
     f: twin(
-      { id: 'e_flower', tile: '=', color: '#e080a0', height: 0.2, lines: [line('prince', 'One flower, paler than the rest. I pick it for the king.')] },
+      { id: 'e_flower', tile: '=', color: '#e080a0', height: 0.2, model: paleAster, lines: [line('prince', 'One flower, paler than the rest. I pick it for the king.')] },
       { color: '#a0a0a0', model: feather, lines: [line('prince', 'A feather, off her branch. I put it in my coat.')] },
       'feather',
     ),

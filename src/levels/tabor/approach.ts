@@ -3,7 +3,7 @@ import { EQUIPMENT } from '../../items'
 import { cardRoom, grayBox, line } from '../room'
 import { camp, firepit } from '../props/tabor-camps'
 import { emptyMemorialPlinth, staffMemorial, sunMemorial } from '../props/tabor-memorials'
-import { birdwing, bones, butterfly, colasisi, deer, droppedSatchel, feather, hornbill, log, mountainWhiteEye, mushrooms, pig, rock, traceFlowers, trailMarker, wildflowers, witheredWreath } from '../props/scenery'
+import { birdwing, bones, butterfly, colasisi, deer, droppedSatchel, feather, hornbill, log, lookoutLedge, mountainWhiteEye, mushrooms, pig, rock, traceFlowers, trailMarker, trailRockfall, trailSnag, wildflowers, witheredWreath } from '../props/scenery'
 import { treeFern, withFauna } from './wildlife'
 import { bark, woodland } from './woodland'
 
@@ -157,9 +157,9 @@ export const ascentA = withFauna(woodland(grayBox({
     i: { id: 'e_firepit_switchback', ...firepit, lines: [line('prince', 'A ring of black stones and a dented pot.'), line('prince', 'The ash is cold and level. Nobody stirred it.')] },
     d: { id: 'e_dropped_eldest', color: '#7a6a4a', height: 0.15, model: droppedSatchel, lines: [line('prince', "My eldest brother's satchel, dropped in the path. His seal is on the strap."), line('prince', 'I leave it. He will want it when I bring him home.')] },
     f: { id: 'e_trace_flowers', color: '#9a5a8a', height: 0.3, model: traceFlowers, lines: [line('prince', 'Asters, in the wrong month.'), line('prince', 'The mountain is generous this year. The hermit said it would be.')] },
-    s: { id: 'e_trace_stream', color: '#24405a', height: 0.02, tile: '~', lines: [line('prince', 'The stream runs blue here, and a little further down, green.'), line('prince', 'Minerals. I drink none of it.')] },
-    P: { id: 'e_puzzle_a', ...puzzle },
-    L: { id: 'e_lookout', color: '#3a3a34', height: 0.4, lines: [line('prince', 'From here I can see the whole road back, down to the monuments.'), line('prince', 'No one is following me. I am glad to be the only one.')] },
+    s: { id: 'e_trace_stream', color: '#24405a', model: [], tile: '~', lines: [line('prince', 'The stream runs blue here, and a little further down, green.'), line('prince', 'Minerals. I drink none of it.')] },
+    P: { id: 'e_puzzle_a', ...puzzle, height: 0.4, model: trailSnag },
+    L: { id: 'e_lookout', color: '#3a3a34', height: 0.4, model: lookoutLedge, lines: [line('prince', 'From here I can see the whole road back, down to the monuments.'), line('prince', 'No one is following me. I am glad to be the only one.')] },
     b: birdwing,
     v: treeFern,
   },
@@ -233,7 +233,7 @@ export const ascentB = withFauna(woodland(grayBox({
       lines: [line('prince', 'A feather, grey in the dark. It is soft.'), line('prince', 'I keep it. It is a good omen.')],
       wrap: (t) => pickup({ ...t, id: 'e_trace_feather', item: 'i_feather' }),
     },
-    P: { id: 'e_puzzle_b', ...puzzle },
+    P: { id: 'e_puzzle_b', ...puzzle, height: 0.6, model: trailRockfall },
     v: treeFern,
   },
   exit: ({ goto }) => goto('r_tree'),

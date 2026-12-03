@@ -3,7 +3,7 @@ import { addLethargy, SAVE_LETHARGY } from '../../game/state'
 import { goldenCanopy, goldenTreeModel } from '../props/golden-tree'
 import { eldestStatue, secondStatue, suitorStatues } from '../props/petrified'
 import { card, grayBox, line, type Piece } from '../room'
-import { oldCage } from '../props/scenery'
+import { exposedRoots, oldCage } from '../props/scenery'
 import { woodland } from './woodland'
 
 const NIGHT = '#0a0d1a'
@@ -92,6 +92,7 @@ export const tree = woodland(grayBox({
       id: 'e_save_point',
       color: '#3a5a3a',
       height: 0.05,
+      model: exposedRoots,
       lines: [
         {
           ...line('system', 'The foot of the golden tree.'),

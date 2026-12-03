@@ -45,6 +45,7 @@ const stoneGrain = tex('<path fill="#221d23" opacity=".63" d="M0 0h7l2 2-5 2H0zM
 const wood = tex('<path fill="#28191a" opacity=".65" d="M0 2h10v1H0zM6 4h10v2H9V5H6zM0 7h5v2H0zM8 9h8v1H8zM0 13h11v1H0zM13 12h3v4h-3z"/><path fill="#9d7952" opacity=".47" d="M0 0h13v1H0zM1 5h5v1H1zM4 10h12v1H4zM1 15h10v1H1z"/>')
 const rust = tex('<path fill="#251713" opacity=".75" d="M0 0h4v4H2v5H0zM10 0h6v3h-3v3h-3zM3 8h4v3h4v5H2v-3h1zM13 8h3v6h-3z"/><path fill="#a3653d" opacity=".8" d="M4 1h3v3h2v2H5V4H4zM8 7h5v2h-3v2H8zM11 13h3v3h-3z"/>')
 const oxide = tex('<path fill="#1e3129" opacity=".88" d="M0 0h7v2H4v3H0zM12 0h4v8h-4V5h-2V2h2zM0 10h3v3h5v3H0zM11 10h5v6h-3v-3h-2z"/><path fill="#9a774a" opacity=".8" d="M0 3h2v4H0zM3 11h4v3H3zM11 2h3v4h-3zM14 12h2v4h-2z"/><path fill="#b8ac86" opacity=".55" d="M5 6h5v1H5zM7 8h3v1H7z"/>')
+const moss = tex('<path fill="#292a1e" opacity=".75" d="M0 0h6v2h3v3H4v3H0zM11 3h5v7h-3V7h-2zM0 12h5v4H0zM9 11h3v2h4v3H8z"/><path fill="#637045" opacity=".7" d="M1 0h4v2H3v4H1zM13 4h3v3h-3zM9 13h4v2H9z"/><path stroke="#827253" opacity=".6" d="M0 10h13M6 6h3M2 14h5"/>')
 const chip = (color: string, at: V3, scale: V3, rot?: V3): Part =>
   ({ geometry: new IcosahedronGeometry(1, 0), color, at, scale, rot })
 const weathered = (parts: Part[], image = stoneGrain): ModelPart[] => assemble(parts).map((part) => {
@@ -135,6 +136,63 @@ export const harvestHook = weathered([
   rod('#705338', [-0.01, 0.145, 0.008], 0.044, 0.047, 0.265, [0, 0, 0.14]),
 ], rust)
 
+export const paleAster = weathered([
+  tube('#58683e', [[-0.05, 0, 0.035], [-0.01, 0.16, 0], [0.037, 0.31, -0.022]], 0.018),
+  blob('#6b8553', [-0.052, 0.134, 0.016], [0.084, 0.019, 0.034], [0, -0.36, -0.38]),
+  ...Array.from({ length: 9 }, (_, i) => {
+    const a = i * Math.PI * 2 / 9
+    return blob('#d6a1b6', [0.037 + Math.cos(a) * 0.076, 0.317, -0.022 + Math.sin(a) * 0.076],
+      [0.059, 0.016, 0.025], [0, -a, 0.12])
+  }),
+  blob('#d9b46b', [0.037, 0.33, -0.022], [0.052, 0.026, 0.05]),
+], moss)
+
+export const calamansiPile = weathered(([
+  [-0.106, 0.076, 0.052], [0.069, 0.083, 0.081], [0.01, 0.075, -0.088],
+] as V3[]).flatMap(([x, y, z], i) => [
+  chip(['#839947', '#98a444', '#697f3d'][i], [x, y, z], [0.102, 0.094, 0.097], [0, i, 0]),
+  blob('#4e6333', [x + 0.027, y + 0.079, z - 0.018], [0.057, 0.012, 0.023], [0, i, 0.25]),
+]), moss)
+
+export const exposedRoots = weathered([
+  tube('#604735', [[-0.55, 0.015, 0.3], [-0.24, 0.068, 0.16], [0.04, 0.15, 0.03], [0.23, 0.06, -0.2], [0.48, 0.014, -0.34]], 0.071),
+  tube('#4b392d', [[-0.43, 0.015, -0.29], [-0.19, 0.085, -0.15], [0.04, 0.076, 0.025], [0.37, 0.05, 0.21]], 0.05),
+  tube('#775d43', [[0.015, 0.081, 0.02], [0.074, 0.066, 0.21], [0.2, 0.013, 0.44]], 0.036),
+], wood)
+
+export const clearedGround = weathered([
+  prism('#413429', [0, 0.008, 0], [[-0.41, -0.13], [-0.33, -0.33], [-0.08, -0.38], [0.33, -0.28],
+    [0.42, -0.06], [0.31, 0.26], [0.065, 0.34], [-0.31, 0.29]], 0.011),
+  chip('#685545', [-0.32, 0.024, 0.12], [0.09, 0.046, 0.062]),
+  chip('#584638', [0.3, 0.027, -0.18], [0.082, 0.044, 0.055]),
+])
+
+export const cutTrace = weathered([
+  prism('#763b37', [0, 0.011, 0], [[-0.25, -0.018], [-0.09, -0.048], [0.01, -0.03],
+    [0.21, 0.033], [0.041, 0.02], [-0.064, 0.009], [-0.16, 0.001]], 0.009),
+  chip('#55302b', [0.08, 0.013, -0.1], [0.037, 0.012, 0.029]),
+])
+
+export const trailSnag = weathered([
+  tube('#654d39', [[-0.51, 0.075, -0.27], [-0.27, 0.17, -0.16], [0.09, 0.23, 0.14], [0.49, 0.12, 0.24]], 0.115),
+  tube('#755b46', [[-0.18, 0.17, -0.075], [-0.32, 0.27, 0.095], [-0.48, 0.35, 0.17]], 0.057),
+  tube('#4f3c31', [[0.13, 0.205, 0.13], [0.31, 0.32, -0.07], [0.43, 0.4, -0.19]], 0.067),
+], wood)
+
+export const lookoutLedge = weathered([
+  prism('#555750', [0, -0.035, 0], [[-0.46, -0.26], [-0.26, -0.4], [0.32, -0.34], [0.49, -0.05],
+    [0.33, 0.31], [0.04, 0.41], [-0.34, 0.27]], 0.25),
+  prism('#6c6c60', [0, 0.179, 0], [[-0.36, -0.21], [-0.24, -0.29], [0.25, -0.26], [0.39, -0.016],
+    [0.21, 0.25], [-0.2, 0.26]], 0.104),
+  chip('#424338', [-0.35, 0.073, 0.34], [0.19, 0.12, 0.15]),
+])
+
+export const trailRockfall = weathered([
+  chip('#64645d', [-0.19, 0.2, 0.02], [0.34, 0.39, 0.36], [0.33, 0.42, 0.15]),
+  chip('#504d46', [0.21, 0.14, 0.07], [0.28, 0.24, 0.32], [-0.2, 0.8, -0.34]),
+  chip('#7e786c', [0.37, 0.056, -0.23], [0.13, 0.1, 0.12]),
+])
+
 export const galleryBench = weathered([
   prism('#765239', [0, 0.3, 0], [[-0.46, -0.14], [-0.41, -0.21], [0.38, -0.21], [0.46, -0.16],
     [0.46, 0.15], [0.4, 0.2], [-0.43, 0.2], [-0.46, 0.16]], 0.092),
@@ -145,7 +203,6 @@ export const galleryBench = weathered([
   ]),
 ], wood)
 
-const moss = tex('<path fill="#292a1e" opacity=".75" d="M0 0h6v2h3v3H4v3H0zM11 3h5v7h-3V7h-2zM0 12h5v4H0zM9 11h3v2h4v3H8z"/><path fill="#637045" opacity=".7" d="M1 0h4v2H3v4H1zM13 4h3v3h-3zM9 13h4v2H9z"/><path stroke="#827253" opacity=".6" d="M0 10h13M6 6h3M2 14h5"/>')
 const leaf: [number, number][] = [[0, 0], [-0.074, 0.09], [-0.015, 0.14], [0.02, 0.24], [0.064, 0.11]]
 
 export const overgrownChair = weathered([

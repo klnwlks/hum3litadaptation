@@ -1,7 +1,7 @@
 import type { Thing, Trigger } from '../../engine/types'
 import { dreamAction, num } from '../../game/state'
 import { findKnife, her, songRoom } from './dream'
-import { cageLockAndKey, emptyPerch, openCageDoor } from '../props/royal-props'
+import { cageLockAndKey, closingCageBars, emptyPerch, openCageDoor } from '../props/royal-props'
 import { card, line, photo, footsteps } from '../room'
 
 const C = 10
@@ -13,6 +13,8 @@ const RINGS = [
   { within: 3, bars: 5 },
   { within: 1, bars: 3 },
 ]
+
+const barModels = RINGS.map(({ bars: r }) => [closingCageBars(2 * r + 1, 0), closingCageBars(2 * r - 1, Math.PI / 2)])
 
 const bars = RINGS.flatMap(({ bars: r }, i): Thing[] =>
   [
@@ -26,6 +28,7 @@ const bars = RINGS.flatMap(({ bars: r }, i): Thing[] =>
     color: LIGHT,
     glow: true,
     height: 4,
+    model: barModels[i][k < 2 ? 0 : 1],
     shown: (s) => num(s, 'cage_ring') > i,
     lines: [line('prince', 'Bars of light. Pretty.')],
   })),

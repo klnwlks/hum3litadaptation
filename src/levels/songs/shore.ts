@@ -154,7 +154,7 @@ export const shore = songRoom({
     ),
     s: twin(
       { id: 'e_shell', tile: ',', color: '#e0d0c0', height: 0.1, model: seashell, lines: [line('song', '♪ the sea in the shell, and under it a thin figure, rising and settling ♪')] },
-      { color: '#e0d0c0', glow: true, model: undefined, lines: [line('song', '♪ clear for a moment: one long falling note, then the water closes over it ♪')] },
+      { color: '#e0d0c0', lines: [line('song', '♪ clear for a moment: one long falling note, then the water closes over it ♪')] },
     ),
   },
   things: [sun, ...tide],

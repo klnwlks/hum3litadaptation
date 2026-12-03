@@ -3,9 +3,10 @@ import { inc, num, REDACTION } from '../../game/state'
 import { findKnife, flickering, her, knifeFound, pair, rest, songRoom, type Real } from './dream'
 import { card, line, photo, footsteps, tex } from '../room'
 import { falseWindow, morningSkybox } from '../props/false-windows'
+import { eldestStatue, secondStatue } from '../props/petrified'
 import { fathersDesk, kingsOrder } from '../props/room-accents'
 import { bedsideLamp, litFixture } from '../props/room-fixtures'
-import { brotherBeds, princeBed, steelKnife, toySword, violinCase } from '../props/scenery'
+import { brotherBeds, exposedRoots, princeBed, steelKnife, toySword, violinCase } from '../props/scenery'
 
 const WIDTH = 13
 // Each crossing of the middle row flips the room in a blink; the brothers' beds step toward the window.
@@ -36,7 +37,7 @@ const beds = BED_ROWS.flatMap((y, step) =>
         shown: (s) => Math.min(flips(s), BED_ROWS.length - 1) === step,
         lines: [line('prince', "A small bed, not made. My brother's. He never made it.")],
       },
-      { color: '#7a7a80', height: 1.1, model: undefined, lines: [line('statue_real', '…the bed… still warm… she sang… by the bed…')] },
+      { color: '#7a7a80', height: 1.1, model: brother ? secondStatue : eldestStatue, lines: [line('statue_real', '…the bed… still warm… she sang… by the bed…')] },
     )
     return [bed, { ...statue, size: undefined }]
   }),
@@ -91,7 +92,7 @@ const things: Thing[] = [
       id: 'e_his_bed', at: { x: 9, y: 8 }, size: { x: 1, y: 2 }, color: '#8a6a5a', height: 0.4, model: princeBed,
       lines: [{ ...line('prince', 'My own bed. The sheet is cool.'), choices: [rest('Lie down, only for a little')] }],
     },
-    { color: '#5a3a20', model: undefined, lines: [line('prince', 'Roots. I am lying on roots. The ground is hard.')] },
+    { color: '#5a3a20', model: exposedRoots, lines: [line('prince', 'Roots. I am lying on roots. The ground is hard.')] },
   ),
 ]
 
