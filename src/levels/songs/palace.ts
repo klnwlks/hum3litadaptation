@@ -40,7 +40,7 @@ const brother = (id: string) =>
 export const palace = songRoom({
   n: 5,
   name: 'The Palace Hall',
-  view: '3d',
+  view: 'top',
   tiles: {
     '.': { color: '#5a3a3a', image: photo('marble-checker') },
     '#': WALL,
