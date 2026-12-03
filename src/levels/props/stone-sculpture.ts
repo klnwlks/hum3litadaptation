@@ -1,8 +1,8 @@
 // Shared geometry and finish for carved and petrified stone.
 import { BufferGeometry, Float32BufferAttribute, IcosahedronGeometry, Vector3 } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import type { ModelPart } from '../engine/types'
-import { photo } from './room'
+import type { ModelPart } from '../../engine/types'
+import { photo } from '../room'
 
 type Point = [number, number, number]
 type Ring = [...Point, width: number, depth: number]

@@ -1,9 +1,9 @@
-import type { Trigger } from '../engine/types'
-import { addLethargy, cut, num } from '../game/state'
+import type { Trigger } from '../../engine/types'
+import { addLethargy, cut, num } from '../../game/state'
 import { findKnife, flickering, her, knifeFound, pair, songRoom, twin, type Real } from './dream'
-import { FLASHLIGHT, photo, ph, tex, type Piece } from './room'
-import { harvestBasket } from './tabor-props'
-import { bark, foliage, woodland } from './woodland'
+import { FLASHLIGHT, photo, ph, tex, type Piece } from '../room'
+import { harvestBasket } from '../props/scenery'
+import { bark, foliage, woodland } from '../tabor/woodland'
 
 const NIGHT = '#000000'
 const REACH_LETHARGY = 25 // TUNE

@@ -3,8 +3,8 @@ import {
   Matrix4, PlaneGeometry, Quaternion, Shape, SphereGeometry, TorusGeometry, TubeGeometry, Vector2, Vector3,
 } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import type { ModelPart } from '../engine/types'
-import { ph, tex, type Piece } from './room'
+import type { ModelPart } from '../../engine/types'
+import { ph, tex, type Piece } from '../room'
 
 type V3 = [number, number, number]
 type Part = { geometry: BufferGeometry; color: string; at: V3; rot?: V3; scale?: V3; emission?: number }

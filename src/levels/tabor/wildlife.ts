@@ -1,6 +1,6 @@
-import type { Level } from '../engine/types'
-import { tex, type Piece } from './room'
-import { yawed } from './tabor-props'
+import type { Level } from '../../engine/types'
+import { tex, type Piece } from '../room'
+import { yawed } from '../props/scenery'
 
 const frond = '<path d="M16 17l2-14m-2 12 6-4m-5 2-6-4m6 2 6-4m-5 2-5-5m5 3 4-3" fill="none" stroke="#446e38" stroke-width="1.4"/><path d="M16 16l2-13" stroke="#74984e"/>'
 export const fernImages = [0, 22, 43].map((offset) => tex([0, 52, 101, 151, 207, 255, 310].map((angle, i) =>

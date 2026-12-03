@@ -1,9 +1,9 @@
-import type { ModelPart, Tile } from '../engine/types'
-import { inc } from '../game/state'
+import type { ModelPart, Tile } from '../../engine/types'
+import { inc } from '../../game/state'
 import { findKnife, flickering, her, knifeFound, rest, songRoom, twin } from './dream'
-import { portraitFragment, stoneOwl, veiledFigure } from './gallery-statues'
-import { FLASHLIGHT, photo, ph, type Piece } from './room'
-import { emptyFrame, galleryBench, namelessPlaque } from './tabor-props'
+import { portraitFragment, stoneOwl, veiledFigure } from '../props/gallery-statues'
+import { FLASHLIGHT, photo, ph, type Piece } from '../room'
+import { emptyFrame, galleryBench, namelessPlaque } from '../props/scenery'
 
 const WALL = '#e4dccb'
 // A framed painting baked into one side of a wall tile; tall walls stack them salon-style.

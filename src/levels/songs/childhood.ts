@@ -1,8 +1,8 @@
-import type { State, Thing } from '../engine/types'
-import { inc, num, REDACTION } from '../game/state'
+import type { State, Thing } from '../../engine/types'
+import { inc, num, REDACTION } from '../../game/state'
 import { findKnife, flickering, her, knifeFound, pair, rest, songRoom, type Real } from './dream'
-import { card, ph, photo, tex } from './room'
-import { violinCase } from './tabor-props'
+import { card, ph, photo, tex } from '../room'
+import { violinCase } from '../props/scenery'
 
 const WIDTH = 13
 // Each crossing of the middle row flips the room in a blink; the brothers' beds step toward the window.

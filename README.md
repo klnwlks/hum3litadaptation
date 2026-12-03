@@ -19,7 +19,7 @@ Everything renders at 240 lines and is scaled up with crisp pixels.
 
 ## Making a level
 
-1. Create `src/levels/<name>.ts` and export `defineLevel({...})`. See `src/levels/sample.ts`.
+1. Add the module under `src/levels/tabor/` for mountain exploration or `src/levels/songs/` for the dream sequence, and export `defineLevel({...})`. See `src/levels/sample.ts` for a minimal level. Three.js prop models live in `src/levels/props/`.
 2. Register it in `src/levels/index.ts`.
 3. Register any items it gives in `src/items.ts`. An item is a look plus optional `name` and `desc` (both `Dyn<string>`, so descriptions can change with the story), shown in the menu.
 

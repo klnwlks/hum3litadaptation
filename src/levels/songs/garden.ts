@@ -1,8 +1,8 @@
-import type { Thing, Trigger, Vec } from '../engine/types'
-import { inc, num } from '../game/state'
+import type { Thing, Trigger, Vec } from '../../engine/types'
+import { inc, num } from '../../game/state'
 import { findKnife, her, knifeFound, rest, songRoom, twin } from './dream'
-import { card, FLASHLIGHT, photo, ph, tex } from './room'
-import { overgrownChair, wateringCan } from './tabor-props'
+import { card, FLASHLIGHT, photo, ph, tex } from '../room'
+import { overgrownChair, wateringCan } from '../props/scenery'
 
 // The garden runs north: each doorway grows shut once he is two rows past it.
 const MAP = [

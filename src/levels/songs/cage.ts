@@ -1,7 +1,7 @@
-import type { Thing, Trigger } from '../engine/types'
-import { dreamAction, num } from '../game/state'
+import type { Thing, Trigger } from '../../engine/types'
+import { dreamAction, num } from '../../game/state'
 import { findKnife, her, songRoom } from './dream'
-import { card, ph, photo } from './room'
+import { card, ph, photo } from '../room'
 
 const C = 10
 const LIGHT = '#f0d080'

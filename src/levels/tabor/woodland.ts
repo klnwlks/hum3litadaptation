@@ -1,7 +1,7 @@
-import { resolve } from '../engine/level'
-import type { Level, Thing } from '../engine/types'
-import { photo } from './room'
-import { fernImages, treeFern } from './tabor-wildlife'
+import { resolve } from '../../engine/level'
+import type { Level, Thing } from '../../engine/types'
+import { photo } from '../room'
+import { fernImages, treeFern } from './wildlife'
 
 export const bark = { shape: 'trunk', color: '#584434', image: photo('trunk') } as const
 

@@ -1,7 +1,7 @@
 import { BufferGeometry, CatmullRomCurve3, Float32BufferAttribute, IcosahedronGeometry, Vector3 } from 'three'
-import type { ModelPart, Thing } from '../engine/types'
-import { photo } from './room'
-import { foliage } from './woodland'
+import type { ModelPart, Thing } from '../../engine/types'
+import { photo } from '../room'
+import { foliage } from '../tabor/woodland'
 
 type Knot = [x: number, y: number, z: number, radius: number]
 

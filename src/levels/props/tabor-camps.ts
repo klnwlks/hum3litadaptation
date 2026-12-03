@@ -1,6 +1,6 @@
 import { BoxGeometry, CylinderGeometry, DodecahedronGeometry, TorusGeometry } from 'three'
-import type { ModelPart } from '../engine/types'
-import { ph, type Piece } from './room'
+import type { ModelPart } from '../../engine/types'
+import { ph, type Piece } from '../room'
 
 const block = (color: string, x: number, y: number, z: number, w: number, h: number, d: number): ModelPart =>
   ({ color, position: [x, y, z], geometry: new BoxGeometry(w, h, d) })

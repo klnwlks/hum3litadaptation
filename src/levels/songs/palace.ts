@@ -1,7 +1,7 @@
-import type { Trigger } from '../engine/types'
-import { collapse } from '../game/state'
+import type { Trigger } from '../../engine/types'
+import { collapse } from '../../game/state'
 import { findKnife, her, knifeFound, rest, songRoom, twin } from './dream'
-import { FLASHLIGHT, photo, ph } from './room'
+import { FLASHLIGHT, photo, ph } from '../room'
 
 const HALL = { x: 9, y: 11 }
 // Every door leads back into the banquet hall.

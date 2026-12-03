@@ -1,8 +1,8 @@
-import { resolve } from '../engine/level'
-import type { Ctx, Level, Line, State, Thing } from '../engine/types'
-import { forms } from '../game/forms'
-import { addLethargy, cut, dreamAction, inc, num, saturation, SONG_TICK_SECONDS, vulnerable } from '../game/state'
-import { card, grayBox, ph, type Piece, type Room } from './room'
+import { resolve } from '../../engine/level'
+import type { Ctx, Level, Line, State, Thing } from '../../engine/types'
+import { forms } from '../../game/forms'
+import { addLethargy, cut, dreamAction, inc, num, saturation, SONG_TICK_SECONDS, vulnerable } from '../../game/state'
+import { card, grayBox, ph, type Piece, type Room } from '../room'
 
 // TUNE: seconds the real state shows after the cut, by song. It shrinks as numbness grows; song 7 shows nothing.
 const FLICKER_SECONDS = [0, 3, 3, 3, 1.5, 0.1, 0.1, 0]
