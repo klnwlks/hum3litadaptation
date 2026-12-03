@@ -113,11 +113,20 @@ lines: (s) => num(s, 'cuts') >= 3
   ? ['His hand is steadier now.']
   : ['His hand shakes.'],
 ```
-Useful values to check:
-- `num(s, 'cuts')`, `'numbness'`, `'lethargy'`, `'song_index'`, `'calamansi'`
-- `realityCheck(s)`: `'reliable' | 'costly' | 'failed'`
-- `s.items.has('i_feather')`
-- `s.flags['capture:net']`, `s.view === '3d'`
+What you can read from `s`:
+
+| Helper | Returns |
+|---|---|
+| `num(s, 'cuts')` | Any number in the game state: `cuts`, `numbness`, `lethargy`, `song_index`, `calamansi`, `bride_flickers`, `vulnerable_attempts`, `redactions_seen` |
+| `realityCheck(s)` | `'reliable' \| 'costly' \| 'failed'` |
+| `saturation(s)` | 1 down to 0 (color draining in songs 5–7) |
+| `dreamActions(s)` | Which dream actions he did, e.g. `['net', 'feather']` |
+| `flickering(s)` | True during the glimpse of reality after a cut |
+| `knifeFound(n)(s)` | Whether he has taken up the knife in song `n` |
+| `s.items.has('i_feather')` | Whether he holds an item |
+| `s.flags['capture:net']`, `s.view === '3d'` | Any flag; which view the camera is in |
+
+`num`, `realityCheck`, `saturation` and `dreamActions` come from `src/game/state.ts`; `flickering` and `knifeFound` from `src/levels/songs/dream.ts`. Import what you use.
 
 ## 9. Registers
 | Register | Who speaks | Placeholder now |
@@ -138,10 +147,43 @@ Whether the player should see the name tag at all is a design decision. Once reg
 - **Item descriptions:** `src/items.ts`. `desc` can be a function, like the rope, which reads differently at the capture.
 - **Endings:** `src/levels/endings.ts`. The `DONE` map holds the reveal at the capture, one line for each dream action. `legend` and `stone` are `endRoom`s: their last argument is the final image, shown as an image-only line after the cards and then held on screen for good.
 
-## 11. Before you commit
+## 11. Helper reference
+
+### Text you write
+| Helper | File | What it is |
+|---|---|---|
+| `ph(register, brief)` | `src/levels/room.ts` | A placeholder line. Replace the whole call. |
+| `card(label)` | `src/levels/room.ts` | A placeholder **image**: a gray card with the label written on it. Replace it with a real path like `'/art/x.png'`. |
+| `KNIFE_LINES` | `src/levels/songs/dream.ts` | What he says when he takes up the knife, one entry per song |
+| `DONE` | `src/levels/endings.ts` | What each dream action really was, read back at the capture |
+| `REDACTION` | `src/game/state.ts` | The redaction text |
+
+### Wrappers around your lines (rewrite the text inside, keep the wrapper)
+| Helper | What it does to your text |
+|---|---|
+| `her(n, lines)` | Her in song room `n`. Your lines are her singing (`song` register). |
+| `twin(dream, real, action?)` | Two versions of one object: what he sees, and what's really there (shown only during the flicker after a cut). You write both. |
+| `rest('Sit')` | A choice to give up and rest. The first 3 times anyone picks one in the game, it becomes a cut instead. After that it adds lethargy. Your text is the choice label. |
+| `vulnerable(choice)` | Same idea for any choice: crying, turning back, asking her name. |
+| `collapse(['A', 'B'], lines)` | Several choices that all lead to the same lines. |
+| `findKnife(n)` | Put it in a choice's `after:`. Picking that choice is him taking up the knife, which cuts and ends the song. Keep it on the choice that finds the knife. |
+| `pickup({ ..., item })` | The object gives an item and disappears after its lines (the feather on the ascent). |
+| `endRoom` / `cardRoom` | Full-screen card scenes: the endings and the title. |
+
+### Wiring (leave it alone)
+- **Changes the game state:** `inc`, `cut`, `addLethargy`, `dreamAction`. They show up in `after:`, where they change the numbers. Move one only if you mean to change what the scene does.
+- **Builds rooms and props:** `grayBox`, `songRoom`, `woodland`, `withFauna`, `prop`, `pair`, `resolve`, `forms`, `photo`, `tex`, `FLASHLIGHT`, `treeFern`, `bark`, `foliage`, `fernImages`, `Piece`, `Room`.
+- **Tuning numbers:** `SONG_TICK_SECONDS`, `SAVE_LETHARGY` and the other `// TUNE` constants in `src/game/state.ts` and `src/levels/songs/dream.ts`.
+- **Starting equipment:** `EQUIPMENT` in `src/items.ts` is the list of items handed over on the title card.
+
+### Fields on objects
+- **Yours:** `lines` and choice `text`.
+- **Leave alone:** `id`, `tile`, `wrap`, `shown`, `after`, `model`, `color`, `height`, `elevation`, `light`, `sound`.
+
+## 12. Before you commit
 ```sh
 npx tsc -b                       # catches missing quotes or commas
-grep -rn "PLACEHOLDER" src       # what's left
+grep -rn "ph(\|PLACEHOLDER" src  # what's left
 ```
 
 ## Suggested order
