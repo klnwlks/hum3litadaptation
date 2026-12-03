@@ -14,9 +14,13 @@ import { waterMaterial, waterTime } from './water'
 const SPEED = 4 // tiles/s
 const TURN_SPEED = 2.6 // rad/s
 const TILT_SECONDS = 0.9
-// Wide enough that wall sides show away from the player (perspective), narrow enough to still read as a map.
-const TOP_FOV = 45
-const TOP_HEIGHT = 8 / Math.tan(((TOP_FOV / 2) * Math.PI) / 180) // ~19 tiles up; frames 16 tiles at floor level
+// RPG Maker-style map view: looking north and down at a steep angle, so walls and tall things show their
+// south face under their top. Narrow FOV keeps it near-orthographic: wall sides don't splay away from the player.
+const TOP_FOV = 30
+const TOP_PITCH = (50 * Math.PI) / 180 // below horizontal; a 1.5-tall wall's face reads about as tall as its top
+const TOP_DISTANCE = 8 / Math.tan(((TOP_FOV / 2) * Math.PI) / 180) // ~30 tiles along the view ray; frames 16 tiles tall
+const TOP_HEIGHT = TOP_DISTANCE * Math.sin(TOP_PITCH)
+const TOP_BACK = TOP_DISTANCE * Math.cos(TOP_PITCH) // south of the player
 const EYE_FOV = 70
 const EYE_HEIGHT = 0.9
 const DEFAULT_CEILING: Look = { color: '#0a0a0a' }
@@ -170,9 +174,13 @@ export function World({ level, things, state, playerRef, playerLook, paused, per
     camera.updateProjectionMatrix()
     // Bob dips to 0 on each footfall; a slow sway keeps the view alive when standing still.
     const bob = Math.abs(Math.sin((walked.current * Math.PI) / STEP_LENGTH)) * BOB + Math.sin(three.clock.elapsedTime * 1.3) * 0.006
-    camera.position.set(pos.x, Math.exp(lerp(Math.log(TOP_HEIGHT), Math.log(EYE_HEIGHT), eased)) + bob * eased, pos.y)
+    const height = Math.exp(lerp(Math.log(TOP_HEIGHT), Math.log(EYE_HEIGHT), eased))
     // Wrapped yaw so the tilt turns the short way.
-    camera.rotation.set(lerp(-Math.PI / 2, -frame.nod * 0.23, eased), -Math.atan2(Math.sin(yaw), Math.cos(yaw)) * eased, 0, 'YXZ')
+    const turn = -Math.atan2(Math.sin(yaw), Math.cos(yaw)) * eased
+    // Pull back behind the camera's own heading, shrinking with the height so it lands in the player's eyes.
+    const back = (TOP_BACK * (height - EYE_HEIGHT)) / (TOP_HEIGHT - EYE_HEIGHT)
+    camera.position.set(pos.x + Math.sin(turn) * back, height + bob * eased, pos.y + Math.cos(turn) * back)
+    camera.rotation.set(lerp(-TOP_PITCH, -frame.nod * 0.23, eased), turn, 0, 'YXZ')
     skyPoints.current?.position.copy(camera.position)
   }, -1)
 
@@ -216,12 +224,7 @@ export function World({ level, things, state, playerRef, playerLook, paused, per
       <Proto />
       <group ref={body}>
         {playerLook.image ?? playerLook.imageTop ? (
-          <mesh
-            position-y={PLAYER_HEIGHT}
-            rotation-x={-Math.PI / 2}
-            geometry={plane(PLAYER_SIZE, PLAYER_SIZE)}
-            material={litMaterial(topLook(playerLook), 'sprite')}
-          />
+          <Standee x={0} south={PLAYER_SIZE / 2} bottom={0} width={PLAYER_SIZE} height={PLAYER_SIZE} look={topLook(playerLook)} />
         ) : (
           <mesh position-y={PLAYER_HEIGHT / 2} geometry={box(PLAYER_SIZE, PLAYER_HEIGHT, PLAYER_SIZE)} material={litMaterial(playerLook, 'stretch')} />
         )}
@@ -311,9 +314,7 @@ function ThingMesh({ thing, view }: { thing: Thing; view: View }) {
     )
   }
   if (view === 'top' && (thing.image || thing.imageTop))
-    return (
-      <mesh position={[x, bottom + height, z]} rotation-x={-Math.PI / 2} geometry={plane(size.x, size.y)} material={litMaterial(topLook(thing), 'sprite')} />
-    )
+    return <Standee x={x} south={thing.at.y + size.y} bottom={bottom} width={size.x} height={size.y} look={topLook(thing)} />
   if (!thing.image)
     return <mesh position={[x, bottom + height / 2, z]} geometry={box(size.x, height, size.y)} material={litMaterial(thing, 'stretch')} />
   return <Sprite x={x} z={z} bottom={bottom} width={size.x} height={height} look={thing} />
@@ -325,4 +326,17 @@ function Sprite({ x, z, bottom, width, height, look }: { x: number; z: number; b
     if (ref.current) ref.current.rotation.y = camera.rotation.y
   })
   return <mesh ref={ref} position={[x, bottom + height / 2, z]} geometry={plane(width, height)} material={litMaterial(look, 'sprite')} />
+}
+
+// Top-down sprite, RPG Maker style: stands on the south edge of its footprint, leaning back to face the
+// tilted map camera square on, so the image shows undistorted and its top stays inside the footprint.
+function Standee({ x, south, bottom, width, height, look }: { x: number; south: number; bottom: number; width: number; height: number; look: Look }) {
+  return (
+    <mesh
+      position={[x, bottom + (Math.cos(TOP_PITCH) * height) / 2, south - (Math.sin(TOP_PITCH) * height) / 2]}
+      rotation-x={-TOP_PITCH}
+      geometry={plane(width, height)}
+      material={litMaterial(look, 'sprite')}
+    />
+  )
 }

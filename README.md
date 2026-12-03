@@ -54,8 +54,8 @@ A thing is:
 | ----------- | ------- |
 | `id`        | Unique within the level. |
 | `at`        | Top-left tile. `size` (footprint) defaults to `{ x: 1, y: 1 }`. |
-| `color`, `image`, `imageTop` | Its look. Plain things are boxes. Image things lie flat in top-down and stand as camera-facing sprites in 3D. `imageTop` replaces `image` in top-down only (a thing with just `imageTop` is a box in 3D). |
-| `height`    | Height in 3D, default 1. From above, a tall thing is just a square. |
+| `color`, `image`, `imageTop` | Its look. Plain things are boxes. Image things stand on the south edge of their footprint facing the camera in top-down, RPG Maker style, and stand as camera-facing sprites in 3D. `imageTop` replaces `image` in top-down only (a thing with just `imageTop` is a box in 3D). |
+| `height`    | Height in 3D, default 1. The top-down view looks north at an angle, RPG Maker style, so a tall thing shows its south face under its top. |
 | `elevation` | Height of its bottom in 3D, default 0. Use it to hang things from the ceiling. |
 | `solid`     | Blocks movement; default `true`. Non-solid things trigger when stood on. |
 | `shown`     | `(state) => boolean`; hidden things don't render, collide, light, sound, or interact. Use `state.view` for things that exist in only one view; make those `solid: false` unless a wall that exists in only one view is the point. |
