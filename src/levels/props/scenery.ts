@@ -259,6 +259,54 @@ export const harvestBasket: ModelPart[] = [
   ], wood),
 ]
 
+// Section stations for the open hull: length, half-beam, keel, gunwale.
+const hullStations = [
+  [-0.94, 0, 0.33, 0.41], [-0.76, 0.23, 0.10, 0.37], [-0.43, 0.36, 0.044, 0.385],
+  [-0.04, 0.414, 0.026, 0.395], [0.38, 0.355, 0.055, 0.439], [0.71, 0.20, 0.17, 0.49], [0.95, 0, 0.46, 0.55],
+]
+
+function hullStrip(profile: V3[]): BufferGeometry {
+  const positions: number[] = [], uv: number[] = [], indices: number[] = []
+  const width = profile.length
+  hullStations.forEach(([x, beam, keel, rail], i) => {
+    profile.forEach(([span, rise, inset], j) => {
+      positions.push(x, keel + (rail - keel) * rise + inset * (beam / 0.414), span * beam)
+      uv.push((x + 0.94) / 1.89, j / (width - 1))
+      if (i < hullStations.length - 1 && j < width - 1) {
+        const k = i * width + j
+        indices.push(k, k + width, k + 1, k + 1, k + width, k + width + 1)
+      }
+    })
+  })
+  const grid = new BufferGeometry()
+  grid.setAttribute('position', new Float32BufferAttribute(positions, 3))
+  grid.setAttribute('uv', new Float32BufferAttribute(uv, 2))
+  grid.setIndex(indices)
+  return grid.toNonIndexed()
+}
+
+const saltStrakes = tex('<path fill="#282720" opacity=".77" d="M0 6h32v4H0zM0 5h12v1H0zm21 5h11v1H21z"/><path fill="#3f5040" opacity=".71" d="M0 3h10v1h8V3h14v2H0zm0 8h7v1h8v-1h17v2H0z"/><path fill="#bb9365" opacity=".53" d="M1 1h11v1H1zM16 1h14v1H16zM0 14h9v1H0zm11 0h12v1H11zm16 0h5v1h-5z"/><path fill="#261d1b" opacity=".57" d="M3 2h3v2H3zM26 3h2v2h-2zM12 11h7v1h-7zM8 13h2v2H8z"/>', 32, 16)
+const bilgeBoards = tex('<path fill="#2d231e" opacity=".72" d="M0 3h32v1H0zm0 4h32v1H0zm0 4h32v1H0zM4 5h10v2H8v1H4zm12 4h11v2H16z"/><path fill="#a4865a" opacity=".47" d="M3 1h13v1H3zm18 3h8v1h-8zM0 10h9v1H0zm9 4h17v1H9z"/>', 32, 16)
+
+export const beachedBoat = [
+  ...weathered([
+    { geometry: hullStrip([[-1, 1, 0], [-0.88, 0.62, 0], [-0.57, 0.2, 0], [0, 0, 0], [0.57, 0.2, 0], [0.88, 0.62, 0], [1, 1, 0]]), color: '#72503b', at: [0, 0, 0] },
+  ], saltStrakes),
+  ...weathered([
+    { geometry: hullStrip([[0.89, 1, 0.008], [0.73, 0.54, 0.02], [0.49, 0.22, 0.035], [0, 0.1, 0.041], [-0.49, 0.22, 0.035], [-0.73, 0.54, 0.02], [-0.89, 1, 0.008]]), color: '#574032', at: [0, 0, 0] },
+  ], bilgeBoards),
+  ...weathered([
+    ...[hullStrip([[1, 1, 0], [0.89, 1, 0.008]]), hullStrip([[-0.89, 1, 0.008], [-1, 1, 0]])]
+      .map((geometry): Part => ({ geometry, color: '#976e4d', at: [0, 0, 0] })),
+    slab('#845f44', [-0.43, 0.277, 0], [0.17, 0.048, 0.57], [0, 0.04, 0]),
+    slab('#77563a', [0.33, 0.293, 0], [0.16, 0.053, 0.58], [0, -0.055, -0.025]),
+    slab('#5e4030', [0.72, 0.43, 0], [0.075, 0.053, 0.315]),
+    slab('#74553b', [-0.20, 0.32, 0.11], [1.03, 0.029, 0.026], [0, 0.22, 0.025]),
+    prism('#99754f', [0.34, 0.317, -0.012], [[-0.06, -0.016], [0.048, -0.047], [0.245, -0.046],
+      [0.29, -0.018], [0.287, 0.039], [0.11, 0.062], [0.01, 0.024]], 0.022, [flat[0], 0, -0.22]),
+  ], wood),
+]
+
 export const seashell = weathered([
   ...Array.from({ length: 5 }, (_, i) => chip(i % 2 ? '#93715f' : '#c6a98e',
     [(i - 2) * 0.048, 0.051, -Math.abs(i - 2) * 0.018], [0.035, 0.043, 0.146 - Math.abs(i - 2) * 0.01], [0, (2 - i) * 0.35, 0])),
