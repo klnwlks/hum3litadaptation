@@ -2,7 +2,7 @@ import type { Thing, Trigger, Vec } from '../../engine/types'
 import { inc, num } from '../../game/state'
 import { findKnife, her, knifeFound, rest, songRoom, twin } from './dream'
 import { card, FLASHLIGHT, photo, ph, tex } from '../room'
-import { falseWindow, skybox } from '../props/false-windows'
+import { falseWindow, morningSkybox } from '../props/false-windows'
 import { bareBranch, gardenGate, looseNet, standingMirror } from '../props/room-accents'
 import { gardenLantern, litFixture } from '../props/room-fixtures'
 import { overgrownChair, wateringCan } from '../props/scenery'
@@ -14,7 +14,7 @@ const lanterns = [{ x: 8.4, y: 12.1 }, { x: 4.2, y: 8.2 }, { x: 11.7, y: 7.4 }, 
 const WALL = { color: '#7a6a5a', solid: true, image: photo('wallpaper') }
 const windows = ([[{ x: 0, y: 7 }, 'e'], [{ x: 16, y: 11 }, 'w']] as const).flatMap(([tile, face]) => falseWindow({
   id: `garden_false_window_${face}`, tile, tiles: 2, face,
-  sill: 0.5, head: 1.72, ceiling: CEILING_HEIGHT, wall: WALL, trim: '#7f7e68', glow: '#d8b2d0',
+  sill: 0.5, head: 1.72, ceiling: CEILING_HEIGHT, wall: WALL, trim: '#7f7e68', glow: '#e9f3d2',
 }))
 
 // The garden runs north: each doorway grows shut once he is two rows past it.
@@ -77,10 +77,7 @@ export const garden = songRoom({
   // Weak lanterns in the dark house. Her pink light still dominates the flowers.
   effects: { bloom: 0.6, desaturate: -0.25, dither: 0.4, tint: { color: '#ff90c0', amount: 0.2 } },
   ceiling: { height: CEILING_HEIGHT, color: '#746d60', image: photo('plaster') },
-  skybox: skybox({
-    zenith: '#4c4774', sky: '#86699a', horizon: '#d39cae', far: '#4b4c5b', near: '#32333e', ground: '#24252d',
-    sun: { color: '#f6c897', faces: [0, 1], twin: true },
-  }),
+  skybox: morningSkybox,
   lighting: { ambient: 0.12, player: { ...FLASHLIGHT, radius: 7 } },
   map: MAP,
   legend: {

@@ -58,3 +58,10 @@ texture trunk bark_willow
 texture trunk-face bark_willow "drawbox=x=26:y=24:w=4:h=5:color=black@0.38:t=fill,drawbox=x=34:y=23:w=4:h=5:color=black@0.38:t=fill,drawbox=x=30:y=32:w=3:h=6:color=black@0.3:t=fill"
 python3 scripts/woodland-textures.py "$OUT"
 python3 scripts/statue-textures.py "$OUT"
+
+# The indoor windows' skybox: a tonemapped HDRI panorama, cut to a cube and edited to look wrong.
+if [ ! -s "$CACHE/kiara_3_morning.jpg" ]; then
+  curl -fsS "$(curl -fsS https://api.polyhaven.com/files/kiara_3_morning | jq -er '.tonemapped.url')" -o "$CACHE/kiara_3_morning.part"
+  mv "$CACHE/kiara_3_morning.part" "$CACHE/kiara_3_morning.jpg"
+fi
+python3 scripts/skybox-textures.py "$CACHE/kiara_3_morning.jpg" "$OUT"

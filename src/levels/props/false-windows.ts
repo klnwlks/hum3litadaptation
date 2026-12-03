@@ -1,43 +1,13 @@
 import { BoxGeometry } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { Level, Look, Side, Thing, Vec } from '../../engine/types'
-import { tex } from '../room'
+import { photo } from '../room'
 
-type Palette = {
-  zenith: string
-  sky: string
-  horizon: string
-  far: string
-  near: string
-  ground: string
-  // Painted disc, on these faces: +x, -x, +z, -z.
-  sun: { color: string; faces: readonly number[]; twin?: true }
-}
-
-// A 32px painted cube: each side face gets its own hills, so the horizon breaks at every seam, and a
-// dark line traces the cube edges like the joins of a stage backdrop.
-export function skybox({ zenith, sky, horizon, far, near, ground, sun }: Palette): NonNullable<Level['skybox']> {
-  const seam = '<path d="M0 0h32v1H0zM0 31h32v1H0zM0 0h1v32H0zM31 0h1v32h-1z" fill="#000" fill-opacity=".28"/>'
-  const side = (face: number) => {
-    // Windows look out a few degrees above level, so keep the hills low and the discs near the horizon.
-    const ridge = (color: string, base: number, seed: number) => Array.from({ length: 8 }, (_, i) => {
-      const h = (i * 7 + seed * 5 + face * 3) % 3
-      return `<rect x="${i * 4}" y="${base - h}" width="4" height="${h + 1}" fill="${color}"/>`
-    }).join('')
-    const discs = sun.faces.includes(face)
-      ? (sun.twin ? [9, 23] : [11 + face * 3]).map((x) => `<circle cx="${x}" cy="12" r="3" fill="${sun.color}"/><rect x="${x}" y="0" width="1" height="9" fill="${near}"/>`).join('')
-      : ''
-    return tex(
-      `<rect width="32" height="32" fill="${zenith}"/><rect y="6" width="32" height="6" fill="${sky}"/>` +
-      `<rect y="12" width="32" height="4" fill="${horizon}"/>${discs}` +
-      `${ridge(far, 16, 1)}${ridge(near, 17, 4)}<rect y="17" width="32" height="15" fill="${ground}"/>${seam}`,
-      32,
-    )
-  }
-  const top = tex(`<rect width="32" height="32" fill="${zenith}"/><path d="M5 7h1v1H5zM20 4h1v1h-1zM26 19h1v1h-1zM11 24h1v1h-1z" fill="${horizon}"/>${seam}`, 32)
-  const bottom = tex(`<rect width="32" height="32" fill="${ground}"/>${seam}`, 32)
-  return [side(0), side(1), top, bottom, side(2), side(3)]
-}
+// A real morning photo, cut into a 64px cube and edited to be wrong; see scripts/skybox-textures.py.
+export const morningSkybox: NonNullable<Level['skybox']> = [
+  photo('skybox-morning-px'), photo('skybox-morning-nx'), photo('skybox-morning-py'),
+  photo('skybox-morning-ny'), photo('skybox-morning-pz'), photo('skybox-morning-nz'),
+]
 
 const yawByFace: Record<Side, number> = { s: 0, e: Math.PI / 2, n: Math.PI, w: -Math.PI / 2 }
 

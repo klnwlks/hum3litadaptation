@@ -1,7 +1,7 @@
 import type { Trigger } from '../../engine/types'
 import { collapse } from '../../game/state'
 import { findKnife, her, knifeFound, rest, songRoom, twin } from './dream'
-import { falseWindow, skybox } from '../props/false-windows'
+import { falseWindow, morningSkybox } from '../props/false-windows'
 import { cageOnDisplay, feastTable, goldenCage } from '../props/royal-props'
 import { chandelier, litFixture } from '../props/room-fixtures'
 import { FLASHLIGHT, photo, ph, tex } from '../room'
@@ -16,7 +16,7 @@ const chandeliers = [
 const WALL = { color: '#6a5a4a', solid: true, image: photo('hall-wall') }
 const windows = [3, 6].flatMap((y, i) => falseWindow({
   id: `palace_false_window_${i + 1}`, tile: { x: 0, y }, tiles: 2, face: 'e',
-  sill: 0.55, head: 2.25, ceiling: CEILING_HEIGHT, wall: WALL, trim: '#a5886e', glow: '#a9a8e0',
+  sill: 0.55, head: 2.25, ceiling: CEILING_HEIGHT, wall: WALL, trim: '#a5886e', glow: '#e9f3d2',
 }))
 // Every door leads back into the banquet hall.
 const door = (at: Trigger['at'], size?: Trigger['size']): Trigger => ({ at, size, enter: ({ goto }) => goto('r_song_05', HALL) })
@@ -44,10 +44,7 @@ export const palace = songRoom({
   },
   lighting: { ambient: 0.1, ambientColor: '#ffd0b0', player: { ...FLASHLIGHT, intensity: 0.9, radius: 5 } },
   fog: { distance: 9 },
-  skybox: skybox({
-    zenith: '#1c1f3d', sky: '#36386a', horizon: '#76689a', far: '#2b2c4c', near: '#171a31', ground: '#101224',
-    sun: { color: '#f4d8c6', faces: [1] },
-  }),
+  skybox: morningSkybox,
   things: [...chandeliers, ...windows],
   map: [
     '#####################',

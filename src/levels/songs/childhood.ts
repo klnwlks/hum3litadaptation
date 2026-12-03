@@ -2,7 +2,7 @@ import type { State, Thing } from '../../engine/types'
 import { inc, num, REDACTION } from '../../game/state'
 import { findKnife, flickering, her, knifeFound, pair, rest, songRoom, type Real } from './dream'
 import { card, ph, photo, tex } from '../room'
-import { falseWindow, skybox } from '../props/false-windows'
+import { falseWindow, morningSkybox } from '../props/false-windows'
 import { fathersDesk, kingsOrder } from '../props/room-accents'
 import { bedsideLamp, litFixture } from '../props/room-fixtures'
 import { brotherBeds, princeBed, violinCase } from '../props/scenery'
@@ -101,7 +101,7 @@ const lamps = [2.73, 10.27].map((x, i) => litFixture(`bedroom_lamp_${i + 1}`, { 
 const WALL = { color: '#b09070', solid: true, image: photo('bedroom-wall') }
 const window = falseWindow({
   id: 'bedroom_false_window', tile: { x: 5, y: 0 }, tiles: 3, face: 's',
-  sill: 0.48, head: 1.56, ceiling: 1.9, wall: WALL, trim: '#a28b73', glow: '#ffcfa6',
+  sill: 0.48, head: 1.56, ceiling: 1.9, wall: WALL, trim: '#a28b73', glow: '#e9f3d2',
 })
 
 // Song 4, summer: a lullaby to the newest stones, his brothers. Knife: choose the toy. The turning point.
@@ -129,10 +129,7 @@ export const childhood = songRoom({
   },
   lighting: { ambient: 0.07, ambientColor: '#ffe8d0' },
   fog: { distance: 12 },
-  skybox: skybox({
-    zenith: '#6c4862', sky: '#b06f72', horizon: '#eeae86', far: '#7b5a66', near: '#3e2f3f', ground: '#2b2230',
-    sun: { color: '#ffe0a0', faces: [3] },
-  }),
+  skybox: morningSkybox,
   map: [
     '#####www#####',
     '#.....H.....#',
