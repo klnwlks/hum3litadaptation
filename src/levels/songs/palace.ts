@@ -1,6 +1,7 @@
 import type { Trigger } from '../../engine/types'
 import { collapse } from '../../game/state'
 import { findKnife, her, knifeFound, rest, songRoom, twin } from './dream'
+import { falseWindow } from '../props/false-windows'
 import { cageOnDisplay, feastTable, goldenCage } from '../props/royal-props'
 import { chandelier, litFixture } from '../props/room-fixtures'
 import { FLASHLIGHT, photo, ph, tex } from '../room'
@@ -12,6 +13,10 @@ const chandeliers = [
   { x: 9.25, y: 10.15 },
 ].map((at, i) => litFixture(`palace_chandelier_${i + 1}`, at, CEILING_HEIGHT,
   { color: '#ffd2a1', intensity: 0.9, radius: 4.75, flicker: 0.12 }, chandelier))
+const windows = [4.35, 6.45].map((y, i) => falseWindow({
+  id: `palace_false_window_${i + 1}`, center: { x: 18, y }, face: 'w',
+  height: 1.53, aperture: [1.48, 1.76], sky: 'palace', trim: '#a5886e', mullions: [],
+}))
 // Every door leads back into the banquet hall.
 const door = (at: Trigger['at'], size?: Trigger['size']): Trigger => ({ at, size, enter: ({ goto }) => goto('r_song_05', HALL) })
 
@@ -25,7 +30,6 @@ export const palace = songRoom({
   name: 'The Palace Hall',
   view: '3d',
   tiles: {
-    '0': { color: '#d0d8e0', solid: true, glow: true },
     '.': { color: '#5a3a3a', image: photo('marble-checker') },
     '#': { color: '#6a5a4a', solid: true, image: photo('hall-wall') },
   },
@@ -38,15 +42,15 @@ export const palace = songRoom({
   },
   lighting: { ambient: 0.1, ambientColor: '#ffd0b0', player: { ...FLASHLIGHT, intensity: 0.9, radius: 5 } },
   fog: { distance: 9 },
-  things: chandeliers,
+  things: [...chandeliers, ...windows],
   map: [
     '#####################',
     '########...##########',
     '########...##########',
     '#.................#.#',
-    '#........G........0.#',
-    '#..F..............0H#',
-    '#...TTTTTTTTTT....0.#',
+    '#........G........#.#',
+    '#..F..............#H#',
+    '#...TTTTTTTTTT....#.#',
     '#...TTTTTTTTTTk...#.#',
     '#....Y..P..Z..P...###',
     '..................###',

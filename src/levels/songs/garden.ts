@@ -2,6 +2,7 @@ import type { Thing, Trigger, Vec } from '../../engine/types'
 import { inc, num } from '../../game/state'
 import { findKnife, her, knifeFound, rest, songRoom, twin } from './dream'
 import { card, FLASHLIGHT, photo, ph, tex } from '../room'
+import { falseWindow } from '../props/false-windows'
 import { bareBranch, gardenGate, looseNet, standingMirror } from '../props/room-accents'
 import { gardenLantern, litFixture } from '../props/room-fixtures'
 import { overgrownChair, wateringCan } from '../props/scenery'
@@ -10,6 +11,16 @@ const CEILING_HEIGHT = 2.1
 const lanterns = [{ x: 8.4, y: 12.1 }, { x: 4.2, y: 8.2 }, { x: 11.7, y: 7.4 }, { x: 7.0, y: 2.55 }]
   .map((at, i) => litFixture(`garden_lantern_${i + 1}`, at, CEILING_HEIGHT,
     { color: '#e8d9a9', intensity: 0.56, radius: 3.1, flicker: 0.06 }, gardenLantern))
+const windows = [
+  falseWindow({
+    id: 'garden_false_window_west', center: { x: 1, y: 8.05 }, face: 'e',
+    height: 1.24, aperture: [2.35, 1.10], sky: 'garden', trim: '#7f7e68',
+  }),
+  falseWindow({
+    id: 'garden_false_window_east', center: { x: 16, y: 12.48 }, face: 'w',
+    height: 1.27, aperture: [2.25, 1.05], sky: 'garden', trim: '#7f7e68',
+  }),
+]
 
 // The garden runs north: each doorway grows shut once he is two rows past it.
 const MAP = [
@@ -145,6 +156,6 @@ export const garden = songRoom({
       lines: [{ ...ph('prince', 'an overgrown chair'), choices: [rest('PLACEHOLDER: sit')] }],
     },
   },
-  things: [...blooms, ...lanterns],
+  things: [...blooms, ...lanterns, ...windows],
   triggers: steps,
 })

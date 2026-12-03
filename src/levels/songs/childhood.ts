@@ -2,6 +2,7 @@ import type { State, Thing } from '../../engine/types'
 import { inc, num, REDACTION } from '../../game/state'
 import { findKnife, flickering, her, knifeFound, pair, rest, songRoom, type Real } from './dream'
 import { card, ph, photo, tex } from '../room'
+import { falseWindow } from '../props/false-windows'
 import { fathersDesk, kingsOrder } from '../props/room-accents'
 import { bedsideLamp, litFixture } from '../props/room-fixtures'
 import { brotherBeds, princeBed, violinCase } from '../props/scenery'
@@ -97,13 +98,17 @@ const things: Thing[] = [
 const lamps = [2.73, 10.27].map((x, i) => litFixture(`bedroom_lamp_${i + 1}`, { x, y: 9.48 }, 0,
   { color: '#ffcb91', intensity: 0.68, radius: 3.4 }, bedsideLamp))
 
+const window = falseWindow({
+  id: 'bedroom_false_window', center: { x: 6.5, y: 1 }, face: 's',
+  height: 1.16, aperture: [3.15, 1.14], sky: 'bedroom', trim: '#a28b73', mullions: [-1 / 6, 1 / 6],
+})
+
 // Song 4, summer: a lullaby to the newest stones, his brothers. Knife: choose the toy. The turning point.
 export const childhood = songRoom({
   n: 4,
   name: 'The Bedroom',
   view: '3d',
   tiles: {
-    '0': { color: '#fff0c0', solid: true, glow: true, image: tex('<rect width="16" height="16" fill="#fff0c0"/><rect x="7" width="2" height="16" fill="#c0a070"/><rect y="7" width="16" height="2" fill="#c0a070"/>') },
     '.': { color: '#8a6a48', image: photo('bedroom-floor') },
     '#': { color: '#b09070', solid: true, image: photo('bedroom-wall') },
   },
@@ -123,7 +128,7 @@ export const childhood = songRoom({
   lighting: { ambient: 0.07, ambientColor: '#ffe8d0' },
   fog: { distance: 12 },
   map: [
-    '#####000#####',
+    '#############',
     '#.....H.....#',
     ...Array<string>(8).fill('#...........#'),
     '#.....@.....#',
@@ -140,6 +145,6 @@ export const childhood = songRoom({
       { light: { color: '#fff0d8', intensity: 2.2, radius: 10 } },
     ),
   },
-  things: [...things, ...lamps],
+  things: [...things, ...lamps, window],
   triggers: [{ at: { x: 1, y: 5 }, size: { x: 11, y: 1 }, enter: (ctx) => (ctx.flash('#000000'), inc(ctx, 'mirror_flips')) }],
 })
