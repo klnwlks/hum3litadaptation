@@ -48,10 +48,10 @@ texture rock mossy_rock
 # Gold bars: gold-toned metal with dark gaps between the bars.
 texture gold-bars metal_plate "colorchannelmixer=rr=1.25:rg=0.1:gr=0.1:gg=0.95:bb=0.35:br=0.05,eq=brightness=0.08:contrast=1.2,drawbox=x=9:y=0:w=12:h=64:color=0x14100a:t=fill,drawbox=x=30:y=0:w=12:h=64:color=0x14100a:t=fill,drawbox=x=51:y=0:w=12:h=64:color=0x14100a:t=fill"
 
-# Paintings: a gilt frame around a color field on the gallery plaster.
-for c in red:0x9a2a36 blue:0x283c8c ochre:0xa87a24 green:0x22684e; do
-  texture "painting-${c%%:*}" white_plaster_rough_01 "drawbox=x=8:y=10:w=48:h=40:color=0x6a5020:t=fill,drawbox=x=10:y=12:w=44:h=36:color=0x9a7c38:t=fill,drawbox=x=13:y=15:w=38:h=30:color=${c#*:}:t=fill,noise=alls=12:allf=u"
-done
+# The Gallery composites recolored paintings from a separately supplied Minecraft client.
+if [ -n "${MINECRAFT_CLIENT_JAR:-}" ]; then
+  python3 scripts/gallery-paintings.py "$MINECRAFT_CLIENT_JAR" "$OUT"
+fi
 
 # Bark wraps all the way around the trunk. Put the face on its south-facing side (u=0.5).
 texture trunk bark_willow

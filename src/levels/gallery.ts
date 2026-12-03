@@ -6,7 +6,7 @@ import { FLASHLIGHT, photo, ph, type Piece } from './room'
 import { emptyFrame, galleryBench, namelessPlaque } from './tabor-props'
 
 const WALL = '#e4dccb'
-// A framed color field hung on one side of a wall tile; tall walls hang them salon-style, one above another.
+// A framed painting baked into one side of a wall tile; tall walls stack them salon-style.
 const painting = (side: 'n' | 'e' | 's' | 'w', name: string, field: string): Tile => ({
   color: WALL,
   solid: true,
@@ -38,6 +38,10 @@ export const gallery = songRoom({
     2: painting('n', 'blue', '#2848c8'),
     3: painting('e', 'ochre', '#e0a020'),
     4: painting('w', 'green', '#20a070'),
+    5: painting('s', 'violet', '#914389'),
+    6: painting('n', 'ash', '#827a85'),
+    7: painting('e', 'rust', '#ac4334'),
+    8: painting('w', 'cyan', '#248197'),
   },
   ceiling: { color: '#2a2824', height: 2 },
   // A closed museum at night: his light along the walls, her canvas the only thing that glows.
@@ -46,16 +50,16 @@ export const gallery = songRoom({
   // The one room in full color: oversaturated, little grain, almost no dither.
   effects: { desaturate: -0.5, grain: 0.08, scanlines: 0.05, dither: 0.25, bloom: 0.16 },
   map: [
-    '##1##1##1##1##1####',
+    '##1#51##1#51##1#5##',
     '#______Ek_H_______#',
     '3_________________4',
     '#_______F_________#',
     '#_________________#',
-    '###_####2#2####_###',
-    '#_____#######_____#',
+    '###_####262####_###',
+    '7_____#######_____8',
     '3_____4#####3____P#',
     '#_____#######_____4',
-    '###_#########_____#',
+    '###_#########_____8',
     '#_____#########_###',
     '3_____4######___O_#',
     '#_____#######____R4',
@@ -64,11 +68,11 @@ export const gallery = songRoom({
     '3_____4########_###',
     '#_____#___________#',
     '###_###___________#',
-    '#_____#____B____V_4',
+    '#_____7____B____V_4',
     '3_____4___________#',
     '#_____#_________@_4',
     '#######___________#',
-    '#########2##2##2###',
+    '########62##26#26##',
   ],
   legend: {
     V: exhibit('e_veiled_figure', veiledFigure),

@@ -9,7 +9,7 @@ Rebuild the 64×64 camera grade and cutouts with `sh scripts/textures.sh`.
 | wallpaper | decrepit_wallpaper |
 | overgrowth | moss_wood |
 | parquet | herringbone_parquet |
-| plaster, painting-* | white_plaster_rough_01 |
+| plaster | white_plaster_rough_01 |
 | bedroom-floor | old_wood_floor |
 | bedroom-wall | patterned_plaster_wall |
 | marble-checker | checkered_pavement_tiles |
@@ -30,3 +30,9 @@ Rebuild the 64×64 camera grade and cutouts with `sh scripts/textures.sh`.
 | statue-sandstone | mossy_sandstone, regraded with horizontal dressing marks |
 | statue-moss | moss_wood, regraded for statue overgrowth |
 | statue-marble | white_plaster_rough_01, regraded with procedural veining |
+
+## Gallery paintings
+
+`painting-*.png` composite the Poly Haven plaster with heavily distorted in-game paintings by Kristoffer Zetterstrand from Minecraft: Java Edition 1.21.1. The Minecraft artwork is not part of the CC0 photo set.
+
+To regenerate the framed textures from a local client JAR, run `python3 scripts/gallery-paintings.py /path/to/1.21.1.jar public/textures`.
