@@ -11,14 +11,14 @@ const SKY = '#0a0d1a'
 // The climb's music carries on unbroken through all three rooms (scripts/music/compose.py).
 const MUSIC = { src: '/music/tabor.ogg', volume: 0.4 } // TUNE: volume
 
-export const title = cardRoom('r_title', 's01_title', [
+export const title = { ...cardRoom('r_title', 's01_title', [
   { image: '/opening/opening-1.png', full: true },
   { image: '/opening/opening-2.png', full: true },
   { image: '/opening/opening-3.png', full: true },
 ], (ctx) => {
   for (const item of EQUIPMENT) ctx.give(item)
   ctx.goto('r_foot')
-})
+}), music: MUSIC }
 
 const puzzle = { color: '#4a4a4a', lines: [line('system', 'Something here needs a tool you do not have.')] }
 
