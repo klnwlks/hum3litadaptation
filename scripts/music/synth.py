@@ -64,12 +64,14 @@ def _release(y, t, seconds, tau):
 
 # Voices: (hz, seconds held, ...) -> mono. Ringing voices ignore how long they are held.
 
-def music_box(f, seconds=0, vel=0.8, ring=2.0):
+def music_box(f, seconds=0, vel=0.8, ring=2.0, sag=0.0):
+    """`sag` semitones: the note droops as it rings, like a tape slowing under it."""
     ring *= (440 / f) ** 0.35
     t = _time(ring * 2.5)
-    y = np.sin(TAU * f * t) * np.exp(-t / ring) + 0.2 * np.sin(TAU * 2 * f * t) * np.exp(-t / (ring * 0.35))
+    phase = TAU * np.cumsum(f * 2 ** (-sag * (1 - np.exp(-t / 0.8)) / 12)) / SR
+    y = np.sin(phase) * np.exp(-t / ring) + 0.2 * np.sin(2 * phase) * np.exp(-t / (ring * 0.35))
     if 5.4 * f < SR * 0.45:  # the tine's inharmonic overtone: the metallic tick on each note
-        y += 0.15 * np.sin(TAU * 5.4 * f * t) * np.exp(-t / 0.08)
+        y += 0.15 * np.sin(5.4 * phase) * np.exp(-t / 0.08)
     return vel * _edges(y, 0.001, 0.05)
 
 
@@ -89,21 +91,25 @@ def piano(f, seconds, vel=0.6, detune=0.8):
     return vel * _edges(_release(y, t, seconds, 0.07), 0.004, 0.01)
 
 
-def pulse(f, seconds, vel=0.5, width=0.25, vibrato=0.005, release=0.1, top=6000):
-    """Band-limited pulse lead with a vibrato that creeps in on held notes."""
+def guitar(f, seconds, vel=0.6, position=0.18):
+    """Plucked nylon string: partials shaped by where it is plucked, damped once released."""
+    t = _time(seconds + 0.1)
+    tau = 1.6 * (110 / f) ** 0.3
+    y = sum(np.sin(k * np.pi * position) / k * np.sin(TAU * k * f * np.sqrt(1 + 0.00005 * k * k) * t) * np.exp(-t * k ** 0.9 / tau)
+            for k in range(1, int(5000 / f) + 1))
+    return vel * _edges(_release(y, t, seconds, 0.05), 0.002, 0.01)
+
+
+def violin(f, seconds, vel=0.5, attack=0.18, release=0.3):
+    """Bowed string: a sawtooth with slow vibrato, a little bow noise, swelling in and out."""
+    rng = np.random.default_rng(int(f * 1000))
     t = _time(seconds + release)
-    lfo = 1 + vibrato * np.sin(TAU * 5.3 * t) * np.clip((t - 0.2) / 0.3, 0, 1)
-    phase = TAU * np.cumsum(f * lfo) / SR
-    y = sum(2 / (k * np.pi) * np.sin(k * np.pi * width) * np.cos(k * phase) for k in range(1, int(top / f) + 1))
-    y = y * (0.75 + 0.25 * np.exp(-t / 0.15))
-    return vel * _edges(_release(y, t, seconds, release / 4), 0.006, 0.01)
-
-
-def pluck(f, seconds, vel=0.7, tau=0.35):
-    """Triangle pluck for bass lines."""
-    t = _time(seconds + 0.06)
-    y = sum((-1) ** (k // 2) / k ** 2 * np.sin(TAU * k * f * t) for k in range(1, int(4000 / f) + 1, 2))
-    return vel * _edges(_release(y * np.exp(-t / tau), t, seconds, 0.015), 0.002, 0.01)
+    vibrato = 1 + 0.004 * np.sin(TAU * 5.4 * t + rng.uniform(0, TAU)) * np.clip((t - 0.15) / 0.4, 0, 1)
+    phase = TAU * np.cumsum(f * vibrato) / SR
+    y = sum(np.sin(k * phase) / k for k in range(1, int(6000 / f) + 1))
+    y += 0.05 * filtered(rng.standard_normal(len(t)), (1500, 5000), 'bandpass')
+    env = np.clip(t / attack, 0, 1) * np.clip(1 - (t - seconds) / release, 0, 1)
+    return vel * env * y / 2
 
 
 def pad(f, seconds, vel=0.25, attack=1.2, release=1.8, top=1800):
@@ -138,14 +144,6 @@ def chirp(f, seconds=0.09, vel=0.3):
     t = _time(seconds)
     phase = TAU * np.cumsum(f * (1 + 0.35 * np.exp(-t / 0.02))) / SR
     return vel * np.sin(phase) * np.sin(np.pi * t / seconds) ** 2
-
-
-def static(seconds=0.2, vel=0.3, seed=0):
-    """A burst of crushed noise: a scratched-out note."""
-    rng = np.random.default_rng(seed)
-    y = np.repeat(rng.standard_normal(int(seconds * SR) // 6 + 1), 6)[: int(seconds * SR)]
-    y = signal.sosfilt(signal.butter(2, (400, 3000), 'bandpass', fs=SR, output='sos'), y)
-    return vel * _edges(y, 0.005, 0.03)
 
 
 class Track:
@@ -240,14 +238,6 @@ def hiss(x, level, seed=0):
     rng = np.random.default_rng(seed)
     noise = filtered(filtered(rng.standard_normal(x.shape), 6000, 'lowpass'), 300, 'highpass')
     return x + level * noise
-
-
-def crush(x, bits=12, hold=1):
-    """Fewer bits and a lower sample rate, measured against the signal's own peak."""
-    peak = np.abs(x).max()
-    y = np.repeat(x[::hold], hold, axis=0)[: len(x)] / peak
-    steps = 2 ** (bits - 1)
-    return np.round(y * steps) / steps * peak
 
 
 def dropouts(x, seconds, length=0.25):
