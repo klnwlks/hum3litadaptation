@@ -4,3 +4,5 @@
   0%, 100% { opacity: 0; }
   12%, 80% { opacity: 1; }
 }
+
+body { background: #000; }

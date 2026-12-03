@@ -18,7 +18,7 @@ const TILT_SECONDS = 0.9
 // south face under their top. Narrow FOV keeps it near-orthographic: wall sides don't splay away from the player.
 const TOP_FOV = 30
 const TOP_PITCH = (50 * Math.PI) / 180 // below horizontal; a 1.5-tall wall's face reads about as tall as its top
-const TOP_DISTANCE = 8 / Math.tan(((TOP_FOV / 2) * Math.PI) / 180) // ~30 tiles along the view ray; frames 16 tiles tall
+const TOP_DISTANCE = 5 / Math.tan(((TOP_FOV / 2) * Math.PI) / 180) // ~19 tiles along the view ray; frames 10 tiles tall
 const TOP_HEIGHT = TOP_DISTANCE * Math.sin(TOP_PITCH)
 const TOP_BACK = TOP_DISTANCE * Math.cos(TOP_PITCH) // south of the player
 const EYE_FOV = 70

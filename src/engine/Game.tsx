@@ -25,10 +25,13 @@ const FADE_MS = 250
 const EMPTY: State = { flags: {}, items: new Set(), view: 'top' }
 const DEFAULT_PLAYER: Look = { color: '#ffffff' }
 
+// The game is a 4:3 box centred in the window; its height sets the render resolution.
+const boxHeight = () => Math.min(window.innerHeight, (window.innerWidth * 3) / 4)
+
 function useLowResDpr(): number {
-  const [dpr, setDpr] = useState(() => RENDER_LINES / window.innerHeight)
+  const [dpr, setDpr] = useState(() => RENDER_LINES / boxHeight())
   useEffect(() => {
-    const onResize = () => setDpr(RENDER_LINES / window.innerHeight)
+    const onResize = () => setDpr(RENDER_LINES / boxHeight())
     window.addEventListener('resize', onResize)
     return () => window.removeEventListener('resize', onResize)
   }, [])
@@ -252,7 +255,10 @@ export function Game({ levels, items, start, player = DEFAULT_PLAYER, stats, men
   })
 
   return (
-    <div className="relative h-dvh w-screen touch-none bg-black">
+    <div
+      className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 touch-none overflow-hidden bg-black"
+      style={{ width: 'min(100vw, 133.333dvh)', height: 'min(100dvh, 75vw)' }}
+    >
       <canvas ref={skyCanvas} className="pointer-events-none absolute inset-0 h-full w-full" />
       <Canvas
         flat
