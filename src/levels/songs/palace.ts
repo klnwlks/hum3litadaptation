@@ -2,6 +2,8 @@ import type { Trigger } from '../../engine/types'
 import { collapse } from '../../game/state'
 import { findKnife, her, knifeFound, rest, songRoom, twin } from './dream'
 import { falseWindow, morningSkybox } from '../props/false-windows'
+import { figure } from '../props/figures'
+import { bareBranch } from '../props/room-accents'
 import { cageOnDisplay, feastTable, goldenCage } from '../props/royal-props'
 import { chandelier, litFixture } from '../props/room-fixtures'
 import { FLASHLIGHT, photo, ph, tex } from '../room'
@@ -21,8 +23,17 @@ const windows = [3, 6].flatMap((y, i) => falseWindow({
 // Every door leads back into the banquet hall.
 const door = (at: Trigger['at'], size?: Trigger['size']): Trigger => ({ at, size, enter: ({ goto }) => goto('r_song_05', HALL) })
 
+const KING = { robe: '#7c2430', trim: '#d9a645', skin: '#c99878', hair: '#d7d0c4' }
+const BROTHER = { robe: '#5d4a78', trim: '#c8a464', skin: '#c49271', hair: '#3a281f' }
+const COURTIER = { robe: '#3d4e72', trim: '#b6a27b', skin: '#bd8c6c', hair: '#2c2422' }
+const STONE = { robe: '#7a7a80', trim: '#8d8c90', skin: '#86858a', hair: '#6d6c72' }
+
+// At the table, facing north across it.
 const brother = (id: string) =>
-  twin({ id, color: '#7a5a8a', height: 0.8, lines: [ph('prince', 'his brother, alive, toasting him')] }, { color: '#7a7a80', lines: [ph('prince', 'a statue')] })
+  twin(
+    { id, color: BROTHER.robe, height: 0.8, model: figure(BROTHER, 'toasting', 'none', Math.PI), lines: [ph('prince', 'his brother, alive, toasting him')] },
+    { color: STONE.robe, model: figure(STONE, 'toasting', 'none', Math.PI), lines: [ph('prince', 'a statue')] },
+  )
 
 // Song 5, spring: return and renewal. A false awakening: he wakes at home and the legend has come true.
 // The lure is glory, not sleep. Knife: take it from the feast.
@@ -74,16 +85,17 @@ export const palace = songRoom({
       lines: [ph('prince', 'a feast in his honor')],
     },
     F: twin(
-      { id: 'e_father', color: '#c0a060', height: 0.9, lines: [ph('prince', 'his father, healed, offers his hand in thanks')] },
-      { color: '#5a3a20', lines: [ph('prince', 'a branch of the tree')] },
+      { id: 'e_father', color: KING.robe, height: 0.9, model: figure(KING, 'offering', 'crown', Math.PI / 2), lines: [ph('prince', 'his father, healed, offers his hand in thanks')] },
+      { color: '#5a3a20', model: bareBranch, lines: [ph('prince', 'a branch of the tree')] },
     ),
     Y: brother('e_brother_feast_1'),
     Z: brother('e_brother_feast_2'),
     P: twin(
       {
         id: 'e_courtier',
-        color: '#5a6a8a',
+        color: COURTIER.robe,
         height: 0.8,
+        model: figure(COURTIER, 'praising', 'cap', Math.PI),
         lines: [
           {
             ...ph('prince', 'courtiers praise him'),
@@ -91,7 +103,7 @@ export const palace = songRoom({
           },
         ],
       },
-      { color: '#9a9a9a', lines: [ph('legend', "the legend card's moral, spoken aloud")] },
+      { color: STONE.robe, model: figure(STONE, 'praising', 'cap', Math.PI), lines: [ph('legend', "the legend card's moral, spoken aloud")] },
     ),
     G: twin(
       { id: 'e_cage_on_display', color: '#c09020', glow: true, height: 0.9, model: cageOnDisplay, lines: [ph('prince', 'a trophy stand: the golden cage, empty; no one notices')] },

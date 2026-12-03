@@ -1,14 +1,14 @@
 """Cut a CC0 equirectangular morning photo into a full-resolution cube skybox that is subtly wrong.
 
 The game renders at 240 lines; the sky renders at screen resolution behind it, so the one sharp thing in the
-world is the view outside. The edits stay photographic: the sun is cut out and pasted onto every side, the far
-hills float above themselves on two faces, one face is mirrored, and the faces disagree at the seams.
+world is the view outside. Nothing is duplicated or mirrored: the photo stays continuous, only graded with a
+faint cyan cast and a different exposure per side, so the cube's seams show as steps in brightness.
 """
 import math
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw, ImageOps
+from PIL import Image
 
 SIZE = 1024
 # Three.js cube order. Each maps a face pixel (u right, v down, both -1..1) to a view direction.
@@ -54,32 +54,8 @@ def main():
         pano = photo.convert('RGB').resize((4 * SIZE, 2 * SIZE), Image.Resampling.LANCZOS)
     faces = {face: project(pano, pano.size, face) for face in FACES}
 
-    # The sun, cut out with a hard edge, pasted low over the horizon on every side.
-    sun_face = max(SIDES, key=lambda f: faces[f].convert('L').getextrema()[1])
-    gray = faces[sun_face].convert('L')
-    peak = gray.getextrema()[1]
-    left, top, right, bottom = gray.point(lambda c: 255 if c >= peak - 3 else 0).getbbox()
-    radius = SIZE * 3 // 32
-    cx = min(max((left + right) // 2, radius), SIZE - radius)
-    cy = min(max((top + bottom) // 2, radius), SIZE - radius)
-    patch = faces[sun_face].crop((cx - radius, cy - radius, cx + radius, cy + radius))
-    mask = Image.new('L', patch.size, 0)
-    ImageDraw.Draw(mask).ellipse((0, 0, 2 * radius - 1, 2 * radius - 1), fill=255)
-    for face in SIDES:
-        faces[face].paste(patch, (SIZE * 5 // 8 - radius, SIZE * 3 // 8 - radius), mask)
-
-    # The faces don't agree: the horizon steps at each seam, one face is mirrored, exposures differ.
-    band = SIZE // 8
-    for face, shift, exposure in zip(SIDES, (0, 20, -14, 12), (1.0, 0.94, 1.06, 0.97)):
-        image = ImageChops.offset(faces[face], 0, shift)
-        # The far hills repeat, floating just above themselves, on two faces only.
-        if face in ('px', 'nz'):
-            ridge = image.crop((0, SIZE * 29 // 64, SIZE, SIZE * 29 // 64 + band))
-            sky = image.crop((0, SIZE * 5 // 16, SIZE, SIZE * 5 // 16 + band))
-            image.paste(Image.blend(sky, ridge, 0.6), (0, SIZE * 5 // 16))
-        if face == 'nz':
-            image = ImageOps.mirror(image)
-        faces[face] = grade(image, exposure)
+    for face, exposure in zip(SIDES, (1.0, 0.93, 1.07, 0.96)):
+        faces[face] = grade(faces[face], exposure)
     for face in ('py', 'ny'):
         faces[face] = grade(faces[face], 1.0)
 
