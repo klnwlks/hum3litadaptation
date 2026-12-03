@@ -11,7 +11,7 @@ const MID = '#34607e'
 const SHALLOW = '#5a8c98'
 const WET = '#6e604c'
 // The beach is one PERIOD-wide stretch drawn three times; the player stays in the middle copy (from HOME) and is shifted
-// a whole PERIOD at its ends, so the shore seems endless. The adarna and sun are far out to sea, past the fog, and exist once.
+// a whole PERIOD at its ends, so the shore seems endless. The adarna is far out to sea and exists once.
 const PERIOD = 30
 const WIDTH = PERIOD * 3
 const HOME = PERIOD
@@ -66,20 +66,19 @@ const tide = [1, 2, 3, 4].map(
   }),
 )
 
-// Low on the horizon, behind her; glows through the haze.
-const sun: Thing = {
-  id: 'e_sun',
-  at: { x: HOME + 19, y: 0 },
+// Low on the horizon, behind her; glows through the haze. One per beach copy, so it stays put across the sideways loop.
+const sun = (copy: number): Thing => ({
+  id: `e_sun_${copy}`,
+  at: { x: copy * PERIOD + 19, y: 0 },
   size: { x: 3, y: 1 },
   elevation: 0.2,
   height: 2.4,
   solid: false,
-  shown: atSea,
   glow: true,
   color: '#ffc8a0',
   image: tex('<rect x="10" y="2" width="12" height="28" fill="#ffb890"/><rect x="5" y="6" width="22" height="20" fill="#ffb890"/><rect x="2" y="11" width="28" height="10" fill="#ffb890"/><rect x="11" y="8" width="10" height="16" fill="#ffe0c0"/><rect x="8" y="11" width="16" height="10" fill="#ffe0c0"/>', 32),
   lines: [],
-}
+})
 
 // Song 1, shallow seas: a lullaby to the statues, rest like a tide. Knife: pick it up.
 // No walls: the sea runs to the edge of the map and fades into the sky.
@@ -155,14 +154,14 @@ export const shore = songRoom({
       { color: '#e0d0c0', glow: true, model: undefined, lines: [ph('song', 'her song, briefly clear')] },
     ),
   },
-  things: [sun, ...tide],
+  things: [...[0, 1, 2].map(sun), ...tide],
   // Walking toward the horizon returns him to the beach, facing the other way.
   triggers: [
     // The beach repeats every PERIOD tiles, so stepping out of the middle copy lands him in the same spot of the next:
     // the shore never seems to end. The strips sit outside the copy; he lands just clear of the far one.
     { at: { x: HOME - 2, y: 14 }, size: { x: 2, y: 15 }, enter: (ctx) => ctx.shift({ x: PERIOD, y: 0 }) },
     { at: { x: HOME + PERIOD, y: 14 }, size: { x: 2, y: 15 }, enter: (ctx) => ctx.shift({ x: -PERIOD, y: 0 }) },
-    // The sun and the adarna exist once, so they only appear out at sea, where the beach strips don't reach.
+    // The adarna exists once, so she only appears out at sea, where the beach strips don't reach.
     { at: { x: 0, y: 0 }, size: { x: WIDTH, y: 14 }, enter: (ctx) => ctx.set('shore_sea', 1) },
     { at: { x: 0, y: 14 }, size: { x: WIDTH, y: 15 }, enter: (ctx) => ctx.set('shore_sea', 0) },
     // Near the adarna he is sent back to the beach, facing the other way.
