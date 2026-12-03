@@ -1,6 +1,7 @@
 import type { ModelPart } from '../../engine/types'
 import { inc } from '../../game/state'
 import { findKnife, flickering, her, knifeFound, rest, songRoom, twin } from './dream'
+import { galleryCeiling, galleryLights } from '../props/gallery-lighting'
 import { galleryPaintings } from '../props/gallery-paintings'
 import { portraitFragment, stoneOwl, veiledFigure } from '../props/gallery-statues'
 import { FLASHLIGHT, photo, ph, type Piece } from '../room'
@@ -29,10 +30,9 @@ export const gallery = songRoom({
     '#': { color: WALL, solid: true, image: photo('plaster') },
     _: { color: '#6a4a30', image: photo('parquet') },
   },
-  things: galleryPaintings,
-  ceiling: { color: '#2a2824', height: 2 },
-  // A closed museum at night: his light along the walls, her canvas the only thing that glows.
-  lighting: { ambient: 0.06, player: FLASHLIGHT },
+  things: [...galleryPaintings, ...galleryLights],
+  ceiling: galleryCeiling,
+  lighting: { ambient: 0.1, player: FLASHLIGHT },
   fog: { distance: 7 },
   // The one room in full color: oversaturated, little grain, almost no dither.
   effects: { desaturate: -0.5, grain: 0.08, scanlines: 0.05, dither: 0.25, bloom: 0.16 },
