@@ -99,7 +99,8 @@ export type Side = 'n' | 'e' | 's' | 'w'
 export interface Water {
   color: string
   sky: string
-  sun?: { at: Vec; height: number; color: string }
+  // With `period`, the sun repeats every that many tiles along x, so a level that tiles sideways keeps its glints seamless.
+  sun?: { at: Vec; height: number; color: string; period?: number }
   waves?: number
 }
 
