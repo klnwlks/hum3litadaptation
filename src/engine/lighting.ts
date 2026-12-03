@@ -1,5 +1,5 @@
 import { useFrame } from '@react-three/fiber'
-import { useEffect, useMemo, type RefObject } from 'react'
+import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import { Color, DataTexture, NearestFilter, RGBAFormat, Vector2, Vector3 } from 'three'
 import { blinkOn, resolve, type Player } from './level'
 import type { Level, Light, State, Thing, Vec } from './types'
@@ -60,6 +60,7 @@ export const lightingUniforms = {
 }
 
 const scratchColor = new Color()
+const FOG_EASE = 3 // per second
 
 export function useLighting(level: Level, things: Thing[], state: State, playerRef: RefObject<Player>) {
   const lighting = level.lighting ? resolve(level.lighting, state) : {}
@@ -67,8 +68,9 @@ export function useLighting(level: Level, things: Thing[], state: State, playerR
   const placed = thingLights(things, state)
   const map = useMemo(() => occupancy(level, things, state), [level, things, state])
   useEffect(() => () => map.dispose(), [map])
+  const fogEase = useRef({ level: level.id, distance: 0 })
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, delta) => {
     const u = lightingUniforms
     u.tMap.value = map
     u.uMapSize.value.set(map.image.width, map.image.height)
@@ -85,7 +87,13 @@ export function useLighting(level: Level, things: Thing[], state: State, playerR
     const { pos } = playerRef.current
     u.uEye.value.set(pos.x, pos.y)
     u.uFogColor.value.set(fog?.color ?? '#000000')
-    u.uFogDistance.value = fog?.distance ?? 0
+    // A changed distance within a level eases in; entering a level, or fog turning on or off, snaps.
+    const target = fog?.distance ?? 0
+    const eased = fogEase.current
+    if (eased.level !== level.id || eased.distance === 0 || target === 0) eased.distance = target
+    else eased.distance += (target - eased.distance) * (1 - Math.exp(-delta * FOG_EASE))
+    eased.level = level.id
+    u.uFogDistance.value = eased.distance
   })
 }
 

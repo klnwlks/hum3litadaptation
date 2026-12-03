@@ -1,5 +1,6 @@
 import { Canvas } from '@react-three/fiber'
 import { useEffect, useRef, useState } from 'react'
+import { Vector2 } from 'three'
 import { playOnce, unlockAudio } from './audio'
 import { choicesOf, fullyRevealed, type Dialogue } from './dialogue'
 import { DialogueBox } from './DialogueBox'
@@ -13,6 +14,7 @@ import { crushes, facingOf, patrolAt, placed, resolve, shownThings, thingAhead, 
 import { perceptionFrame, type PerceptionFrame } from './perception'
 import { PostFX } from './PostFX'
 import type { Ctx, Frames, Item, Level, Line, Look, State, Stats, View } from './types'
+import { waterShift } from './water'
 import { World } from './World'
 
 const RENDER_LINES = 240
@@ -152,6 +154,7 @@ export function Game({ levels, items, start, player = DEFAULT_PLAYER, stats }: P
       shift(by, turn = 0) {
         const { pos, yaw } = playerRef.current
         playerRef.current = { pos: { x: pos.x + by.x, y: pos.y + by.y }, yaw: yaw + turn }
+        waterShift.value.sub(new Vector2(by.x, by.y))
       },
       play: playOnce,
       view: setViewTarget,

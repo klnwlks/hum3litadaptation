@@ -1,9 +1,11 @@
-import { Color, FrontSide, ShaderMaterial, Vector3 } from 'three'
+import { Color, FrontSide, ShaderMaterial, Vector2, Vector3 } from 'three'
 import { lightingGlsl, lightingUniforms } from './lighting'
 import type { Water } from './types'
 
 // Seconds, advanced once per frame by the world.
 export const waterTime = { value: 0 }
+// Tiles the player has been silently moved by (`ctx.shift`), negated: the swells keep their look around him instead of popping.
+export const waterShift = { value: new Vector2() }
 
 const vertexShader = /* glsl */ `
 varying vec3 vWorld;
@@ -24,6 +26,7 @@ uniform vec3 uSunPos;
 uniform vec3 uSunColor;
 uniform float uWaves;
 uniform float uTime;
+uniform vec2 uShift;
 varying vec3 vWorld;
 
 ${lightingGlsl}
@@ -35,14 +38,15 @@ vec2 swell(vec2 p, vec2 dir, float freq, float amp, float speed) {
 
 void main() {
   vec2 p = vWorld.xz;
-  vec2 slope = swell(p, vec2(1.0, 0.3), 1.3, 0.05, 1.1)
-    + swell(p, vec2(-0.4, 1.0), 2.1, 0.035, 1.6)
-    + swell(p, vec2(0.7, -0.6), 3.7, 0.02, 2.3)
-    + swell(p, vec2(-0.9, -0.2), 6.3, 0.012, 3.1)
-    + swell(p, vec2(0.2, 0.9), 11.0, 0.006, 4.7)
-    + swell(p, vec2(-0.5, 0.7), 17.0, 0.004, 6.0)
-    + swell(p, vec2(0.9, 0.5), 29.0, 0.0025, 7.3)
-    + swell(p, vec2(-0.3, -1.0), 41.0, 0.0018, 8.9);
+  vec2 q = p + uShift;
+  vec2 slope = swell(q, vec2(1.0, 0.3), 1.3, 0.05, 1.1)
+    + swell(q, vec2(-0.4, 1.0), 2.1, 0.035, 1.6)
+    + swell(q, vec2(0.7, -0.6), 3.7, 0.02, 2.3)
+    + swell(q, vec2(-0.9, -0.2), 6.3, 0.012, 3.1)
+    + swell(q, vec2(0.2, 0.9), 11.0, 0.006, 4.7)
+    + swell(q, vec2(-0.5, 0.7), 17.0, 0.004, 6.0)
+    + swell(q, vec2(0.9, 0.5), 29.0, 0.0025, 7.3)
+    + swell(q, vec2(-0.3, -1.0), 41.0, 0.0018, 8.9);
   vec3 n = normalize(vec3(-slope.x * uWaves, 1.0, -slope.y * uWaves));
   vec3 v = normalize(cameraPosition - vWorld);
   float fresnel = 0.02 + 0.98 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
@@ -73,6 +77,7 @@ export function waterMaterial(water: Water): ShaderMaterial {
       uSunColor: { value: new Color(sun?.color ?? '#000000') },
       uWaves: { value: water.waves ?? 1 },
       uTime: waterTime,
+      uShift: waterShift,
     },
     side: FrontSide,
   })
