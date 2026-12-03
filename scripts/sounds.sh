@@ -70,7 +70,6 @@ slice() { # <prefix> <source id> <count> <skip> <seconds> [extra filters]
 fetch 828436 kevp888       # crickets, Oriental Mindoro
 fetch 253301 RTB45         # night rainforest, Borneo: insects, stream, unseen creatures
 fetch 441219 kevp888       # cicadas, Sibuyan forest
-fetch 587213 kevp888       # tuko (tokay gecko)
 fetch 864385 Sadiquecat    # wind in a tall tree
 fetch 836484 kevp888       # calm sea at night, Tingloy
 fetch 754436 klankbeeld    # old-house room tone
@@ -90,14 +89,11 @@ fetch 427867 leonelmail    # menu: cloth
 fetch 240789 f4ngy         # menu: paper
 
 C=$CACHE
-# Tabor: a Philippine night that thins as he climbs. Crickets throughout; the forest's calls and the cicadas fall
-# away, the tuko calls once from further each time, and wind takes over near the top.
-loop tabor-foot 60 -ss 20 -i $C/828436.mp3 -ss 100 -i $C/253301.mp3 -stream_loop -1 -i $C/441219.mp3 -i $C/587213.mp3 -- \
-  "[2]lowpass=f=3000,volume=0.25[cic];[3]lowpass=f=4000,volume=0.45,adelay=23000:all=1[tuko];\
-[0][1]amix=inputs=2:weights=1 0.6:normalize=0[bed];[bed][cic][tuko]amix=inputs=3:duration=first:normalize=0[mix]"
-loop tabor-ascent-a 60 -ss 40 -i $C/828436.mp3 -ss 180 -i $C/253301.mp3 -i $C/587213.mp3 -- \
-  "[2]lowpass=f=2500,volume=0.25,adelay=41000:all=1[tuko];[0][1]amix=inputs=2:weights=0.8 0.35:normalize=0[bed];\
-[bed][tuko]amix=inputs=2:duration=first:normalize=0[mix]"
+# Tabor: a Philippine night that thins as he climbs. Crickets throughout, the forest far off and fading, wind near the top.
+loop tabor-foot 60 -ss 20 -i $C/828436.mp3 -ss 100 -i $C/253301.mp3 -- \
+  "[0]volume=0.8[near];[1]lowpass=f=2500,volume=0.25[far];[near][far]amix=inputs=2:normalize=0[mix]"
+loop tabor-ascent-a 60 -ss 20 -i $C/828436.mp3 -ss 180 -i $C/253301.mp3 -- \
+  "[0]highpass=f=1500,volume=0.65[near];[1]lowpass=f=1800,volume=0.12[far];[near][far]amix=inputs=2:normalize=0[mix]"
 loop tabor-ascent-b 60 -ss 10 -i $C/828436.mp3 -ss 30 -i $C/864385.mp3 -- \
   "[0]highpass=f=3000,volume=0.45[thin];[1]volume=0.7[wind];[thin][wind]amix=inputs=2:normalize=0[mix]"
 # Piedras Platas: wind, and the crickets slowed two octaves into a low breath.

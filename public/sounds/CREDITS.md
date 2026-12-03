@@ -6,8 +6,7 @@ Field recordings and foley from [Freesound](https://freesound.org). The game use
 | --- | --- | --- | --- |
 | tabor-*, tree, orchard | [Insects chirping in the night (Oriental Mindoro, PH)](https://freesound.org/s/828436/) | kevp888 | CC BY 4.0 |
 | tabor-foot, tabor-ascent-a, orchard | [Borneo Jungle - Night](https://freesound.org/s/253301/) | RTB45 | CC BY 4.0 |
-| tabor-foot, childhood | [Cicadas, Sibuyan island (PH)](https://freesound.org/s/441219/) | kevp888 | CC BY 4.0 |
-| tabor-foot, tabor-ascent-a | [Tokay gecko (tuko), PH](https://freesound.org/s/587213/) | kevp888 (recorded by Neil Francis Tribucio) | CC BY 4.0 |
+| childhood | [Cicadas, Sibuyan island (PH)](https://freesound.org/s/441219/) | kevp888 | CC BY 4.0 |
 | tabor-ascent-b, tree | [Wind in tree, Quillan](https://freesound.org/s/864385/) | Sadiquecat | CC0 |
 | shore | [Calm sea at night, Tingloy (PH)](https://freesound.org/s/836484/) | kevp888 | CC BY 4.0 |
 | garden, gallery | [Room-tone old house](https://freesound.org/s/754436/) | klankbeeld | CC BY 4.0 |
