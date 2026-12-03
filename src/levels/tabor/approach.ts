@@ -3,7 +3,7 @@ import { EQUIPMENT } from '../../items'
 import { cardRoom, grayBox, line } from '../room'
 import { camp, firepit } from '../props/tabor-camps'
 import { emptyMemorialPlinth, staffMemorial, sunMemorial } from '../props/tabor-memorials'
-import { birdwing, bones, butterfly, colasisi, deer, droppedSatchel, hornbill, log, mountainWhiteEye, mushrooms, pig, rock, traceFlowers, trailMarker, wildflowers, witheredWreath } from '../props/scenery'
+import { birdwing, bones, butterfly, colasisi, deer, droppedSatchel, feather, hornbill, log, mountainWhiteEye, mushrooms, pig, rock, traceFlowers, trailMarker, wildflowers, witheredWreath } from '../props/scenery'
 import { treeFern, withFauna } from './wildlife'
 import { bark, woodland } from './woodland'
 
@@ -229,6 +229,7 @@ export const ascentB = withFauna(woodland(grayBox({
     f: {
       color: '#a0a0a0',
       height: 0.1,
+      model: feather,
       lines: [line('prince', 'A feather, grey in the dark. It is soft.'), line('prince', 'I keep it. It is a good omen.')],
       wrap: (t) => pickup({ ...t, id: 'e_trace_feather', item: 'i_feather' }),
     },
