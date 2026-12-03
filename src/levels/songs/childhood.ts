@@ -2,6 +2,7 @@ import type { State, Thing } from '../../engine/types'
 import { inc, num, REDACTION } from '../../game/state'
 import { findKnife, flickering, her, knifeFound, pair, rest, songRoom, type Real } from './dream'
 import { card, ph, photo, tex } from '../room'
+import { fathersDesk, kingsOrder } from '../props/room-accents'
 import { bedsideLamp, litFixture } from '../props/room-fixtures'
 import { brotherBeds, princeBed, violinCase } from '../props/scenery'
 
@@ -60,8 +61,8 @@ const things: Thing[] = [
     },
   ),
   ...furniture(
-    { id: 'e_fathers_letter', at: { x: 9, y: 2 }, color: '#d8d0b0', height: 0.7, lines: [ph('prince', 'a letter from his father on the desk')] },
-    { color: '#d8d0b0', lines: [ph('prince', "the king's order: duty as excuse")] },
+    { id: 'e_fathers_letter', at: { x: 9, y: 2 }, color: '#d8d0b0', height: 0.7, model: fathersDesk, lines: [ph('prince', 'a letter from his father on the desk')] },
+    { color: '#d8d0b0', model: kingsOrder, lines: [ph('prince', "the king's order: duty as excuse")] },
   ),
   ...furniture(
     {

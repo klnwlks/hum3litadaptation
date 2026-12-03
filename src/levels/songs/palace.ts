@@ -1,6 +1,7 @@
 import type { Trigger } from '../../engine/types'
 import { collapse } from '../../game/state'
 import { findKnife, her, knifeFound, rest, songRoom, twin } from './dream'
+import { cageOnDisplay, feastTable, goldenCage } from '../props/royal-props'
 import { chandelier, litFixture } from '../props/room-fixtures'
 import { FLASHLIGHT, photo, ph, tex } from '../room'
 
@@ -59,7 +60,7 @@ export const palace = songRoom({
     T: {
       id: 'e_feast_table',
       color: '#7a5a30',
-      image: photo('table'),
+      wrap: (thing) => ({ ...thing, model: feastTable(thing.size!) }),
       height: 0.6,
       // Candlelight on the tabletop complements the chandeliers above it.
       light: { color: '#ffba80', intensity: 0.65, radius: 5, flicker: 0.24 },
@@ -86,8 +87,8 @@ export const palace = songRoom({
       { color: '#9a9a9a', lines: [ph('legend', "the legend card's moral, spoken aloud")] },
     ),
     G: twin(
-      { id: 'e_cage_on_display', color: '#c09020', glow: true, height: 0.9, lines: [ph('prince', 'a trophy stand: the golden cage, empty; no one notices')] },
-      { color: '#8a6a20', lines: [ph('prince', 'the real cage at the tree, waiting')] },
+      { id: 'e_cage_on_display', color: '#c09020', glow: true, height: 0.9, model: cageOnDisplay, lines: [ph('prince', 'a trophy stand: the golden cage, empty; no one notices')] },
+      { color: '#8a6a20', model: goldenCage, lines: [ph('prince', 'the real cage at the tree, waiting')] },
     ),
     k: twin(
       {

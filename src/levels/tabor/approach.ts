@@ -3,7 +3,7 @@ import { EQUIPMENT } from '../../items'
 import { cardRoom, grayBox, ph } from '../room'
 import { camp, firepit } from '../props/tabor-camps'
 import { emptyMemorialPlinth, staffMemorial, sunMemorial } from '../props/tabor-memorials'
-import { birdwing, bones, butterfly, colasisi, deer, hornbill, log, mountainWhiteEye, mushrooms, pig, rock, traceFlowers, trailMarker, wildflowers, witheredWreath } from '../props/scenery'
+import { birdwing, bones, butterfly, colasisi, deer, droppedSatchel, hornbill, log, mountainWhiteEye, mushrooms, pig, rock, traceFlowers, trailMarker, wildflowers, witheredWreath } from '../props/scenery'
 import { treeFern, withFauna } from './wildlife'
 import { bark, woodland } from './woodland'
 
@@ -145,7 +145,7 @@ export const ascentA = withFauna(woodland(grayBox({
     o: { id: 'e_firepit_eldest', ...firepit },
     R: { id: 'e_camp_switchback', ...camp('an earlier party’s', true) },
     i: { id: 'e_firepit_switchback', ...firepit },
-    d: { id: 'e_dropped_eldest', color: '#7a6a4a', height: 0.15, lines: [ph('prince', 'something the eldest dropped')] },
+    d: { id: 'e_dropped_eldest', color: '#7a6a4a', height: 0.15, model: droppedSatchel, lines: [ph('prince', 'something the eldest dropped')] },
     f: { id: 'e_trace_flowers', color: '#9a5a8a', height: 0.3, model: traceFlowers, lines: [ph('prince', 'flowers out of season')] },
     s: { id: 'e_trace_stream', color: '#24405a', height: 0.02, tile: '~', lines: [ph('prince', 'a stream that changes color')] },
     P: { id: 'e_puzzle_a', ...puzzle },

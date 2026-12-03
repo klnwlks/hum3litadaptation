@@ -1,6 +1,7 @@
 import type { Thing, Trigger } from '../../engine/types'
 import { dreamAction, num } from '../../game/state'
 import { findKnife, her, songRoom } from './dream'
+import { cageLockAndKey, emptyPerch, openCageDoor } from '../props/royal-props'
 import { card, ph, photo } from '../room'
 
 const C = 10
@@ -69,9 +70,9 @@ export const cage = songRoom({
   ],
   legend: {
     H: her(7, [{ ...ph('song', 'gold: the cycle closing, "a century of peace"'), image: card('her, hand-drawn (real register)') }]),
-    P: { id: 'e_perch', color: LIGHT, glow: true, height: 1, lines: [ph('prince', 'an empty perch at the center: where she will be')] },
-    D: { id: 'e_cage_door', color: LIGHT, height: 1.4, lines: [ph('prince', 'the cage door, open, inviting')] },
-    L: { id: 'e_lock_and_key', color: '#c09020', height: 0.6, lines: [ph('prince', 'a key in the lock; he turns it')], after: dreamAction('lock') },
+    P: { id: 'e_perch', color: LIGHT, glow: true, height: 1, model: emptyPerch, lines: [ph('prince', 'an empty perch at the center: where she will be')] },
+    D: { id: 'e_cage_door', color: LIGHT, height: 1.4, model: openCageDoor, lines: [ph('prince', 'the cage door, open, inviting')] },
+    L: { id: 'e_lock_and_key', color: '#c09020', height: 0.6, model: cageLockAndKey, lines: [ph('prince', 'a key in the lock; he turns it')], after: dreamAction('lock') },
   },
   things: bars,
   triggers: closing,

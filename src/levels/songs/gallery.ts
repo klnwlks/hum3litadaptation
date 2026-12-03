@@ -4,6 +4,7 @@ import { findKnife, flickering, her, knifeFound, rest, songRoom, twin } from './
 import { galleryCeiling, galleryLights } from '../props/gallery-lighting'
 import { galleryPaintings } from '../props/gallery-paintings'
 import { portraitFragment, stoneOwl, veiledFigure } from '../props/gallery-statues'
+import { looseRope, velvetBarrier } from '../props/room-accents'
 import { FLASHLIGHT, photo, ph, type Piece } from '../room'
 import { emptyFrame, galleryBench, namelessPlaque } from '../props/scenery'
 
@@ -98,8 +99,8 @@ export const gallery = songRoom({
       { color: '#9a9a9a', model: namelessPlaque.map((part, i) => ({ ...part, color: ['#58554f', '#706d65', '#9a9790', '#78756e'][i] })), lines: [ph('legend', 'a monument plaque from the foot of Tabor')] },
     ),
     R: twin(
-      { id: 'e_velvet_rope', tile: '_', color: '#7a1a2a', height: 0.5, lines: [ph('prince', 'a velvet rope in front of a painting; he unhooks it')] },
-      { color: '#8a6a3a', lines: [ph('prince', "the rope; he's handling it already")] },
+      { id: 'e_velvet_rope', tile: '_', color: '#7a1a2a', height: 0.5, model: velvetBarrier, lines: [ph('prince', 'a velvet rope in front of a painting; he unhooks it')] },
+      { color: '#8a6a3a', model: looseRope, lines: [ph('prince', "the rope; he's handling it already")] },
       'rope',
     ),
     B: twin(

@@ -2,6 +2,7 @@ import type { Thing, Trigger, Vec } from '../../engine/types'
 import { inc, num } from '../../game/state'
 import { findKnife, her, knifeFound, rest, songRoom, twin } from './dream'
 import { card, FLASHLIGHT, photo, ph, tex } from '../room'
+import { bareBranch, gardenGate, looseNet, standingMirror } from '../props/room-accents'
 import { gardenLantern, litFixture } from '../props/room-fixtures'
 import { overgrownChair, wateringCan } from '../props/scenery'
 
@@ -128,14 +129,15 @@ export const garden = songRoom({
         tile: '=',
         color: '#8a9aa0',
         height: 1.2,
+        model: standingMirror,
         lines: [ph('prince', 'his reflection'), { ...ph('prince', "then a woman's face"), image: card('bride flicker') }],
         after: (ctx) => inc(ctx, 'bride_flickers'),
       },
-      { color: '#3a3020', lines: [ph('prince', 'nothing: a bare branch')] },
+      { color: '#3a3020', model: bareBranch, lines: [ph('prince', 'nothing: a bare branch')] },
     ),
     G: twin(
-      { id: 'e_gate_latch', tile: '=', color: '#5a4a3a', height: 0.8, lines: [ph('prince', 'a garden gate; he works the latch')] },
-      { color: '#6a6a6a', lines: [ph('prince', 'a net being set')] },
+      { id: 'e_gate_latch', tile: '=', color: '#5a4a3a', height: 0.8, model: gardenGate, lines: [ph('prince', 'a garden gate; he works the latch')] },
+      { color: '#6a6a6a', model: looseNet, lines: [ph('prince', 'a net being set')] },
       'net',
     ),
     C: {

@@ -3,7 +3,8 @@ import { inc, num } from '../../game/state'
 import { findKnife, her, knifeFound, rest, songRoom, twin } from './dream'
 import { eldestStatue, suitorStatues } from '../props/petrified'
 import { type Piece, ph, photo, tex } from '../room'
-import { beachedBoat, seashell, yawed } from '../props/scenery'
+import { goldenCage } from '../props/royal-props'
+import { beachedBoat, seashell, shoreTracks, yawed } from '../props/scenery'
 
 const SKY = '#b08a8c'
 const DEEP = '#24405e'
@@ -143,12 +144,12 @@ export const shore = songRoom({
     W: statue('e_watcher', [{ ...ph('prince', 'a statue, turned toward her like the rest'), choices: [rest('PLACEHOLDER: watch with them')] }]),
     V: statue('e_watcher_brother', [ph('prince', 'a statue: his brother')], eldestStatue),
     f: twin(
-      { id: 'e_footprints', tile: ',', color: '#8a7454', height: 0.02, lines: [ph('prince', 'prints in the sand, not his, leading to the watchers')] },
-      { color: '#5a3a20', lines: [ph('prince', "earlier princes' tracks at the tree's roots")] },
+      { id: 'e_footprints', tile: ',', color: '#8a7454', height: 0.02, model: shoreTracks, lines: [ph('prince', 'prints in the sand, not his, leading to the watchers')] },
+      { color: '#5a3a20', model: shoreTracks.map((part) => ({ ...part, color: '#493323' })), lines: [ph('prince', "earlier princes' tracks at the tree's roots")] },
     ),
     B: twin(
       { id: 'e_boat', tile: ',', color: '#6a4a2a', height: 0.5, model: beachedBoat, lines: [ph('prince', 'a boat pulled up on the sand')] },
-      { color: '#c09020', glow: true, model: undefined, lines: [ph('prince', 'the cage, waiting')] },
+      { color: '#c09020', glow: true, model: goldenCage, lines: [ph('prince', 'the cage, waiting')] },
       'cage',
     ),
     s: twin(
