@@ -2,7 +2,7 @@ import type { State, Thing } from '../../engine/types'
 import { inc, num, REDACTION } from '../../game/state'
 import { findKnife, flickering, her, knifeFound, pair, rest, songRoom, type Real } from './dream'
 import { card, ph, photo, tex } from '../room'
-import { violinCase } from '../props/scenery'
+import { brotherBeds, princeBed, violinCase } from '../props/scenery'
 
 const WIDTH = 13
 // Each crossing of the middle row flips the room in a blink; the brothers' beds step toward the window.
@@ -21,19 +21,22 @@ function furniture(t: Thing, real: Real): Thing[] {
 }
 
 const beds = BED_ROWS.flatMap((y, step) =>
-  [4, 8].flatMap((x) =>
-    pair(
+  [4, 8].flatMap((x, brother) => {
+    const [bed, statue] = pair(
       {
         id: `e_brother_bed_${step}_${x}`,
         at: { x, y },
+        size: { x: 1, y: 2 },
         color: '#8a7a9a',
         height: 0.4,
+        model: brotherBeds[brother],
         shown: (s) => Math.min(flips(s), BED_ROWS.length - 1) === step,
         lines: [ph('prince', "a small unmade bed, his brother's")],
       },
-      { color: '#7a7a80', height: 1.1, lines: [ph('prince', 'his brother, a statue: she is singing to them')] },
-    ),
-  ),
+      { color: '#7a7a80', height: 1.1, model: undefined, lines: [ph('prince', 'his brother, a statue: she is singing to them')] },
+    )
+    return [bed, { ...statue, size: undefined }]
+  }),
 )
 
 const things: Thing[] = [
@@ -80,8 +83,11 @@ const things: Thing[] = [
     { color: '#b0b0c0', lines: [ph('prince', 'the knife, steel')] },
   ),
   ...furniture(
-    { id: 'e_his_bed', at: { x: 9, y: 8 }, size: { x: 1, y: 2 }, color: '#8a6a5a', height: 0.4, lines: [{ ...ph('prince', 'his own bed'), choices: [rest('PLACEHOLDER: lie down')] }] },
-    { color: '#5a3a20', lines: [ph('prince', "lying at the tree's roots")] },
+    {
+      id: 'e_his_bed', at: { x: 9, y: 8 }, size: { x: 1, y: 2 }, color: '#8a6a5a', height: 0.4, model: princeBed,
+      lines: [{ ...ph('prince', 'his own bed'), choices: [rest('PLACEHOLDER: lie down')] }],
+    },
+    { color: '#5a3a20', model: undefined, lines: [ph('prince', "lying at the tree's roots")] },
   ),
 ]
 

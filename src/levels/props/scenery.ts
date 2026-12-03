@@ -1,5 +1,5 @@
 import {
-  BoxGeometry, BufferGeometry, CatmullRomCurve3, ConeGeometry, CylinderGeometry, Euler, ExtrudeGeometry, IcosahedronGeometry, LatheGeometry,
+  BoxGeometry, BufferGeometry, CatmullRomCurve3, ConeGeometry, CylinderGeometry, Euler, ExtrudeGeometry, Float32BufferAttribute, IcosahedronGeometry, LatheGeometry,
   Matrix4, PlaneGeometry, Quaternion, Shape, SphereGeometry, TorusGeometry, TubeGeometry, Vector2, Vector3,
 } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -114,6 +114,75 @@ export const violinCase = [
     slab('#816144', [-0.057, 0.136, 0.119], [0.47, 0.011, 0.013], [0, 0.13, 0]),
   ], wood),
 ]
+
+const linen = tex('<path fill="#403039" opacity=".37" d="M0 0h7v2H3v2H0zM13 1h3v6h-3V4h-3V3h3zM0 10h2v3h4v3H0zM11 9h5v7h-5v-2h2v-3h-2z"/><path stroke="#b2a593" opacity=".47" d="M3 6h7M2 8h5m2 0h3M7 13h4"/>')
+const quiltCloth = tex('<path fill="#241c22" opacity=".32" d="M0 4h3v2h2v3H2v3H0zM12 4h4v5h-2V7h-2zM7 10h2v2h1v2H7z"/><path stroke="#ceb48e" opacity=".63" d="M0 1.5h16"/><path stroke="#1e171b" opacity=".55" d="M0 3.5h16M0 15.5h16"/><path stroke="#b69b82" opacity=".4" d="M4 7h4m1-2h3M3 12h2m6 0h3"/>')
+
+function bedFrame(length: number) {
+  const end = length / 2
+  return [
+    ...weathered([
+      ...[-0.36, 0.36].map((x) => slab('#664536', [x, 0.199, 0], [0.061, 0.095, length])),
+      ...[-0.35, 0.35].flatMap((x) => [
+        slab('#59392e', [x, 0.239, -end], [0.087, 0.478, 0.085]),
+        slab('#59392e', [x, 0.157, end], [0.087, 0.314, 0.085]),
+      ]),
+      slab('#784e3b', [0, 0.34, -end], [0.67, 0.185, 0.064]),
+      slab('#51342a', [0, 0.369, -end + 0.035], [0.56, 0.086, 0.018]),
+      slab('#714b3c', [0, 0.227, end], [0.64, 0.117, 0.069]),
+    ], wood),
+    ...weathered([
+      prism('#95836a', [0, 0.224, 0], [[-0.34, -end], [0.34, -end], [0.37, -end + 0.06], [0.37, end - 0.06],
+        [0.32, end], [-0.32, end], [-0.37, end - 0.06], [-0.37, -end + 0.06]], 0.093),
+      prism('#c9b697', [-0.035, 0.314, -end + 0.14], [[-0.24, -0.06], [-0.17, -0.111], [0.21, -0.103],
+        [0.24, -0.042], [0.18, 0.11], [-0.2, 0.115], [-0.25, 0.039]], 0.045, [flat[0], 0, 0.11]),
+    ], linen),
+  ]
+}
+
+// Turn the quilt over the mattress edges before dropping it down the sides and foot.
+function bedQuilt(length: number, color: string, crest: number): ModelPart {
+  const rows = [0, 0.18, 0.39, 0.59, 0.81, 0.94, 1]
+  const columns = [-0.432, -0.388, -0.21, crest * 0.15, 0.22, 0.39, 0.431]
+  const width = columns.length
+  const positions: number[] = [], uv: number[] = [], indices: number[] = []
+  for (let row = 0; row < rows.length; row++) {
+    const v = rows[row]
+    const ripple = Math.sin(row * 1.6 + crest)
+    const fold = [0.075, 0.112, 0.03, 0.063, 0.019, 0.012, 0][row]
+    for (let col = 0; col < width; col++) {
+      const edge = col === 0 || col === width - 1
+      const foot = row === rows.length - 1
+      const x = columns[col] + ripple * 0.016
+      const y = edge ? 0.213 + 0.032 * ripple * (col === 0 ? 1 : -1)
+        : foot ? 0.232 : 0.33 + fold * [0, 0.1, 0.58, 1, 0.37, 0.13, 0][col]
+      const skew = foot ? 0 : x * crest * (1 - v) * 0.36 + (col % 2) * (1 - v) * 0.036
+      const z = -length / 2 + 0.32 + v * (length - 0.262) + skew
+      positions.push(x, y, z)
+      uv.push(col / (width - 1), v)
+      if (col < width - 1 && row < rows.length - 1) {
+        const i = row * width + col
+        indices.push(i, i + width, i + 1, i + 1, i + width, i + width + 1)
+      }
+    }
+  }
+  const geometry = new BufferGeometry()
+  geometry.setAttribute('position', new Float32BufferAttribute(positions, 3))
+  geometry.setAttribute('uv', new Float32BufferAttribute(uv, 2))
+  geometry.setIndex(indices)
+  const faceted = geometry.toNonIndexed()
+  faceted.computeVertexNormals()
+  return { geometry: faceted, position: [0, 0, 0], color, image: quiltCloth, psx: true }
+}
+
+const brotherBedLength = 1.64
+const princeBedLength = 1.82
+const smallBed = bedFrame(brotherBedLength)
+export const brotherBeds = [
+  [...smallBed, bedQuilt(brotherBedLength, '#69534f', -0.71)],
+  [...smallBed, bedQuilt(brotherBedLength, '#535b63', 0.41)],
+] as const
+export const princeBed = [...bedFrame(princeBedLength), bedQuilt(princeBedLength, '#70483f', 0.81)]
 
 export const trailMarker: ModelPart[] = [
   ...weathered([
