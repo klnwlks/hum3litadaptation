@@ -119,7 +119,7 @@ export interface Tile extends Look {
 export interface Light {
   color?: string
   intensity?: number
-  // Max 30: shadow rays stop after 64 cells.
+  // Max 30: shadow rays stop after 64 tiles.
   radius?: number
   flicker?: number
   // Seconds on, then the same off, hard cuts.
