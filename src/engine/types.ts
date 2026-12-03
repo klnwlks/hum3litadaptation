@@ -113,8 +113,8 @@ export interface Tile extends Look {
   ceiling?: Look
   // Drawn as water instead of `color`/`image` (walkable unless `solid`; a solid tile ignores it).
   water?: Water
-  // Footstep sound while walking on this tile.
-  step?: string
+  // Footstep sound while walking on this tile; a list picks a variant per step.
+  step?: string | string[]
 }
 
 export interface Light {

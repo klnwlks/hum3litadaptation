@@ -44,7 +44,7 @@ A level is:
 | `effects`  | `Dyn<{ vignette?, grain?, scanlines?, aberration?, wobble?, dither?, desaturate?, bloom?, tint?, bleed?, dimming? }>`, each 0 to 1. `dither` reduces colors with an ordered (Bayer) pattern; `desaturate` 1 is grayscale, negative oversaturates; `bloom` makes bright light bleed into its surroundings; `tint: { color, amount }` filters the picture through a color's hue (darks stay dark); `bleed` creeps throbbing red veins in from the edges; `dimming` darkens the entire scene. |
 | `perception` | `Dyn<{ drowsiness, cuts, fracture }>`. Drowsiness (0–1) slows movement and muffles the world. An increase in `cuts` triggers an aftermath whose intensity and duration grow with `fracture` (0–1). |
 | `fog`      | `Dyn<{ color?, distance } \| undefined>`: fades everything to `color` (default black) by `distance` tiles from the player. In top-down this reads as a vision radius. |
-| `ambience` | `Dyn<{ src, volume? } \| undefined>`: looping background sound. |
+| `ambience` | `Dyn<{ src, volume? } \| undefined>`: looping background sound. It fades in, crossfades into the next level's, and glides to a new `volume` without restarting. |
 | `triggers` | `{ at, size?, when?, enter(ctx) }[]`: `enter` fires each time the player walks into the area while `when` holds. Set a flag in `enter` and test it in `when` to fire once. |
 | `cut`      | `(ctx) => void`, runs on the cut key (C) while no dialogue or menu is open. |
 
@@ -72,7 +72,7 @@ A `Line` is a string or `{ speaker?, portrait?, image?, sound?, text?, choices? 
 
 In 3D the camera bobs with each step and sways slightly when standing still.
 
-The player's top-down look is the `player` prop of `<Game>` (default a white box); the player is invisible in 3D. The `stats` prop, `(state) => [label, value][]`, fills the menu's status box. The menu pauses movement, patrols, and timers.
+The player's top-down look is the `player` prop of `<Game>` (default a white box); the player is invisible in 3D. The `stats` prop, `(state) => [label, value][]`, fills the menu's status box. The `menuSounds` prop, `{ open?, close?, move? }`, plays one-shots as the menu opens, closes, and moves between items. The menu pauses movement, patrols, and timers.
 
 Helpers in `src/engine/helpers.ts`:
 
@@ -86,7 +86,7 @@ Helpers in `src/engine/helpers.ts`:
 
 **Lighting** falls off by flat distance, like Doom's. Solid tiles cast tile-exact shadows of unbounded height; solid things cast their own top-down outline (a model's projected triangles, otherwise its footprint) at quarter-tile precision, up to their own height, so low things cast short shadows, and never shadow themselves. A thing's light shines from its top, the player's from the top of the player. Things that emit a light don't cast shadows, so a lamp never darkens its own glow. Up to 16 lights per level (player light first); `radius` at most 30.
 
-**Sound** files are not shipped. The sample references `public/sounds/lorem-*.ogg`; missing files log one warning each and stay silent. Browsers only allow audio after a user gesture, so sound starts on the first keypress.
+**Sound** files live in `public/sounds/`, built from Freesound previews by `sh scripts/sounds.sh` (sources and credits in `public/sounds/CREDITS.md`). A tile's `step` can be a list of variants: each step picks one other than the last and varies its pitch and level slightly. The sample references `public/sounds/lorem-*.ogg`; missing files log one warning each and stay silent. Browsers only allow audio after a user gesture, so sound starts on the first keypress.
 
 ## Layout
 

@@ -53,9 +53,11 @@ type Props = {
   player?: Look
   // Status rows in the menu.
   stats?: Stats
+  // Menu one-shots: opening, closing, and moving between items.
+  menuSounds?: { open?: string; close?: string; move?: string }
 }
 
-export function Game({ levels, items, start, player = DEFAULT_PLAYER, stats }: Props) {
+export function Game({ levels, items, start, player = DEFAULT_PLAYER, stats, menuSounds }: Props) {
   const [level, setLevel] = useState(() => levelById(levels, start))
   const [state, setState] = useState(EMPTY)
   const [dialogue, setDialogue] = useState(() => opening(level, EMPTY))
@@ -195,15 +197,20 @@ export function Game({ levels, items, start, player = DEFAULT_PLAYER, stats }: P
         e.preventDefault()
         if (MENU_KEYS[e.code] && !e.repeat) {
           dialogueOpen.current = false
+          if (menuSounds?.close) playOnce(menuSounds.close)
           return setMenu(null)
         }
         const n = current.items.size
-        if (step && n > 0) setMenu((menu + step + n) % n)
+        if (step && n > 0) {
+          if (menuSounds?.move && n > 1) playOnce(menuSounds.move)
+          setMenu((menu + step + n) % n)
+        }
         return
       }
       if (MENU_KEYS[e.code] && !dialogue && !e.repeat) {
         e.preventDefault()
         dialogueOpen.current = true
+        if (menuSounds?.open) playOnce(menuSounds.open)
         return setMenu(0)
       }
       if (VIEW_KEYS[e.code] && !dialogue && !e.repeat && !level.view) {
@@ -237,7 +244,7 @@ export function Game({ levels, items, start, player = DEFAULT_PLAYER, stats }: P
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [dialogue, fading, items, level, levels, menu, state, steps])
+  }, [dialogue, fading, items, level, levels, menu, menuSounds, state, steps])
 
   // After the effect above, so drained timers get the fresh ctx.
   useEffect(() => {

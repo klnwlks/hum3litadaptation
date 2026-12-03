@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useRef, type ReactNode, type RefObject } from 'react'
 import { BufferGeometry, CubeTextureLoader, Float32BufferAttribute, Scene, SRGBColorSpace, Vector2, WebGLRenderer, type CubeTexture, type Group, type Mesh, type PerspectiveCamera, type Points } from 'three'
-import { playWorld, useSoundscape } from './audio'
+import { playStep, useSoundscape } from './audio'
 import { axes, useHeldKeys } from './input'
 import { blinkOn, facingOf, move, PLAYER_HEIGHT, PLAYER_SIZE, type Player } from './level'
 import { useLighting } from './lighting'
@@ -152,7 +152,7 @@ export function World({ level, things, state, playerRef, playerLook, paused, per
     const moved = Math.hypot(pos.x - player.pos.x, pos.y - player.pos.y)
     if (Math.floor((walked.current + moved) / STEP_LENGTH) > Math.floor(walked.current / STEP_LENGTH)) {
       const sound = level.tiles[level.map[Math.floor(pos.y)][Math.floor(pos.x)]].step
-      if (sound) playWorld(sound, 0.5)
+      if (sound) playStep(sound)
     }
     walked.current += moved
 

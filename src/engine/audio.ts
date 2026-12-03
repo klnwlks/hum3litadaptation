@@ -63,9 +63,18 @@ function load(src: string): Promise<AudioBuffer | null> {
 }
 
 export const playOnce = (src: string, volume = 1) => play(src, volume, false)
-export const playWorld = (src: string, volume: number) => play(src, volume, true)
+export const playWorld = (src: string, volume: number, rate = 1) => play(src, volume, true, rate)
 
-function play(src: string, volume: number, world: boolean) {
+let lastStep = ''
+// One footstep from `step`: a different variant than last time when there are several, slightly off in pitch and level.
+export function playStep(step: string | string[]) {
+  const pool = typeof step === 'string' ? [step] : step.length > 1 ? step.filter((s) => s !== lastStep) : step
+  const src = pool[Math.floor(Math.random() * pool.length)]
+  lastStep = src
+  playWorld(src, 0.5 * (0.8 + 0.2 * Math.random()), 0.94 + 0.12 * Math.random())
+}
+
+function play(src: string, volume: number, world: boolean, rate = 1) {
   void load(src).then((buffer) => {
     if (!buffer) return
     const c = audio()
@@ -73,10 +82,14 @@ function play(src: string, volume: number, world: boolean) {
     gain.gain.value = volume
     const source = c.createBufferSource()
     source.buffer = buffer
+    source.playbackRate.value = rate
     source.connect(gain).connect(world ? worldBus(c) : c.destination)
     source.start()
   })
 }
+
+// Seconds a loop takes to fade in when it starts and out when it stops, so ambience crossfades between levels.
+const FADE = 1.5
 
 class Loop {
   private readonly gain: GainNode
@@ -87,7 +100,8 @@ class Loop {
   constructor(src: string, volume: number, clear = false) {
     const c = audio()
     this.gain = c.createGain()
-    this.gain.gain.value = volume
+    this.gain.gain.value = 0
+    this.gain.gain.setTargetAtTime(volume, c.currentTime, FADE / 4)
     this.panner = c.createStereoPanner()
     this.gain.connect(this.panner).connect(clear ? c.destination : worldBus(c))
     void load(src).then((buffer) => {
@@ -107,11 +121,20 @@ class Loop {
     this.panner.pan.setTargetAtTime(pan, now, 0.05)
   }
 
+  glide(volume: number) {
+    this.gain.gain.setTargetAtTime(volume, audio().currentTime, FADE / 4)
+  }
+
   stop() {
     this.stopped = true
-    this.source?.stop()
-    this.gain.disconnect()
-    this.panner.disconnect()
+    const now = audio().currentTime
+    this.gain.gain.cancelScheduledValues(now)
+    this.gain.gain.setTargetAtTime(0, now, FADE / 4)
+    setTimeout(() => {
+      this.source?.stop()
+      this.gain.disconnect()
+      this.panner.disconnect()
+    }, FADE * 1000)
   }
 }
 
@@ -125,11 +148,18 @@ export function useSoundscape(
   const ambience = level.ambience ? resolve(level.ambience, state) : undefined
   const ambienceSrc = ambience?.src
   const ambienceVolume = ambience?.volume ?? 1
+  const ambienceLoop = useRef<Loop | null>(null)
+  // A new file crossfades in; a new volume on the same file glides to it without restarting.
   useEffect(() => {
     if (!ambienceSrc) return
     const loop = new Loop(ambienceSrc, ambienceVolume)
-    return () => loop.stop()
-  }, [ambienceSrc, ambienceVolume])
+    ambienceLoop.current = loop
+    return () => {
+      loop.stop()
+      ambienceLoop.current = null
+    }
+  }, [ambienceSrc]) // eslint-disable-line react-hooks/exhaustive-deps -- volume glides below
+  useEffect(() => ambienceLoop.current?.glide(ambienceVolume), [ambienceVolume])
 
   const placed: Placed[] = []
   for (const t of things) {
