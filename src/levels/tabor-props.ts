@@ -1,9 +1,10 @@
 import {
-  BoxGeometry, BufferGeometry, ConeGeometry, CylinderGeometry, Euler, IcosahedronGeometry, Matrix4, Quaternion, SphereGeometry, TorusGeometry, Vector3,
+  BoxGeometry, BufferGeometry, CatmullRomCurve3, ConeGeometry, CylinderGeometry, Euler, IcosahedronGeometry, LatheGeometry,
+  Matrix4, PlaneGeometry, Quaternion, SphereGeometry, TorusGeometry, TubeGeometry, Vector2, Vector3,
 } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import type { ModelPart } from '../engine/types'
-import { ph, type Piece } from './room'
+import { ph, tex, type Piece } from './room'
 
 type V3 = [number, number, number]
 type Part = { geometry: BufferGeometry; color: string; at: V3; rot?: V3; scale?: V3; emission?: number }
@@ -31,6 +32,104 @@ const spike = (color: string, at: V3, radius: number, height: number, rot?: V3):
   ({ geometry: new ConeGeometry(radius, height, 6), color, at, rot })
 const slab = (color: string, at: V3, size: V3, rot?: V3): Part =>
   ({ geometry: new BoxGeometry(...size), color, at, rot })
+
+const ring = (color: string, at: V3, radius: number, wire: number, rot?: V3, scale?: V3): Part =>
+  ({ geometry: new TorusGeometry(radius, wire, 5, 16), color, at, rot, scale })
+const tube = (color: string, points: V3[], radius: number): Part => ({
+  geometry: new TubeGeometry(new CatmullRomCurve3(points.map((p) => new Vector3(...p))), 12, radius, 5),
+  color, at: [0, 0, 0],
+})
+const flat: V3 = [-Math.PI / 2, 0, 0]
+
+// Transparent 16px textures keep the palette while adding chips, grime and streaks.
+const pitting = tex('<path d="M1 2h2v1H1zM10 1h1v2h-1zM6 5h2v1H6zM13 8h3v2h-3zM2 10h1v2H2zM7 13h3v1H7zM11 15h1v1h-1z" fill="#170e10" opacity=".38"/><path d="M3 3h1v1H3zM8 6h2v1H8zM4 12h2v1H4zM12 10h1v1h-1z" fill="#dfc09b" opacity=".24"/>')
+const streaks = tex('<path d="M1 0h1v12H1zM4 3h2v9H4zM9 0h1v9H9zM13 6h1v10h-1z" fill="#211319" opacity=".26"/><path d="M6 0h1v7H6zM14 4h1v5h-1zM10 10h1v6h-1z" fill="#d8a475" opacity=".26"/>')
+const weathered = (parts: Part[], image = pitting) => assemble(parts).map((part) => {
+  part.geometry.computeVertexNormals()
+  return { ...part, image }
+})
+
+export const trailMarker: ModelPart[] = [
+  ...weathered([
+    slab('#514437', [0, 0.3, 0], [0.22, 0.6, 0.7]),
+    slab('#766758', [0, 0.58, 0], [0.19, 0.08, 0.66], [0.05, 0, 0]),
+    blob('#696050', [0, 0.045, 0], [0.2, 0.08, 0.43]),
+  ]),
+  ...[-1, 1].map((side): ModelPart => ({
+    geometry: new PlaneGeometry(0.65, 0.37), position: [side * 0.112, 0.32, 0],
+    rotation: [0, side * Math.PI / 2, 0], color: '#514437',
+    image: tex('<rect width="64" height="36" fill="#514437"/><path d="M2 2H62V34H2Z" fill="none" stroke="#947f63"/><text x="32" y="15" fill="#e2c895" font-family="monospace" font-size="12" text-anchor="middle">MOUNT</text><text x="32" y="29" fill="#e2c895" font-family="monospace" font-size="12" text-anchor="middle">TABOR</text><path d="M1 6h9v2H1zM48 3h2v8h-2zM58 24h6v5h-6zM6 28h3v6H6zM26 13h4v1h-4z" fill="#2b211e" opacity=".65"/>', 64, 36),
+  })),
+]
+
+export const witheredWreath = weathered([
+  ...[0, 1, 2].map((i) => ring(i === 1 ? '#756047' : '#4f4130', [0, 0.035 + i * 0.013, 0], 0.29 + i * 0.023, 0.018, [flat[0], 0, i * 0.4], [1, 0.9, 1])),
+  ...Array.from({ length: 11 }, (_, i) => {
+    const a = i * 2.4
+    return blob(i % 3 === 0 ? '#9d8754' : '#655f34', [Math.cos(a) * 0.32, 0.07, Math.sin(a) * 0.29],
+      [0.075, 0.019, 0.032], [0, -a + 0.5, 0.2])
+  }),
+  slab('#804841', [-0.025, 0.05, 0.34], [0.045, 0.02, 0.18], [0, -0.4, 0]),
+  slab('#804841', [0.05, 0.05, 0.36], [0.044, 0.02, 0.2], [0, 0.4, 0]),
+])
+
+export const oldCage = weathered([
+  slab('#493a30', [0, 0.04, 0], [0.78, 0.08, 0.67]),
+  slab('#694935', [0, 0.64, 0], [0.77, 0.06, 0.67], [0, 0.04, -0.035]),
+  ...[-0.35, 0.35].flatMap((x) => [-0.29, 0.29].map((z) =>
+    slab('#593c2c', [x, 0.33, z], [0.05, 0.62, 0.05]))),
+  ...[-0.19, 0, 0.19].map((x, i) => rod('#926141', [x, 0.34, -0.28], 0.019, 0.019, 0.58, [0, 0, (i - 1) * 0.1])),
+  ...[-0.13, 0.02, 0.16].flatMap((z, i) => [-0.34, 0.34].map((x) =>
+    rod('#926141', [x, 0.34, z], 0.018, 0.018, 0.58, [0.09 * (i - 1), 0, 0]))),
+  ...[0.12, 0.32, 0.53].map((y) => slab('#805135', [-0.27, y, 0.39], [0.3, 0.035, 0.035], [0, 0.7, 0])),
+  rod('#926141', [-0.18, 0.33, 0.47], 0.018, 0.018, 0.44, [0, 0, 0.12]),
+  tube('#a18a61', [[0.11, 0.67, -0.13], [0.35, 0.62, -0.14], [0.38, 0.42, -0.03], [0.41, 0.32, 0.17]], 0.012),
+  tube('#a18a61', [[0.28, 0.67, -0.21], [0.37, 0.6, -0.07], [0.36, 0.48, 0.12], [0.39, 0.34, 0.06]], 0.012),
+], streaks)
+
+export const emptyFrame = weathered([0, 1].flatMap((i) => {
+  const color = i ? '#a48455' : '#58402c', width = i ? 0.027 : 0.085, z = i ? -0.438 : -0.475
+  return [
+    ...[0.13, 1.04].map((y) => slab(color, [0, y, z], [0.86, width, 0.05])),
+    ...[-0.4, 0.4].map((x) => slab(color, [x, 0.585, z], [width, 0.94, 0.05])),
+  ]
+}), streaks)
+
+export const namelessPlaque = weathered([
+  slab('#48433b', [0, 0.025, 0], [0.43, 0.05, 0.26]),
+  slab('#6a5c48', [0, 0.24, 0], [0.075, 0.44, 0.075]),
+  slab('#a08858', [0, 0.47, 0], [0.62, 0.23, 0.055], [-0.22, 0, 0]),
+  slab('#746344', [0, 0.477, 0.028], [0.56, 0.17, 0.012], [-0.22, 0, 0]),
+])
+
+export const wateringCan = weathered([
+  rod('#617f84', [0, 0.15, 0], 0.19, 0.17, 0.28),
+  rod('#7b9697', [0, 0.028, 0], 0.18, 0.18, 0.038),
+  ring('#809da0', [0, 0.292, 0], 0.105, 0.023, flat),
+  rod('#293d41', [0, 0.29, 0], 0.087, 0.087, 0.012),
+  tube('#789699', [[-0.15, 0.23, 0], [-0.29, 0.27, 0], [-0.32, 0.15, 0], [-0.16, 0.095, 0]], 0.025),
+  rod('#617f84', [0.29, 0.21, 0], 0.024, 0.042, 0.32, [0, 0, -1.05]),
+  rod('#809da0', [0.435, 0.295, 0], 0.048, 0.027, 0.04, [0, 0, -1.05]),
+], streaks)
+
+export const harvestBasket: ModelPart[] = [
+  {
+    geometry: new LatheGeometry([[0, 0.02], [0.22, 0.02], [0.31, 0.23], [0.29, 0.23], [0.2, 0.048], [0, 0.048]]
+      .map(([x, y]) => new Vector2(x, y)), 16),
+    position: [0, 0, 0], color: '#9a7442',
+    image: tex('<rect width="32" height="16" fill="#947043"/><path d="M0 4H32M0 12H32M0 8H4M8 8H12M16 8H20M24 8H28M4 0H8M12 0H16M20 0H24M28 0H32" stroke="#59412c" stroke-width="2"/><path d="M1 1h5v8H1zM13 9h5v7h-5zM25 0h3v6h-3z" fill="#2f2b1c" opacity=".45"/>', 32, 16),
+  },
+  ...weathered([
+    ring('#bc965b', [0, 0.23, 0], 0.30, 0.025, flat),
+    tube('#bc965b', [[-0.29, 0.23, 0], [-0.2, 0.38, 0], [0, 0.44, 0], [0.2, 0.38, 0], [0.29, 0.23, 0]], 0.022),
+  ]),
+]
+
+export const seashell = weathered([
+  ...Array.from({ length: 7 }, (_, i) => blob(i % 2 ? '#cfad98' : '#e4c9af',
+    [(i - 3) * 0.039, 0.041, 0.01], [0.027, 0.037, 0.115 - Math.abs(i - 3) * 0.009], [0, (3 - i) * 0.22, 0])),
+  blob('#b98e79', [0, 0.035, 0.075], [0.073, 0.027, 0.049]),
+])
 
 // Fauna face +x. Birds are authored at unit size on a twig, then scaled about the perch.
 function bird(o: { back: string; belly: string; head: string; beak: string; size: number; extra?: Part[]; tail?: string }): Part[] {

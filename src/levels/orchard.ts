@@ -2,6 +2,7 @@ import type { Trigger } from '../engine/types'
 import { addLethargy, cut, num } from '../game/state'
 import { findKnife, flickering, her, knifeFound, pair, songRoom, twin, type Real } from './dream'
 import { FLASHLIGHT, photo, ph, tex, type Piece } from './room'
+import { harvestBasket } from './tabor-props'
 import { bark, foliage, woodland } from './woodland'
 
 const NIGHT = '#000000'
@@ -86,8 +87,8 @@ export const orchard = woodland(songRoom({
       { ...STATUE, color: '#2a2a2a', lines: [ph('prince', "the place where he'll stand")] },
     ),
     B: twin(
-      { id: 'e_basket', color: '#8a6a3a', height: 0.4, lines: [ph('prince', 'a harvest basket')] },
-      { color: '#6a9a2a', lines: (s) => [ph('prince', `the calamansi: ${num(s, 'calamansi')} left`)] },
+      { id: 'e_basket', color: '#8a6a3a', height: 0.4, model: harvestBasket, lines: [ph('prince', 'a harvest basket')] },
+      { color: '#6a9a2a', model: undefined, lines: (s) => [ph('prince', `the calamansi: ${num(s, 'calamansi')} left`)] },
     ),
     f: twin(
       {

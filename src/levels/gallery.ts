@@ -2,6 +2,7 @@ import type { Tile } from '../engine/types'
 import { inc } from '../game/state'
 import { findKnife, her, knifeFound, rest, songRoom, twin } from './dream'
 import { FLASHLIGHT, photo, ph } from './room'
+import { emptyFrame, namelessPlaque } from './tabor-props'
 
 const WALL = '#e4dccb'
 // A framed color field hung on one side of a wall tile; tall walls hang them salon-style, one above another.
@@ -66,8 +67,8 @@ export const gallery = songRoom({
       height: 1.2,
     }),
     E: twin(
-      { id: 'e_empty_frame', tile: '_', color: '#2a2420', elevation: 0.3, height: 1.2, lines: [ph('prince', 'a blank frame on the wall')] },
-      { color: '#1a1410', lines: [ph('prince', "the space by the tree where she'll be put")] },
+      { id: 'e_empty_frame', tile: '_', color: '#2a2420', elevation: 0.3, height: 1.2, model: emptyFrame, lines: [ph('prince', 'a blank frame on the wall')] },
+      { color: '#1a1410', model: undefined, lines: [ph('prince', "the space by the tree where she'll be put")] },
     ),
     k: twin(
       {
@@ -89,8 +90,8 @@ export const gallery = songRoom({
       { color: '#b0b0c0', lines: [ph('prince', 'the knife')] },
     ),
     P: twin(
-      { id: 'e_nameless_plaque', tile: '_', color: '#8a7a5a', height: 0.6, lines: [ph('prince', 'a plaque with no name')] },
-      { color: '#9a9a9a', lines: [ph('legend', 'a monument plaque from the foot of Tabor')] },
+      { id: 'e_nameless_plaque', tile: '_', color: '#8a7a5a', height: 0.6, model: namelessPlaque, lines: [ph('prince', 'a plaque with no name')] },
+      { color: '#9a9a9a', model: namelessPlaque.map((part, i) => ({ ...part, color: ['#58554f', '#706d65', '#9a9790', '#78756e'][i] })), lines: [ph('legend', 'a monument plaque from the foot of Tabor')] },
     ),
     R: twin(
       { id: 'e_velvet_rope', tile: '_', color: '#7a1a2a', height: 0.5, lines: [ph('prince', 'a velvet rope in front of a painting; he unhooks it')] },

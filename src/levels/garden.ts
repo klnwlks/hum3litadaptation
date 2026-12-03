@@ -2,6 +2,7 @@ import type { Thing, Trigger, Vec } from '../engine/types'
 import { inc, num } from '../game/state'
 import { findKnife, her, knifeFound, rest, songRoom, twin } from './dream'
 import { card, FLASHLIGHT, photo, ph, tex } from './room'
+import { wateringCan } from './tabor-props'
 
 // The garden runs north: each doorway grows shut once he is two rows past it.
 const MAP = [
@@ -97,8 +98,8 @@ export const garden = songRoom({
       { color: '#b0b0c0', lines: [ph('prince', 'the knife')] },
     ),
     W: twin(
-      { id: 'e_watering_can', tile: '=', color: '#5a7a8a', height: 0.4, lines: [ph('prince', 'water for the garden')] },
-      { color: '#6a9a2a', lines: (s) => [ph('prince', `the calamansi: ${num(s, 'calamansi')} left`)] },
+      { id: 'e_watering_can', tile: '=', color: '#5a7a8a', height: 0.4, model: wateringCan, lines: [ph('prince', 'water for the garden')] },
+      { color: '#6a9a2a', model: undefined, lines: (s) => [ph('prince', `the calamansi: ${num(s, 'calamansi')} left`)] },
     ),
     f: twin(
       { id: 'e_flower', tile: '=', color: '#e080a0', height: 0.2, lines: [ph('prince', 'one flower to pick; he picks it')] },

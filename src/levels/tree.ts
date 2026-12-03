@@ -3,6 +3,7 @@ import { addLethargy, SAVE_LETHARGY } from '../game/state'
 import { goldenCanopy, goldenTreeModel } from './golden-tree'
 import { eldestStatue, secondStatue, suitorStatues } from './petrified'
 import { card, grayBox, ph, type Piece } from './room'
+import { oldCage } from './tabor-props'
 import { woodland } from './woodland'
 
 const NIGHT = '#0a0d1a'
@@ -84,7 +85,7 @@ export const tree = woodland(grayBox({
     E: statue([ph('prince', 'the eldest, turned to stone')], 'e_brother_eldest'),
     D: statue([ph('prince', 'the second son, turned to stone')], 'e_brother_second'),
     T: statue([ph('statue_real', 'the telltale statue')], 'e_statue_telltale'),
-    K: { id: 'e_old_cage', color: '#5a4a2a', height: 0.7, lines: [ph('prince', 'rusted cages and nets of earlier hunters')] },
+    K: { id: 'e_old_cage', color: '#5a4a2a', height: 0.7, model: oldCage, lines: [ph('prince', 'rusted cages and nets of earlier hunters')] },
     // The only save point in Piedras Platas. Saving is sleeping.
     z: {
       id: 'e_save_point',

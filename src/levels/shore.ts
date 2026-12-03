@@ -2,6 +2,7 @@ import type { Thing } from '../engine/types'
 import { inc, num } from '../game/state'
 import { findKnife, her, knifeFound, rest, songRoom, twin } from './dream'
 import { ph, photo, tex } from './room'
+import { seashell } from './tabor-props'
 
 const SKY = '#b08a8c'
 const DEEP = '#24405e'
@@ -141,8 +142,8 @@ export const shore = songRoom({
       'cage',
     ),
     s: twin(
-      { id: 'e_shell', tile: ',', color: '#e0d0c0', height: 0.1, lines: [ph('song', 'held to the ear: the sea, and a song under it')] },
-      { color: '#e0d0c0', glow: true, lines: [ph('song', 'her song, briefly clear')] },
+      { id: 'e_shell', tile: ',', color: '#e0d0c0', height: 0.1, model: seashell, lines: [ph('song', 'held to the ear: the sea, and a song under it')] },
+      { color: '#e0d0c0', glow: true, model: undefined, lines: [ph('song', 'her song, briefly clear')] },
     ),
   },
   things: [sun, ...tide],
