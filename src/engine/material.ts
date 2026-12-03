@@ -19,18 +19,30 @@ export const DEFAULT_FPS = 8
 
 // stretch: once over the mesh, over the color. grid: once per tile, over the color.
 // sprite: once, cut out on alpha, lit as if flat.
-export type Mapping = 'stretch' | 'grid' | 'sprite'
+// psx: stretch with coarse vertex placement and affine, nearest-neighbor UVs.
+export type Mapping = 'stretch' | 'grid' | 'sprite' | 'psx'
 
 const vertexShader = /* glsl */ `
 varying vec3 vWorld;
 varying vec3 vNormal;
 varying vec2 vUv;
+#ifdef PSX
+varying float vClipW;
+#endif
 void main() {
   vec4 world = modelMatrix * vec4(position, 1.0);
   vWorld = world.xyz;
   vNormal = normalize(mat3(modelMatrix) * normal);
   vUv = uv;
   gl_Position = projectionMatrix * viewMatrix * world;
+#ifdef PSX
+  vClipW = gl_Position.w;
+  vUv *= vClipW;
+  if (vClipW > 0.05) {
+    vec2 grid = vec2(projectionMatrix[1][1] / projectionMatrix[0][0], 1.0) * 60.0;
+    gl_Position.xy = floor(gl_Position.xy / vClipW * grid + 0.5) / grid * vClipW;
+  }
+#endif
 }`
 
 const fragmentShader = /* glsl */ `
@@ -40,6 +52,9 @@ uniform sampler2D uImage;
 varying vec3 vWorld;
 varying vec3 vNormal;
 varying vec2 vUv;
+#ifdef PSX
+varying float vClipW;
+#endif
 
 ${lightingGlsl}
 
@@ -50,6 +65,8 @@ void main() {
 #ifdef GRID_UV
   // Floors: u east, v north; ceilings flip v to read upright from below. Walls: u to the viewer's right, v up.
   vec2 uv = abs(n.y) > 0.5 ? vec2(vWorld.x, -vWorld.z * n.y) : vec2(dot(vWorld.xz, vec2(n.z, -n.x)), vWorld.y);
+#elif defined(PSX)
+  vec2 uv = vUv / vClipW;
 #else
   vec2 uv = vUv;
 #endif
@@ -96,6 +113,7 @@ export function litMaterial(look: Look, mapping: Mapping): ShaderMaterial {
     uniforms: { ...lightingUniforms, uColor: { value: new Color(look.color) }, uImage: { value: null }, uEmission: { value: emission } },
     defines: {
       ...(mapping === 'grid' ? { GRID_UV: '' } : mapping === 'sprite' ? { SPRITE: '' } : {}),
+      ...(mapping === 'psx' ? { PSX: '' } : {}),
       ...(look.glow ? { GLOW: '' } : {}),
     },
     side: mapping === 'sprite' ? DoubleSide : FrontSide,
@@ -107,6 +125,10 @@ export function litMaterial(look: Look, mapping: Mapping): ShaderMaterial {
       for (const texture of frames) {
         texture.colorSpace = SRGBColorSpace
         texture.magFilter = NearestFilter
+        if (mapping === 'psx') {
+          texture.minFilter = NearestFilter
+          texture.generateMipmaps = false
+        }
         texture.wrapS = texture.wrapT = RepeatWrapping
       }
       material.uniforms.uImage.value = frames[0]

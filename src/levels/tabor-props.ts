@@ -34,66 +34,69 @@ const slab = (color: string, at: V3, size: V3, rot?: V3): Part =>
   ({ geometry: new BoxGeometry(...size), color, at, rot })
 
 const ring = (color: string, at: V3, radius: number, wire: number, rot?: V3, scale?: V3): Part =>
-  ({ geometry: new TorusGeometry(radius, wire, 5, 16), color, at, rot, scale })
+  ({ geometry: new TorusGeometry(radius, wire, 3, 8), color, at, rot, scale })
 const tube = (color: string, points: V3[], radius: number): Part => ({
-  geometry: new TubeGeometry(new CatmullRomCurve3(points.map((p) => new Vector3(...p))), 12, radius, 5),
+  geometry: new TubeGeometry(new CatmullRomCurve3(points.map((p) => new Vector3(...p))), points.length, radius, 3),
   color, at: [0, 0, 0],
 })
 const flat: V3 = [-Math.PI / 2, 0, 0]
 
-// Transparent 16px textures keep the palette while adding chips, grime and streaks.
-const pitting = tex('<path d="M1 2h2v1H1zM10 1h1v2h-1zM6 5h2v1H6zM13 8h3v2h-3zM2 10h1v2H2zM7 13h3v1H7zM11 15h1v1h-1z" fill="#170e10" opacity=".38"/><path d="M3 3h1v1H3zM8 6h2v1H8zM4 12h2v1H4zM12 10h1v1h-1z" fill="#dfc09b" opacity=".24"/>')
-const streaks = tex('<path d="M1 0h1v12H1zM4 3h2v9H4zM9 0h1v9H9zM13 6h1v10h-1z" fill="#211319" opacity=".26"/><path d="M6 0h1v7H6zM14 4h1v5h-1zM10 10h1v6h-1z" fill="#d8a475" opacity=".26"/>')
-const weathered = (parts: Part[], image = pitting) => assemble(parts).map((part) => {
+const stoneGrain = tex('<path fill="#221d23" opacity=".63" d="M0 0h7l2 2-5 2H0zM12 1h4v5l-4-1-3-2zM0 7l4-1 2 3-2 2H0zM7 10h4l2 2h3v4h-5l-3-2H5z"/><path fill="#a59d86" opacity=".46" d="M5 4h4l2 2-4 2-2-2zM1 12h4l2 3H1zM12 7h4v2h-5z"/>')
+const wood = tex('<path fill="#28191a" opacity=".65" d="M0 2h10v1H0zM6 4h10v2H9V5H6zM0 7h5v2H0zM8 9h8v1H8zM0 13h11v1H0zM13 12h3v4h-3z"/><path fill="#9d7952" opacity=".47" d="M0 0h13v1H0zM1 5h5v1H1zM4 10h12v1H4zM1 15h10v1H1z"/>')
+const rust = tex('<path fill="#251713" opacity=".75" d="M0 0h4v4H2v5H0zM10 0h6v3h-3v3h-3zM3 8h4v3h4v5H2v-3h1zM13 8h3v6h-3z"/><path fill="#a3653d" opacity=".8" d="M4 1h3v3h2v2H5V4H4zM8 7h5v2h-3v2H8zM11 13h3v3h-3z"/>')
+const oxide = tex('<path fill="#1e3129" opacity=".88" d="M0 0h7v2H4v3H0zM12 0h4v8h-4V5h-2V2h2zM0 10h3v3h5v3H0zM11 10h5v6h-3v-3h-2z"/><path fill="#9a774a" opacity=".8" d="M0 3h2v4H0zM3 11h4v3H3zM11 2h3v4h-3zM14 12h2v4h-2z"/><path fill="#b8ac86" opacity=".55" d="M5 6h5v1H5zM7 8h3v1H7z"/>')
+const chip = (color: string, at: V3, scale: V3, rot?: V3): Part =>
+  ({ geometry: new IcosahedronGeometry(1, 0), color, at, scale, rot })
+const weathered = (parts: Part[], image = stoneGrain): ModelPart[] => assemble(parts).map((part) => {
   part.geometry.computeVertexNormals()
-  return { ...part, image }
+  return { ...part, image, psx: true }
 })
 
 export const trailMarker: ModelPart[] = [
   ...weathered([
-    slab('#514437', [0, 0.3, 0], [0.22, 0.6, 0.7]),
-    slab('#766758', [0, 0.58, 0], [0.19, 0.08, 0.66], [0.05, 0, 0]),
-    blob('#696050', [0, 0.045, 0], [0.2, 0.08, 0.43]),
+    slab('#48473c', [0, 0.26, 0], [0.22, 0.52, 0.67]),
+    slab('#5e5d50', [0, 0.51, 0.02], [0.23, 0.13, 0.67], [0.08, 0, 0]),
+    chip('#514d39', [0, 0.034, -0.01], [0.2, 0.11, 0.45]),
   ]),
   ...[-1, 1].map((side): ModelPart => ({
-    geometry: new PlaneGeometry(0.65, 0.37), position: [side * 0.112, 0.32, 0],
-    rotation: [0, side * Math.PI / 2, 0], color: '#514437',
-    image: tex('<rect width="64" height="36" fill="#514437"/><path d="M2 2H62V34H2Z" fill="none" stroke="#947f63"/><text x="32" y="15" fill="#e2c895" font-family="monospace" font-size="12" text-anchor="middle">MOUNT</text><text x="32" y="29" fill="#e2c895" font-family="monospace" font-size="12" text-anchor="middle">TABOR</text><path d="M1 6h9v2H1zM48 3h2v8h-2zM58 24h6v5h-6zM6 28h3v6H6zM26 13h4v1h-4z" fill="#2b211e" opacity=".65"/>', 64, 36),
+    geometry: new PlaneGeometry(0.65, 0.39), position: [side * 0.118, 0.31, 0],
+    rotation: [0, side * Math.PI / 2, 0], color: '#555044', psx: true,
+    image: tex('<path fill="#282a24" d="M0 0h12v2H6v3H0zM24 0h8v5h-4zM0 10h4v3h4v3H0zM26 13h6v7H20v-3h6z"/><path fill="#807351" opacity=".62" d="M4 1h17v1H4zM2 17h17v1H2z"/><path fill="none" stroke="#b9a77b" d="M4.5 8V4l1.5 2L7.5 4v4M10.5 4.5h3v3h-3zM16.5 4v3.5h3V4M22.5 8V4l3 3.5V4M27 4.5h4m-2 0V8M3 11.5h4m-2 0V16M9.5 16v-4.5h3V16m-3-1.5h3M15.5 11.5h2l1 1-1 1 1 1-1 1h-2zM21.5 11.5h3v4h-3zM27.5 16v-4.5h2l1 1-1 1h-2m2 0 1 2"/>', 32, 20),
   })),
 ]
 
 export const witheredWreath = weathered([
-  ...[0, 1, 2].map((i) => ring(i === 1 ? '#756047' : '#4f4130', [0, 0.035 + i * 0.013, 0], 0.29 + i * 0.023, 0.018, [flat[0], 0, i * 0.4], [1, 0.9, 1])),
+  ...[0, 1].map((i) => ring(i ? '#63503b' : '#3d3329', [0, 0.035 + i * 0.025, 0], 0.29 + i * 0.028, 0.031, [flat[0], 0, i * 0.28], [1, 0.86, 1])),
   ...Array.from({ length: 11 }, (_, i) => {
     const a = i * 2.4
-    return blob(i % 3 === 0 ? '#9d8754' : '#655f34', [Math.cos(a) * 0.32, 0.07, Math.sin(a) * 0.29],
+    return chip(i % 3 === 0 ? '#82714f' : '#555735', [Math.cos(a) * 0.32, 0.07, Math.sin(a) * 0.29],
       [0.075, 0.019, 0.032], [0, -a + 0.5, 0.2])
   }),
   slab('#804841', [-0.025, 0.05, 0.34], [0.045, 0.02, 0.18], [0, -0.4, 0]),
   slab('#804841', [0.05, 0.05, 0.36], [0.044, 0.02, 0.2], [0, 0.4, 0]),
-])
+], wood)
 
 export const oldCage = weathered([
   slab('#493a30', [0, 0.04, 0], [0.78, 0.08, 0.67]),
   slab('#694935', [0, 0.64, 0], [0.77, 0.06, 0.67], [0, 0.04, -0.035]),
   ...[-0.35, 0.35].flatMap((x) => [-0.29, 0.29].map((z) =>
     slab('#593c2c', [x, 0.33, z], [0.05, 0.62, 0.05]))),
-  ...[-0.19, 0, 0.19].map((x, i) => rod('#926141', [x, 0.34, -0.28], 0.019, 0.019, 0.58, [0, 0, (i - 1) * 0.1])),
+  ...[-0.19, 0, 0.19].map((x, i) => slab('#624637', [x, 0.34, -0.28], [0.032, 0.58, 0.034], [0, 0, (i - 1) * 0.12])),
   ...[-0.13, 0.02, 0.16].flatMap((z, i) => [-0.34, 0.34].map((x) =>
-    rod('#926141', [x, 0.34, z], 0.018, 0.018, 0.58, [0.09 * (i - 1), 0, 0]))),
+    slab('#624637', [x, 0.34, z], [0.033, 0.58, 0.034], [0.12 * (i - 1), 0, 0]))),
   ...[0.12, 0.32, 0.53].map((y) => slab('#805135', [-0.27, y, 0.39], [0.3, 0.035, 0.035], [0, 0.7, 0])),
   rod('#926141', [-0.18, 0.33, 0.47], 0.018, 0.018, 0.44, [0, 0, 0.12]),
   tube('#a18a61', [[0.11, 0.67, -0.13], [0.35, 0.62, -0.14], [0.38, 0.42, -0.03], [0.41, 0.32, 0.17]], 0.012),
   tube('#a18a61', [[0.28, 0.67, -0.21], [0.37, 0.6, -0.07], [0.36, 0.48, 0.12], [0.39, 0.34, 0.06]], 0.012),
-], streaks)
+], rust)
 
 export const emptyFrame = weathered([0, 1].flatMap((i) => {
-  const color = i ? '#a48455' : '#58402c', width = i ? 0.027 : 0.085, z = i ? -0.438 : -0.475
+  const color = i ? '#7e6144' : '#473325', width = i ? 0.035 : 0.085, z = i ? -0.438 : -0.475
   return [
     ...[0.13, 1.04].map((y) => slab(color, [0, y, z], [0.86, width, 0.05])),
     ...[-0.4, 0.4].map((x) => slab(color, [x, 0.585, z], [width, 0.94, 0.05])),
   ]
-}), streaks)
+}), wood)
 
 export const namelessPlaque = weathered([
   slab('#48433b', [0, 0.025, 0], [0.43, 0.05, 0.26]),
@@ -103,33 +106,39 @@ export const namelessPlaque = weathered([
 ])
 
 export const wateringCan = weathered([
-  rod('#617f84', [0, 0.15, 0], 0.19, 0.17, 0.28),
-  rod('#7b9697', [0, 0.028, 0], 0.18, 0.18, 0.038),
-  ring('#809da0', [0, 0.292, 0], 0.105, 0.023, flat),
-  rod('#293d41', [0, 0.29, 0], 0.087, 0.087, 0.012),
-  tube('#789699', [[-0.15, 0.23, 0], [-0.29, 0.27, 0], [-0.32, 0.15, 0], [-0.16, 0.095, 0]], 0.025),
+  { geometry: new LatheGeometry([[0, 0.014], [0.155, 0.014], [0.19, 0.05], [0.175, 0.26], [0.135, 0.31], [0.092, 0.31], [0.092, 0.26], [0, 0.26]]
+      .map(([x, y]) => new Vector2(x, y)), 6), color: '#566963', at: [0, 0, 0] },
+  ring('#6e7b70', [0, 0.302, 0], 0.113, 0.015, flat),
+  tube('#65766b', [[-0.14, 0.23, 0], [-0.29, 0.27, 0], [-0.32, 0.15, 0], [-0.16, 0.095, 0]], 0.028),
   rod('#617f84', [0.29, 0.21, 0], 0.024, 0.042, 0.32, [0, 0, -1.05]),
   rod('#809da0', [0.435, 0.295, 0], 0.048, 0.027, 0.04, [0, 0, -1.05]),
-], streaks)
+], oxide)
 
 export const harvestBasket: ModelPart[] = [
   {
     geometry: new LatheGeometry([[0, 0.02], [0.22, 0.02], [0.31, 0.23], [0.29, 0.23], [0.2, 0.048], [0, 0.048]]
-      .map(([x, y]) => new Vector2(x, y)), 16),
-    position: [0, 0, 0], color: '#9a7442',
-    image: tex('<rect width="32" height="16" fill="#947043"/><path d="M0 4H32M0 12H32M0 8H4M8 8H12M16 8H20M24 8H28M4 0H8M12 0H16M20 0H24M28 0H32" stroke="#59412c" stroke-width="2"/><path d="M1 1h5v8H1zM13 9h5v7h-5zM25 0h3v6h-3z" fill="#2f2b1c" opacity=".45"/>', 32, 16),
+      .map(([x, y]) => new Vector2(x, y)), 8),
+    position: [0, 0, 0], color: '#725532', psx: true,
+    image: tex('<rect width="16" height="16" fill="#836238"/><path d="M0 0h16M0 4h16M0 8h16M0 12h16M1 0v4m8-4v4M5 4v4m8-4v4M1 8v4m8-4v4M5 12v4m8-4v4" stroke="#35291f" stroke-width="2"/><path d="M3 2h4m4 0h4M0 6h3m4 0h4M3 10h4m4 0h4M0 14h3m4 0h4" stroke="#b28b54"/><path fill="#302d20" opacity=".72" d="M0 4h3v5h3v4H0zM11 10h4v6h-4z"/>'),
   },
   ...weathered([
     ring('#bc965b', [0, 0.23, 0], 0.30, 0.025, flat),
     tube('#bc965b', [[-0.29, 0.23, 0], [-0.2, 0.38, 0], [0, 0.44, 0], [0.2, 0.38, 0], [0.29, 0.23, 0]], 0.022),
-  ]),
+  ], wood),
 ]
 
 export const seashell = weathered([
-  ...Array.from({ length: 7 }, (_, i) => blob(i % 2 ? '#cfad98' : '#e4c9af',
-    [(i - 3) * 0.039, 0.041, 0.01], [0.027, 0.037, 0.115 - Math.abs(i - 3) * 0.009], [0, (3 - i) * 0.22, 0])),
-  blob('#b98e79', [0, 0.035, 0.075], [0.073, 0.027, 0.049]),
+  ...Array.from({ length: 5 }, (_, i) => chip(i % 2 ? '#93715f' : '#c6a98e',
+    [(i - 2) * 0.048, 0.051, -Math.abs(i - 2) * 0.018], [0.035, 0.043, 0.146 - Math.abs(i - 2) * 0.01], [0, (2 - i) * 0.35, 0])),
+  chip('#8c665b', [0, 0.037, 0.085], [0.081, 0.037, 0.057]),
 ])
+
+export const traceFlowers = weathered(([[-0.14, 0.08, 0.23], [0.12, 0.05, 0.31], [0.04, -0.1, 0.37]] as V3[]).flatMap(([x, z, h], i) => [
+  slab('#535638', [x, h / 2, z], [0.012, h, 0.012], [0, 0, i % 2 ? 0.11 : -0.13]),
+  chip('#656049', [x - 0.023, h * 0.52, z], [0.055, 0.012, 0.023], [0, i, -0.3]),
+  ...[0, 1, 2].map((j) => chip(i === 1 ? '#845c79' : '#ad8798',
+    [x + Math.cos(j * 2.1) * 0.044, h, z + Math.sin(j * 2.1) * 0.044], [0.056, 0.018, 0.035], [0, -j * 2.1, 0.41])),
+]))
 
 // Fauna face +x. Birds are authored at unit size on a twig, then scaled about the perch.
 function bird(o: { back: string; belly: string; head: string; beak: string; size: number; extra?: Part[]; tail?: string }): Part[] {

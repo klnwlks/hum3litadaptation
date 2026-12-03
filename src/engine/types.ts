@@ -168,6 +168,7 @@ export interface ModelPart extends Look {
   geometry: BufferGeometry
   position: [number, number, number]
   rotation?: [number, number, number]
+  psx?: true
 }
 
 export interface Thing extends Look {

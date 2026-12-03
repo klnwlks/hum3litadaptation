@@ -241,7 +241,7 @@ function ThingMesh({ thing, view }: { thing: Thing; view: View }) {
     return (
       <group position={[x, bottom, z]}>
         {thing.model.map((part, index) => (
-          <mesh key={index} position={part.position} rotation={part.rotation} geometry={part.geometry} material={litMaterial(part, 'stretch')} />
+          <mesh key={index} position={part.position} rotation={part.rotation} geometry={part.geometry} material={litMaterial(part, part.psx ? 'psx' : 'stretch')} />
         ))}
       </group>
     )
