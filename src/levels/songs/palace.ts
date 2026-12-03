@@ -1,9 +1,16 @@
 import type { Trigger } from '../../engine/types'
 import { collapse } from '../../game/state'
 import { findKnife, her, knifeFound, rest, songRoom, twin } from './dream'
-import { FLASHLIGHT, photo, ph } from '../room'
+import { chandelier, litFixture } from '../props/room-fixtures'
+import { FLASHLIGHT, photo, ph, tex } from '../room'
 
 const HALL = { x: 9, y: 11 }
+const CEILING_HEIGHT = 2.85
+const chandeliers = [
+  { x: 5.45, y: 6.65 }, { x: 9.35, y: 6.65 }, { x: 13.25, y: 6.65 },
+  { x: 9.25, y: 10.15 },
+].map((at, i) => litFixture(`palace_chandelier_${i + 1}`, at, CEILING_HEIGHT,
+  { color: '#ffd2a1', intensity: 0.9, radius: 4.75, flicker: 0.12 }, chandelier))
 // Every door leads back into the banquet hall.
 const door = (at: Trigger['at'], size?: Trigger['size']): Trigger => ({ at, size, enter: ({ goto }) => goto('r_song_05', HALL) })
 
@@ -15,15 +22,22 @@ const brother = (id: string) =>
 export const palace = songRoom({
   n: 5,
   name: 'The Palace Hall',
-  view: 'top',
+  view: '3d',
   tiles: {
     '0': { color: '#d0d8e0', solid: true, glow: true },
     '.': { color: '#5a3a3a', image: photo('marble-checker') },
     '#': { color: '#6a5a4a', solid: true, image: photo('hall-wall') },
   },
   // Glory by candlelight, already coming apart: heavy dither, split color, scanlines.
-  effects: { dither: 0.75, aberration: 0.25, scanlines: 0.3, bloom: 0.8, tint: { color: '#ff5070', amount: 0.25 } },
+  effects: { dither: 0.75, aberration: 0.25, scanlines: 0.3, bloom: 0.42, tint: { color: '#ff5070', amount: 0.25 } },
+  ceiling: {
+    height: CEILING_HEIGHT,
+    color: '#87745e',
+    image: tex('<rect width="16" height="16" fill="#4e3e34"/><rect x="1" y="1" width="14" height="14" fill="#9e8056"/><rect x="3" y="3" width="10" height="10" fill="#675247"/><rect x="4" y="4" width="8" height="8" fill="#827268"/><path d="M8 6l2 2-2 2-2-2z" fill="#a18d6b"/>'),
+  },
   lighting: { ambient: 0.1, ambientColor: '#ffd0b0', player: { ...FLASHLIGHT, intensity: 0.9, radius: 5 } },
+  fog: { distance: 9 },
+  things: chandeliers,
   map: [
     '#####################',
     '########...##########',
@@ -47,8 +61,8 @@ export const palace = songRoom({
       color: '#7a5a30',
       image: photo('table'),
       height: 0.6,
-      // The candles down the table: the hall's only light.
-      light: { color: '#ffb070', intensity: 1.6, radius: 7, flicker: 0.3 },
+      // Candlelight on the tabletop complements the chandeliers above it.
+      light: { color: '#ffba80', intensity: 0.65, radius: 5, flicker: 0.24 },
       lines: [ph('prince', 'a feast in his honor')],
     },
     F: twin(

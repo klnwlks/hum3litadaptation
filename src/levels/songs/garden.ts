@@ -2,7 +2,13 @@ import type { Thing, Trigger, Vec } from '../../engine/types'
 import { inc, num } from '../../game/state'
 import { findKnife, her, knifeFound, rest, songRoom, twin } from './dream'
 import { card, FLASHLIGHT, photo, ph, tex } from '../room'
+import { gardenLantern, litFixture } from '../props/room-fixtures'
 import { overgrownChair, wateringCan } from '../props/scenery'
+
+const CEILING_HEIGHT = 2.1
+const lanterns = [{ x: 8.4, y: 12.1 }, { x: 4.2, y: 8.2 }, { x: 11.7, y: 7.4 }, { x: 7.0, y: 2.55 }]
+  .map((at, i) => litFixture(`garden_lantern_${i + 1}`, at, CEILING_HEIGHT,
+    { color: '#e8d9a9', intensity: 0.56, radius: 3.1, flicker: 0.06 }, gardenLantern))
 
 // The garden runs north: each doorway grows shut once he is two rows past it.
 const MAP = [
@@ -55,13 +61,14 @@ const steps = cells.map(
 export const garden = songRoom({
   n: 2,
   name: 'The Garden',
-  view: 'top',
+  view: '3d',
   tiles: {
     '=': { color: '#6a5038', image: photo('floorboards') },
     '#': { color: '#7a6a5a', solid: true, image: photo('wallpaper') },
   },
-  // Spring in a dark house: only his light and her corner show the flowers.
+  // Weak lanterns in the dark house. Her pink light still dominates the flowers.
   effects: { bloom: 0.6, desaturate: -0.25, dither: 0.4, tint: { color: '#ff90c0', amount: 0.2 } },
+  ceiling: { height: CEILING_HEIGHT, color: '#746d60', image: photo('plaster') },
   lighting: { ambient: 0.12, player: { ...FLASHLIGHT, radius: 7 } },
   map: MAP,
   legend: {
@@ -73,7 +80,16 @@ export const garden = songRoom({
       lines: [ph('prince', 'the way he came is grown over')],
       wrap: (t) => ({ ...t, shown: (s) => s.flags[`seal:${key(t.at)}`] === true }),
     },
-    P: { tile: '=', color: '#a04070', height: 0.3, lines: [ph('prince', 'flowers through the floorboards, turned toward her song')] },
+    P: {
+      tile: '=', color: '#a04070', height: 0.3,
+      image: tex(
+        '<path d="M4 2h1v8H4zM10 4h1v6h-1zM15 1h1v9h-1zM21 5h1v5h-1zM27 3h1v7h-1z" fill="#617343"/>' +
+        '<path d="M3 1h3v3H3zM9 3h3v3H9zM14 0h3v3h-3zM20 4h3v3h-3zM26 2h3v3h-3z" fill="#b77393"/>' +
+        '<path d="M4 2h1v1H4zM10 4h1v1h-1zM15 1h1v1h-1zM21 5h1v1h-1zM27 3h1v1h-1z" fill="#dfb88b"/>',
+        32, 10,
+      ),
+      lines: [ph('prince', 'flowers through the floorboards, turned toward her song')],
+    },
     H: her(2, [ph('song', 'the mountain waking; the flowers open and turn to follow the sound, not him')], {
       tile: '=',
       light: { color: '#ffa0c8', intensity: 1.3, radius: 5 },
@@ -127,6 +143,6 @@ export const garden = songRoom({
       lines: [{ ...ph('prince', 'an overgrown chair'), choices: [rest('PLACEHOLDER: sit')] }],
     },
   },
-  things: blooms,
+  things: [...blooms, ...lanterns],
   triggers: steps,
 })

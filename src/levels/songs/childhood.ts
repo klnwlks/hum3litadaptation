@@ -2,6 +2,7 @@ import type { State, Thing } from '../../engine/types'
 import { inc, num, REDACTION } from '../../game/state'
 import { findKnife, flickering, her, knifeFound, pair, rest, songRoom, type Real } from './dream'
 import { card, ph, photo, tex } from '../room'
+import { bedsideLamp, litFixture } from '../props/room-fixtures'
 import { brotherBeds, princeBed, violinCase } from '../props/scenery'
 
 const WIDTH = 13
@@ -91,6 +92,10 @@ const things: Thing[] = [
   ),
 ]
 
+// One lamp on either side keeps the light balanced when the furniture mirrors.
+const lamps = [2.73, 10.27].map((x, i) => litFixture(`bedroom_lamp_${i + 1}`, { x, y: 9.48 }, 0,
+  { color: '#ffcb91', intensity: 0.68, radius: 3.4 }, bedsideLamp))
+
 // Song 4, summer: a lullaby to the newest stones, his brothers. Knife: choose the toy. The turning point.
 export const childhood = songRoom({
   n: 4,
@@ -101,7 +106,7 @@ export const childhood = songRoom({
     '.': { color: '#8a6a48', image: photo('bedroom-floor') },
     '#': { color: '#b09070', solid: true, image: photo('bedroom-wall') },
   },
-  // A dark room and one bar of sun from the window; once the room has flipped, the picture splits a little.
+  // Weak bedside light leaves the bar of sun from the window dominant.
   effects: (s) => ({
     bloom: 0.8,
     grain: 0.15,
@@ -109,7 +114,11 @@ export const childhood = songRoom({
     tint: { color: '#ffe8d8', amount: 0.3 },
     aberration: (mirrored(s) ? 0.4 : 0) + (flickering(s) ? 0.6 : 0),
   }),
-  ceiling: { color: '#3a332c', height: 1.5 },
+  ceiling: {
+    color: '#85776a',
+    height: 1.9,
+    image: tex('<rect width="16" height="16" fill="#85776a"/><path d="M0 3h16v1H0zM0 9h16v1H0zM0 14h16v1H0z" fill="#73645b"/><path d="M0 0h16v2H0z" fill="#4f382c"/><path d="M0 2h16v1H0z" fill="#a4876b"/>'),
+  },
   lighting: { ambient: 0.07, ambientColor: '#ffe8d0' },
   fog: { distance: 12 },
   map: [
@@ -130,6 +139,6 @@ export const childhood = songRoom({
       { light: { color: '#fff0d8', intensity: 2.2, radius: 10 } },
     ),
   },
-  things,
+  things: [...things, ...lamps],
   triggers: [{ at: { x: 1, y: 5 }, size: { x: 11, y: 1 }, enter: (ctx) => (ctx.flash('#000000'), inc(ctx, 'mirror_flips')) }],
 })
