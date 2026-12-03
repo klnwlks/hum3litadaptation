@@ -3,16 +3,16 @@
 # dependencies = ["numpy", "scipy"]
 # ///
 """hum3's music, composed in code. `uv run scripts/music/compose.py [name ...]` renders every track (or the named ones)
-to .music-cache/<name>.ogg as seamless loops."""
+to public/music/<name>.ogg as seamless loops; each song also as <name>_wear1..3, worn further by his cuts."""
 import sys
 from pathlib import Path
 
 import numpy as np
 
-from synth import (Track, bell, chirp, chord, dropouts, filtered, guitar, hiss, hz, level, midi, music_box, pad, phrase,
-                   piano, save, thump, violin, wow)
+from synth import (Track, bell, chirp, chord, circular, crackle, dropouts, filtered, gramophone, guitar, hiss, hz, level,
+                   midi, music_box, pad, phrase, piano, resample, reverb, save, skips, smear, thump, violin, wow)
 
-OUT = Path(__file__).resolve().parents[2] / '.music-cache'
+OUT = Path(__file__).resolve().parents[2] / 'public' / 'music'
 
 
 def bars(text, chords):
@@ -197,9 +197,39 @@ def lullaby(n):
     return hiss(x, 0.004)
 
 
+def wear(x, stage, seed=0):
+    """The song as he hears it after more cuts (stages 1-3, by numbness), after The Caretaker's Everywhere at the End of
+    Time: an old 78, then a record that sticks under a sunken ghost of itself, then a wash in which the tune surfaces
+    once, clear, and goes under again."""
+    x = level(x)
+    if stage == 1:
+        y = gramophone(resample(x, 0.985), 200, 4500, drive=1.2, width=0.5)
+        y += 0.35 * circular(lambda z: reverb(z, 4, 3000), y)
+        return y + crackle(len(y), 3, 0.005, seed)
+    if stage == 2:
+        y = skips(resample(x, 0.97), stick=0.07, jump=0.04, seed=seed)
+        ghost = smear(resample(x, 0.94), len(y), grain=0.4, scatter=0.5, seed=seed)  # half a semitone under the record
+        y = gramophone(y + 0.5 * ghost, 300, 3000, drive=2, width=0.3)
+        y += 0.5 * circular(lambda z: reverb(z, 6, 2500), y)
+        return y + crackle(len(y), 8, 0.012, seed)
+    length = 2 * len(x)
+    y = (smear(x, length, grain=0.5, scatter=1.0, seed=seed)
+         + 0.7 * smear(resample(x, 0.84), length, grain=0.7, scatter=2.0, seed=seed + 1)     # three semitones down
+         + 0.5 * smear(resample(x, 0.707), length, grain=0.9, scatter=3.0, seed=seed + 2))   # a tritone down
+    lucid = x[: 6 * 44100].copy()  # the opening phrase, once, as it was
+    lucid *= np.clip(np.minimum(np.arange(len(lucid)), len(lucid) - np.arange(len(lucid))) / 44100, 0, 1)[:, None]
+    y[length // 2: length // 2 + len(lucid)] += 1.2 * lucid
+    y = gramophone(y, 350, 2500, drive=4, width=0.2)
+    y += 0.8 * circular(lambda z: reverb(z, 9, 2000), y)
+    return y + crackle(length, 15, 0.02, seed)
+
+
 TRACKS = {'tabor': tabor, **{f'song_{n}': lambda n=n: lullaby(n) for n in SONGS}}
 
 if __name__ == '__main__':
     for name in sys.argv[1:] or TRACKS:
-        save(OUT / f'{name}.ogg', level(TRACKS[name]()))
-        print(OUT / f'{name}.ogg')
+        x = TRACKS[name]()
+        renders = {name: x} | ({f'{name}_wear{k}': wear(x, k, k) for k in (1, 2, 3)} if name.startswith('song_') else {})
+        for out, y in renders.items():
+            save(OUT / f'{out}.ogg', level(y))
+            print(OUT / f'{out}.ogg')

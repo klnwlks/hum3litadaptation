@@ -10,6 +10,16 @@ const FLICKER_SECONDS = [0, 1.6, 1.6, 1.6, 1, 0.1, 0.1, 0]
 const CUT_BEAT_SECONDS = 0.8
 const REST_LETHARGY = 20 // TUNE
 
+// TUNE: numbness per stage of wear on her song (0-3; 12 numbness a cut, so a stage every two cuts) and its volume.
+const WEAR_NUMBNESS = 24
+const MUSIC_VOLUME = 0.5
+
+// Her song in room n, worn by his numbness: clean, an old record, a stuck one, a wash (scripts/music/compose.py).
+const songMusic = (n: number) => (s: State) => {
+  const wear = Math.min(3, Math.floor(num(s, 'numbness') / WEAR_NUMBNESS))
+  return { src: `/music/song_${n}${wear ? `_wear${wear}` : ''}.ogg`, volume: MUSIC_VOLUME }
+}
+
 // EDIT: what he says on taking up the knife, by song (index 1-7). Plays after the pickup lines, then the cut follows at once.
 const KNIFE_LINES: Line[][] = [
   [],
@@ -104,6 +114,7 @@ export function songRoom({ n, arrive, effects, ...room }: Song): Level {
   return grayBox({
     ...room,
     id,
+    music: room.music ?? songMusic(n),
     effects: (s) => ({
       desaturate: 1 - saturation(s),
       grain: 0.25 + num(s, 'numbness') / 200,

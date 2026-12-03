@@ -2,7 +2,7 @@ import { useFrame } from '@react-three/fiber'
 import { useEffect, useRef, type RefObject } from 'react'
 import { resolve, type Player } from './level'
 import type { PerceptionFrame } from './perception'
-import type { Emitter, Level, Perception, State, Thing, Vec } from './types'
+import type { Emitter, Level, Perception, Sound, State, Thing, Vec } from './types'
 
 let context: AudioContext | null = null
 const buffers = new Map<string, Promise<AudioBuffer | null>>()
@@ -125,6 +125,16 @@ class Loop {
     this.gain.gain.setTargetAtTime(volume, audio().currentTime, FADE / 4)
   }
 
+  // Drags the record: playback slows by `depth` (0-1) and creeps back over `seconds`.
+  warp(depth: number, seconds: number) {
+    const rate = this.source?.playbackRate
+    if (!rate) return
+    const now = audio().currentTime
+    rate.cancelScheduledValues(now)
+    rate.setTargetAtTime(1 - depth, now, 0.08)
+    rate.setTargetAtTime(1, now + 0.3, seconds / 4)
+  }
+
   stop() {
     this.stopped = true
     const now = audio().currentTime
@@ -138,6 +148,24 @@ class Loop {
   }
 }
 
+// One looping file: a new src crossfades in; a new volume on the same src glides to it without restarting.
+function useLoop(sound: Sound | undefined): RefObject<Loop | null> {
+  const src = sound?.src
+  const volume = sound?.volume ?? 1
+  const loop = useRef<Loop | null>(null)
+  useEffect(() => {
+    if (!src) return
+    const current = new Loop(src, volume)
+    loop.current = current
+    return () => {
+      current.stop()
+      loop.current = null
+    }
+  }, [src]) // eslint-disable-line react-hooks/exhaustive-deps -- volume glides below
+  useEffect(() => loop.current?.glide(volume), [volume])
+  return loop
+}
+
 type Placed = { key: string; at: Vec; sound: Emitter }
 
 export function useSoundscape(
@@ -145,21 +173,8 @@ export function useSoundscape(
   perception: Perception | undefined, senses: RefObject<PerceptionFrame | null>,
 ) {
   const nextBeat = useRef(0)
-  const ambience = level.ambience ? resolve(level.ambience, state) : undefined
-  const ambienceSrc = ambience?.src
-  const ambienceVolume = ambience?.volume ?? 1
-  const ambienceLoop = useRef<Loop | null>(null)
-  // A new file crossfades in; a new volume on the same file glides to it without restarting.
-  useEffect(() => {
-    if (!ambienceSrc) return
-    const loop = new Loop(ambienceSrc, ambienceVolume)
-    ambienceLoop.current = loop
-    return () => {
-      loop.stop()
-      ambienceLoop.current = null
-    }
-  }, [ambienceSrc]) // eslint-disable-line react-hooks/exhaustive-deps -- volume glides below
-  useEffect(() => ambienceLoop.current?.glide(ambienceVolume), [ambienceVolume])
+  useLoop(level.ambience && resolve(level.ambience, state))
+  const music = useLoop(level.music && resolve(level.music, state))
 
   const placed: Placed[] = []
   for (const t of things) {
@@ -205,6 +220,7 @@ export function useSoundscape(
         worldFilter?.frequency.setTargetAtTime(hz, now, 0.035)
       }
       if (frame.cut) {
+        music.current?.warp(0.08 + 0.3 * fracture, 1 + 3 * fracture)
         tone(context, now, 1290 - 480 * fracture, 1160 - 460 * fracture, 0.04, 0.24 + 0.36 * fracture)
         if (fracture > 0.3) tone(context, now + 0.12, 1060, 780, 0.026 * fracture, 0.36 + 0.45 * fracture)
         nextBeat.current = now + 0.45

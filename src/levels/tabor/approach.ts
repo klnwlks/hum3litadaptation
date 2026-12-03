@@ -8,6 +8,8 @@ import { treeFern, withFauna } from './wildlife'
 import { bark, woodland } from './woodland'
 
 const SKY = '#0a0d1a'
+// The climb's music carries on unbroken through all three rooms (scripts/music/compose.py).
+const MUSIC = { src: '/music/tabor.ogg', volume: 0.4 } // TUNE: volume
 
 export const title = cardRoom('r_title', 's01_title', [ph('legend', 'the order: the king is sick'), ph('system', 'equipment given')], (ctx) => {
   for (const item of EQUIPMENT) ctx.give(item)
@@ -19,6 +21,7 @@ const puzzle = { color: '#4a4a4a', lines: [ph('system', 'optional tool puzzle')]
 // An avenue of the legend: monuments face the path in pairs; above them, an empty plinth where the next pair would stand.
 export const foot = withFauna(woodland(grayBox({
   id: 'r_foot',
+  music: MUSIC,
   name: 'Foot of Mount Tabor',
   view: 'top',
   sky: SKY,
@@ -95,6 +98,7 @@ export const foot = withFauna(woodland(grayBox({
 // Easy switchbacks; her traces wait off the path for whoever wanders.
 export const ascentA = withFauna(woodland(grayBox({
   id: 'r_ascent_a',
+  music: MUSIC,
   name: 'Mount Tabor, Lower Slope',
   view: 'top',
   sky: SKY,
@@ -167,6 +171,7 @@ export const ascentA = withFauna(woodland(grayBox({
 // The path narrows toward the top; the second son got further than the eldest.
 export const ascentB = withFauna(woodland(grayBox({
   id: 'r_ascent_b',
+  music: MUSIC,
   name: 'Mount Tabor, Upper Slope',
   view: 'top',
   sky: SKY,

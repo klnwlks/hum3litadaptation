@@ -233,6 +233,8 @@ export interface Level {
   // Cube background, faces +x, -x, +y, -y, +z, -z. Seen only where the walls leave an opening.
   skybox?: readonly [string, string, string, string, string, string]
   ambience?: Dyn<Sound | undefined>
+  // Looping score beside the ambience. A new src crossfades in; the same src carries on across levels.
+  music?: Dyn<Sound | undefined>
   fog?: Dyn<Fog | undefined>
   triggers?: Trigger[]
   // Runs on the cut key while no dialogue or menu is open.

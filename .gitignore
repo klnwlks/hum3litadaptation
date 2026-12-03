@@ -24,5 +24,7 @@ dist-ssr
 *.sw?
 
 .textures-cache/
-.music-cache/
 .sounds-cache/
+__pycache__/
+# Renders of scripts/music/compose.py, kept out of git until the tracks are approved.
+public/music/

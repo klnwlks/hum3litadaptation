@@ -252,6 +252,80 @@ def dropouts(x, seconds, length=0.25):
     return x * gain[:, None]
 
 
+# Record wear, after The Caretaker: loops that age into an old 78, stick, and blur into a memory of themselves.
+
+def circular(fn, x):
+    """Runs a filter over three copies of a loop and keeps the middle one, so its memory wraps around the seam."""
+    y = fn(np.concatenate([x, x, x]))
+    n = len(y) // 3
+    return y[n:2 * n]
+
+
+def resample(x, ratio):
+    """Plays a loop `ratio` times as fast: below 1 it is lower and slower, a record on a tired turntable."""
+    pos = np.arange(0, len(x), ratio)
+    i0 = pos.astype(int)
+    frac = (pos - i0)[:, None]
+    return x[i0] * (1 - frac) + x[(i0 + 1) % len(x)] * frac
+
+
+def gramophone(x, low, high, drive=1.0, width=0.3):
+    """A 78 through a horn: a narrow band, nearly mono, driven into its own grit."""
+    mid = x.mean(axis=1, keepdims=True)
+    y = circular(lambda z: filtered(filtered(z, high, 'lowpass'), low, 'highpass'), mid + width * (x - mid))
+    peak = np.abs(y).max()
+    return np.tanh(drive * y / peak) / np.tanh(drive) * peak
+
+
+def crackle(n, pops, surface, seed=0):
+    """Vinyl: `pops` clicks a second, mostly small, some loud, over a surface noise that swells with each turn of a 78."""
+    rng = np.random.default_rng(seed)
+    impulses = np.zeros((n, 2))
+    count = rng.poisson(pops * n / SR)
+    sizes = np.minimum(0.3, 0.02 * rng.pareto(2.5, count))
+    np.add.at(impulses, rng.integers(0, n, count), sizes[:, None] * rng.uniform(0.3, 1, (count, 2)))
+    click = np.exp(-np.arange(int(0.0015 * SR)) / (0.0003 * SR)) * rng.standard_normal(int(0.0015 * SR))
+    out = np.stack([signal.fftconvolve(impulses[:, c], click)[:n] for c in range(2)], axis=1)
+    turns = max(1, round(78 / 60 * n / SR))
+    swell = 1 + 0.5 * np.sin(TAU * turns * np.arange(n) / n)
+    return out + surface * filtered(filtered(rng.standard_normal((n, 2)), 1800, 'lowpass'), 150, 'highpass') * swell[:, None]
+
+
+def skips(x, stick, jump, seed=0, fade=0.02):
+    """A record that sticks and jumps, one groove (a turn of a 78) at a time: a groove plays 2-4 times with chance
+    `stick` and is skipped with chance `jump`."""
+    rng = np.random.default_rng(seed)
+    groove = int(60 / 78 * SR)
+    order = []
+    for i in range(len(x) // groove):
+        roll = rng.random()
+        if roll >= jump:
+            order += [i] * (int(rng.integers(2, 5)) if roll < jump + stick else 1)
+    f = int(fade * SR)
+    out = np.zeros((len(order) * groove + f, 2))
+    for j, i in enumerate(order):
+        piece = x[(i * groove + np.arange(groove + f)) % len(x)]
+        piece[:f] *= np.linspace(0, 1, f)[:, None]
+        piece[-f:] *= np.linspace(1, 0, f)[:, None]
+        out[j * groove: j * groove + groove + f] += piece
+    out[:f] += out[-f:]
+    return out[:-f]
+
+
+def smear(x, length, grain=0.3, scatter=0.2, seed=0):
+    """Granular stretch to `length` samples: x is read start to end as the output runs, in overlapping grains read up to
+    about `scatter` seconds off, so the music blurs into a wash of itself."""
+    rng = np.random.default_rng(seed)
+    g = int(grain * SR)
+    idx = np.arange(g)
+    window = np.hanning(g)[:, None]
+    out = np.zeros((length, 2))
+    for o in range(0, length, g // 4):
+        read = int(o * len(x) / length + rng.normal(0, scatter * SR))
+        out[(o + idx) % length] += x[(read + idx) % len(x)] * window
+    return out / 2
+
+
 def level(x, rms=0.08):
     """Even loudness across tracks, soft-clipped below full scale."""
     x = x * rms / np.sqrt(np.mean(x ** 2))
