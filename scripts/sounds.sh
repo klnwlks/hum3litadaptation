@@ -37,7 +37,7 @@ loop() { # <name> <seconds> <inputs...> -- <filtergraph ending in [mix]>
 peak() { ffmpeg -hide_banner -i "$1" -af volumedetect -f null - 2>&1 | sed -n 's/.*max_volume: \([-0-9.]*\) dB.*/\1/p'; }
 
 # Single hits: the <count> strongest attacks after <skip> seconds (RMS jumping 15 dB within 150 ms, at most 30 dB under
-# the loudest), at least <seconds> apart, each cut to <seconds> and peak-normalized to -3 dB.
+# the loudest), at least <seconds> apart, each cut to <seconds> and peak-normalized to $PEAK dB.
 slice() { # <prefix> <source id> <count> <skip> <seconds> [extra filters]
   onsets=$(ffmpeg -hide_banner -ss "$4" -i "$CACHE/$2.mp3" -ac 1 \
     -af "highpass=f=120,asetnsamples=n=441,astats=metadata=1:reset=1,ametadata=print:key=lavfi.astats.Overall.RMS_level:file=-" \
@@ -60,7 +60,7 @@ slice() { # <prefix> <source id> <count> <skip> <seconds> [extra filters]
     ffmpeg -loglevel error -y -ss "$start" -t "$5" -i "$CACHE/$2.mp3" \
       -af "$GRADE${6:+,$6},afade=t=in:d=0.005,afade=t=out:st=$(awk "BEGIN { print $5 * 0.6 }"):d=$(awk "BEGIN { print $5 * 0.4 }")" \
       -ac 1 -ar 32000 "$CACHE/slice.wav"
-    ffmpeg -loglevel error -y -i "$CACHE/slice.wav" -af "volume=$(awk "BEGIN { print -3 - ($(peak "$CACHE/slice.wav")) }")dB" \
+    ffmpeg -loglevel error -y -i "$CACHE/slice.wav" -af "volume=$(awk "BEGIN { print $PEAK - ($(peak "$CACHE/slice.wav")) }")dB" \
       -c:a libvorbis -q:a 3 "$OUT/$1-$i.ogg"
     i=$((i + 1))
   done
@@ -99,8 +99,8 @@ loop tabor-ascent-b 60 -ss 10 -i $C/828436.mp3 -ss 30 -i $C/864385.mp3 -- \
 # Piedras Platas: wind, and the crickets slowed two octaves into a low breath.
 loop tree 60 -ss 90 -i $C/864385.mp3 -ss 0 -i $C/828436.mp3 -- \
   "[1]asetrate=44100/4,aresample=44100,lowpass=f=700,volume=1.6[drone];[0]volume=0.4[wind];[drone][wind]amix=inputs=2:normalize=0[mix]"
-# Song 1: the night sea slowed into a lullaby's breathing.
-loop shore 60 -ss 15 -i $C/836484.mp3 -- "[0]asetrate=44100*0.8,aresample=44100,lowpass=f=5000[mix]"
+# Song 1: the night sea, softened.
+loop shore 60 -ss 15 -i $C/836484.mp3 -- "[0]lowpass=f=5000[mix]"
 # Song 2: a shut house, the garden pressing on it from outside.
 loop garden 30 -stream_loop -1 -i $C/754436.mp3 -ss 5 -i $C/381381.mp3 -- \
   "[1]lowpass=f=1200,volume=0.5[out];[0][out]amix=inputs=2:duration=first:normalize=0[mix]"
@@ -120,6 +120,8 @@ loop orchard 60 -ss 20 -t 63 -i $C/828436.mp3 -ss 100 -t 63 -i $C/253301.mp3 -- 
 loop cage 60 -stream_loop -1 -i $C/636872.mp3 -- \
   "[0]asetrate=44100/2,aresample=44100,aecho=0.8:0.85:700|1500:0.5|0.4,volume=0.6[mix]"
 
+# Steps sit well under the ambience; menu sounds are close to the ear.
+PEAK=-11
 slice step-grass 451539 6 1 0.32
 slice step-rock 556002 6 0.5 0.3
 slice step-sand 674338 6 1 0.32
@@ -128,6 +130,7 @@ slice step-wood 584078 6 2 0.45
 slice step-marble 118985 4 0 0.5
 slice step-leaves 329600 6 1 0.35
 
+PEAK=-3
 slice menu-open 427867 1 2 0.35
 slice menu-close 427867 1 10 0.3 "asetrate=44100*0.85,aresample=44100"
 slice menu-move 240789 1 0.5 0.25
