@@ -24,7 +24,7 @@ uniform vec3 uColor;
 uniform vec3 uSky;
 uniform vec3 uSunPos;
 uniform vec3 uSunColor;
-uniform float uSunPeriod;
+uniform float uSunFollow;
 uniform float uWaves;
 uniform float uTime;
 uniform vec2 uShift;
@@ -54,7 +54,7 @@ void main() {
   vec3 body = uColor * lightAt(p, vec3(0.0, 1.0, 0.0));
   vec3 color = mix(body, uSky, fresnel);
   vec3 sunPos = uSunPos;
-  if (uSunPeriod > 0.0) sunPos.x += uSunPeriod * floor((vWorld.x - uSunPos.x) / uSunPeriod + 0.5);
+  if (uSunFollow > 0.5) sunPos.xz += uEye;
   vec3 toSun = normalize(sunPos - vWorld);
   float glint = pow(max(dot(reflect(-v, n), toSun), 0.0), 900.0);
   color += uSunColor * glint * 3.0;
@@ -78,7 +78,7 @@ export function waterMaterial(water: Water): ShaderMaterial {
       uSky: { value: new Color(water.sky) },
       uSunPos: { value: sun ? new Vector3(sun.at.x, sun.height, sun.at.y) : new Vector3() },
       uSunColor: { value: new Color(sun?.color ?? '#000000') },
-      uSunPeriod: { value: sun?.period ?? 0 },
+      uSunFollow: { value: sun?.follow ? 1 : 0 },
       uWaves: { value: water.waves ?? 1 },
       uTime: waterTime,
       uShift: waterShift,

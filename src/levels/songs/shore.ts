@@ -18,8 +18,8 @@ const HOME = PERIOD
 const lane = (fill: string, marks: Record<number, string> = {}) =>
   Array.from({ length: PERIOD }, (_, i) => marks[i] ?? fill).join('').repeat(3)
 const DEEP_ROW = lane('"')
-// Where the glints point: the middle of the sun sprite.
-const SUN = { at: { x: HOME + 20.5, y: 0.5 }, height: 1.4, color: '#ffe0c0', period: PERIOD }
+// Where the glints point: the middle of the sun sprite, as an offset from the player.
+const SUN = { at: { x: 5.5, y: -25.5 }, height: 1.4, color: '#ffe0c0', follow: true }
 const atSea = (s: State) => num(s, 'shore_sea') > 0
 
 // Four frames of crests drifting and a glint wandering over `base`.
@@ -66,10 +66,12 @@ const tide = [1, 2, 3, 4].map(
   }),
 )
 
-// Low on the horizon, behind her; glows through the haze. One per beach copy, so it stays put across the sideways loop.
-const sun = (copy: number): Thing => ({
-  id: `e_sun_${copy}`,
-  at: { x: copy * PERIOD + 19, y: 0 },
+// Low on the horizon, behind her; glows through the haze. It follows the player, like a sun at infinity, so it never
+// nears or jumps across the sideways loop.
+const sun: Thing = {
+  id: 'e_sun',
+  follow: true,
+  at: { x: 4, y: -26 },
   size: { x: 3, y: 1 },
   elevation: 0.2,
   height: 2.4,
@@ -78,7 +80,7 @@ const sun = (copy: number): Thing => ({
   color: '#ffc8a0',
   image: tex('<rect x="10" y="2" width="12" height="28" fill="#ffb890"/><rect x="5" y="6" width="22" height="20" fill="#ffb890"/><rect x="2" y="11" width="28" height="10" fill="#ffb890"/><rect x="11" y="8" width="10" height="16" fill="#ffe0c0"/><rect x="8" y="11" width="16" height="10" fill="#ffe0c0"/>', 32),
   lines: [],
-})
+}
 
 // Song 1, shallow seas: a lullaby to the statues, rest like a tide. Knife: pick it up.
 // No walls: the sea runs to the edge of the map and fades into the sky.
@@ -154,7 +156,7 @@ export const shore = songRoom({
       { color: '#e0d0c0', glow: true, model: undefined, lines: [ph('song', 'her song, briefly clear')] },
     ),
   },
-  things: [...[0, 1, 2].map(sun), ...tide],
+  things: [sun, ...tide],
   // Walking toward the horizon returns him to the beach, facing the other way.
   triggers: [
     // The beach repeats every PERIOD tiles, so stepping out of the middle copy lands him in the same spot of the next:

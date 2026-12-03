@@ -99,8 +99,8 @@ export type Side = 'n' | 'e' | 's' | 'w'
 export interface Water {
   color: string
   sky: string
-  // With `period`, the sun repeats every that many tiles along x, so a level that tiles sideways keeps its glints seamless.
-  sun?: { at: Vec; height: number; color: string; period?: number }
+  // With `follow`, `sun.at` is an offset from the player, so the glints keep pointing at a sun that never nears.
+  sun?: { at: Vec; height: number; color: string; follow?: boolean }
   waves?: number
 }
 
@@ -187,6 +187,8 @@ export interface Thing extends Look {
   lean?: Vec
   // Seconds visible, then the same hidden, hard cuts. Visual only: it still collides and interacts.
   blink?: number
+  // `at` is an offset from the player and it moves with him, like a sun at infinity. Meant for non-solid scenery.
+  follow?: boolean
   solid?: boolean
   // Every `every` seconds it jumps (no tweening) to the next tile in [at, ...to], looping. Pauses during dialogue;
   // a solid thing skips a jump that would land on the player.

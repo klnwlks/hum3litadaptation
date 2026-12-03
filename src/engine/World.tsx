@@ -161,11 +161,14 @@ export function World({ level, things, state, playerRef, playerLook, paused, per
           <TileMesh key={`${x},${y}`} x={x} y={y} tile={level.tiles[ch]} ceiling={ceiling} height={ceilingHeight} />
         )),
       )}
-      {things.map((t) => (
-        <Blink key={t.id} every={t.blink}>
-          <ThingMesh thing={t} view={state.view} />
-        </Blink>
-      ))}
+      {things.map((t) => {
+        const mesh = <ThingMesh thing={t} view={state.view} />
+        return (
+          <Blink key={t.id} every={t.blink}>
+            {t.follow ? <Follow playerRef={playerRef}>{mesh}</Follow> : mesh}
+          </Blink>
+        )
+      })}
       <Proto />
       <group ref={body}>
         {playerLook.image ?? playerLook.imageTop ? (
@@ -221,6 +224,12 @@ function TileMesh({ x, y, tile, ceiling, height }: { x: number; y: number; tile:
       )}
     </>
   )
+}
+
+function Follow({ playerRef, children }: { playerRef: RefObject<Player>; children: ReactNode }) {
+  const ref = useRef<Group>(null)
+  useFrame(() => ref.current?.position.set(playerRef.current.pos.x, 0, playerRef.current.pos.y))
+  return <group ref={ref}>{children}</group>
 }
 
 function Blink({ every, children }: { every?: number; children: ReactNode }) {
