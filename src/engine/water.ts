@@ -51,7 +51,7 @@ void main() {
   vec3 n = normalize(vec3(-slope.x * uWaves, 1.0, -slope.y * uWaves));
   vec3 v = normalize(cameraPosition - vWorld);
   float fresnel = 0.02 + 0.98 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
-  vec3 body = uColor * lightAt(p, vWorld.y, vec3(0.0, 1.0, 0.0));
+  vec3 body = uColor * lightAt(p, vWorld.y, vec3(0.0, 1.0, 0.0), false);
   vec3 color = mix(body, uSky, fresnel);
   vec3 sunPos = uSunPos;
   if (uSunFollow > 0.5) sunPos.xz += uEye;

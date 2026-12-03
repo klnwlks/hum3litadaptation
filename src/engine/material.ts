@@ -86,7 +86,12 @@ void main() {
 #ifdef GLOW
   gl_FragColor = vec4(base.rgb, 1.0);
 #else
-  gl_FragColor = vec4(fogged(base.rgb * (lightAt(tile, vWorld.y, n) + uEmission), vWorld.xz), 1.0);
+#ifdef GRID_UV
+  bool onThing = false;
+#else
+  bool onThing = true;
+#endif
+  gl_FragColor = vec4(fogged(base.rgb * (lightAt(tile, vWorld.y, n, onThing) + uEmission), vWorld.xz), 1.0);
 #endif
 }`
 

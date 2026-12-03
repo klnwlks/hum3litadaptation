@@ -191,11 +191,13 @@ float visible(vec2 from, vec2 to, vec2 z, float self) {
   return 1.0;
 }
 
-vec3 lightAt(vec2 tile, float height, vec3 normal) {
+// \`onThing\`: the fragment is a thing's surface, so its own cells don't shadow it. Ground and walls get no such
+// pass: the cells a thing claims round outward, and floor inside them must still fall in the thing's shadow.
+vec3 lightAt(vec2 tile, float height, vec3 normal, bool onThing) {
   vec3 sum = uAmbient;
   vec3 own = occupant(ivec2(floor(tile * SHADOW_RES)));
   bool inWall = own.x > 0.5 && own.y == 0.0;
-  float self = own.x > 0.5 ? own.y : 0.0;
+  float self = onThing && own.x > 0.5 ? own.y : 0.0;
   vec2 cell = floor(tile);
   bool upright = abs(normal.y) < 0.5;
   for (int i = 0; i < MAX_LIGHTS; i++) {
