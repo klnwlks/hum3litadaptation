@@ -68,9 +68,9 @@ export const palace = songRoom({
     'w........G........#.#',
     '#..F..............#H#',
     'w...TTTTTTTTTT....#.#',
-    'w...TTTTTTTTTTk...#.#',
+    'w...TTTTTTTTTT....#.#',
     '#....Y..P..Z..P...###',
-    '..................###',
+    '.............k....###',
     '#.................###',
     '#.................###',
     '########...##########',
@@ -116,12 +116,13 @@ export const palace = songRoom({
       {
         id: 'e_carving_knife',
         color: '#b0b0c0',
-        height: 0.1,
+        solid: true,
+        height: 0.67,
         model: carvingKnife,
         shown: (s) => !knifeFound(5)(s),
         lines: [
           {
-            ...line('prince', 'A carving knife by the roast.'),
+            ...line('prince', 'A carving knife on a side table by the feast.'),
             choices: [
               rest('Stay for the toast'),
               { text: 'Take the knife', lines: [line('prince', 'Taking it means leaving the glory. I take it.')], after: findKnife(5) },
@@ -129,7 +130,7 @@ export const palace = songRoom({
           },
         ],
       },
-      { color: '#b0b0c0', model: steelKnife, lines: [line('prince', 'The knife.')] },
+      { color: '#b0b0c0', solid: false, height: 0.1, model: steelKnife, lines: [line('prince', 'The knife.')] },
     ),
     H: her(5, [line('song', '♪ faint, beyond the windows: a small figure rising again, like first leaves after rain ♪')]),
   },

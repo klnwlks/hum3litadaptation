@@ -71,70 +71,73 @@ export const feather = weathered([
 ], featherGrain).map((part): ModelPart => ({ ...part, rotation: [0, -0.42, 0] }))
 
 const steelGrain = tex('<path fill="#344456" opacity=".5" d="M0 3h5v1H0zm6 4h7v1H6zm-3 6h8v1H3z"/><path fill="#faf3cd" opacity=".55" d="M9 2h6v1H9zM2 9h8v1H2zm11 5h3v1h-3z"/>')
-const steel = '#89939e'
-const edge = '#d2d9d7'
+const steel = '#aebcc8'
+const edge = '#edf3ef'
 const grip: [number, number][] = [[-0.33, -0.035], [-0.29, -0.06], [-0.09, -0.055], [-0.06, -0.031],
   [-0.06, 0.036], [-0.29, 0.054], [-0.33, 0.027]]
 
 function smallKnife(at: V3, rot: V3) {
   return bladeProp([
-    prism(steel, at, [[-0.06, -0.041], [0.14, -0.052], [0.28, -0.018], [0.35, 0.039], [-0.06, 0.049]], 0.024, rot),
-    prism(edge, at, [[-0.06, -0.044], [0.14, -0.055], [0.28, -0.018], [0.35, 0.039],
-      [0.22, -0.002], [0.12, -0.027], [-0.06, -0.023]], 0.029, rot),
+    prism(steel, at, [[-0.06, -0.057], [0.14, -0.07], [0.28, -0.024], [0.38, 0.049], [-0.06, 0.066]], 0.027, rot),
+    prism(edge, at, [[-0.06, -0.06], [0.14, -0.073], [0.28, -0.024], [0.38, 0.049],
+      [0.22, -0.002], [0.12, -0.035], [-0.06, -0.026]], 0.034, rot),
     prism('#51413a', at, grip, 0.04, rot),
   ])
 }
 
 function bladeProp(parts: Part[]): ModelPart[] {
   return weathered(parts, steelGrain).map((part) =>
-    part.color === steel || part.color === edge ? { ...part, emission: 0.15 } : { ...part, image: wood },
+    part.color === steel || part.color === edge ? { ...part, emission: part.color === edge ? 0.58 : 0.34 } : { ...part, image: wood },
   )
 }
 
 export const steelKnife = smallKnife([0, 0.018, 0], [-Math.PI / 2, 0, -0.42])
 export const shoreKnife = smallKnife([0, 0.32, 0], [0, 0.35, 1.36])
-  .map((part) => part.emission ? { ...part, emission: 0.34 } : part)
+  .map((part) => part.emission ? { ...part, emission: part.emission + 0.12 } : part)
 
 export const gardenShears = bladeProp([
   ...[-1, 1].flatMap((side) => [
     prism(steel, [0, 0.022, 0], [[-0.04, -0.04 * side], [0.12, 0.015 * side], [0.39, 0.115 * side],
       [0.29, 0.145 * side], [0.01, 0.045 * side]], 0.021),
-    slab('#5a4631', [-0.146, 0.034, side * 0.067], [0.22, 0.043, 0.039], [0, side * 0.44, 0]),
-    ring('#886140', [-0.29, 0.039, side * 0.13], 0.066, 0.017, flat, [1.3, 1, 1]),
+    slab('#795431', [-0.146, 0.034, side * 0.067], [0.22, 0.043, 0.039], [0, side * 0.44, 0]),
+    ring('#a77640', [-0.29, 0.039, side * 0.13], 0.066, 0.017, flat, [1.3, 1, 1]),
   ]),
   rod(edge, [0, 0.044, 0], 0.031, 0.031, 0.025),
 ])
 
 export const paletteKnife = bladeProp([
   prism('#604736', [0, 0.02, 0], grip, 0.047),
-  prism(steel, [0, 0.045, 0], [[-0.08, -0.017], [0.04, -0.02], [0.17, -0.064], [0.32, -0.023],
-    [0.34, 0.016], [0.2, 0.072], [0.06, 0.019], [-0.08, 0.02]], 0.018),
-  prism('#a76569', [0, 0.064, 0], [[0.17, -0.043], [0.25, -0.018], [0.26, 0.027], [0.2, 0.046], [0.145, 0.012]], 0.005),
+  prism(steel, [0, 0.045, 0], [[-0.08, -0.02], [0.04, -0.022], [0.17, -0.084], [0.34, -0.034],
+    [0.37, 0.02], [0.2, 0.088], [0.06, 0.022], [-0.08, 0.022]], 0.021),
+  prism('#a76569', [0, 0.068, 0], [[0.17, -0.043], [0.25, -0.018], [0.26, 0.027], [0.2, 0.046], [0.145, 0.012]], 0.005),
 ])
 
 export const toySword = weathered([
-  prism('#a7774b', [0, 0.021, 0], [[-0.18, -0.064], [0.31, -0.054], [0.43, -0.014],
+  prism('#c7925e', [0, 0.021, 0], [[-0.18, -0.064], [0.31, -0.054], [0.43, -0.014],
     [0.44, 0.024], [0.34, 0.063], [-0.18, 0.067]], 0.052, [-Math.PI / 2, 0, 0.48]),
   prism('#6e4635', [0, 0.016, 0], [[-0.44, -0.043], [-0.19, -0.043], [-0.19, -0.13], [-0.13, -0.14],
     [-0.115, 0.13], [-0.18, 0.138], [-0.19, 0.042], [-0.44, 0.046]], 0.069, [-Math.PI / 2, 0, 0.48]),
 ], wood)
 
-// The interaction tile is beside the feast table; the model rests on its near end.
-const carvingAt: V3 = [-0.76, 0.59, 0]
-const carvingRot: V3 = [-Math.PI / 2, 0, Math.PI / 2]
+// Keep the knife and its stand in the same interaction tile, apart from the feast clutter.
+const carvingAt: V3 = [0, 0.6, 0]
+const carvingRot: V3 = [-Math.PI / 2, 0, -0.44]
 export const carvingKnife = bladeProp([
-  prism(steel, carvingAt, [[-0.1, -0.046], [0.19, -0.059], [0.37, -0.028], [0.44, 0.051], [-0.1, 0.069]], 0.027, carvingRot),
-  prism(edge, carvingAt, [[-0.1, -0.048], [0.19, -0.062], [0.37, -0.028], [0.44, 0.051],
-    [0.32, -0.013], [0.16, -0.042], [-0.1, -0.026]], 0.03, carvingRot),
-  prism('#613e2d', carvingAt, grip, 0.051, carvingRot),
-  ...[0.15, 0.27].map((z) => rod(edge, [-0.76, 0.641, z], 0.014, 0.014, 0.009)),
+  slab('#584036', [0, 0.547, 0], [0.94, 0.098, 0.65]),
+  ...[-0.363, 0.363].flatMap((x) => [-0.237, 0.237].map((z) =>
+    slab('#46332a', [x, 0.26, z], [0.082, 0.52, 0.082]))),
+  prism(steel, carvingAt, [[-0.1, -0.061], [0.2, -0.083], [0.39, -0.039], [0.47, 0.074], [-0.1, 0.092]], 0.031, carvingRot),
+  prism(edge, carvingAt, [[-0.1, -0.065], [0.2, -0.087], [0.39, -0.039], [0.47, 0.074],
+    [0.32, -0.01], [0.16, -0.045], [-0.1, -0.031]], 0.038, carvingRot),
+  prism('#825333', carvingAt, grip, 0.059, carvingRot),
+  ...[-0.15, -0.27].map((x) => rod(edge, [x * Math.cos(0.44), 0.659, x * Math.sin(0.44)], 0.017, 0.017, 0.008)),
 ])
 
 export const harvestHook = weathered([
   prism(steel, [0, 0, 0], [[-0.052, 0.24], [-0.08, 0.4], [-0.034, 0.51], [0.08, 0.557], [0.2, 0.52],
     [0.253, 0.423], [0.22, 0.333], [0.154, 0.291], [0.18, 0.398], [0.14, 0.456], [0.04, 0.453], [0.012, 0.375], [0.025, 0.24]], 0.039, [0, 0.3, 0]),
   rod('#705338', [-0.01, 0.145, 0.008], 0.044, 0.047, 0.265, [0, 0, 0.14]),
-], rust)
+], rust).map((part) => part.color === steel ? { ...part, emission: 0.48 } : part)
 
 export const paleAster = weathered([
   tube('#58683e', [[-0.05, 0, 0.035], [-0.01, 0.16, 0], [0.037, 0.31, -0.022]], 0.018),
