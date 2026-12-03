@@ -1,7 +1,7 @@
 import type { Trigger } from '../../engine/types'
 import { collapse } from '../../game/state'
 import { findKnife, her, knifeFound, rest, songRoom, twin } from './dream'
-import { falseWindow } from '../props/false-windows'
+import { falseWindow, skybox } from '../props/false-windows'
 import { cageOnDisplay, feastTable, goldenCage } from '../props/royal-props'
 import { chandelier, litFixture } from '../props/room-fixtures'
 import { FLASHLIGHT, photo, ph, tex } from '../room'
@@ -13,9 +13,10 @@ const chandeliers = [
   { x: 9.25, y: 10.15 },
 ].map((at, i) => litFixture(`palace_chandelier_${i + 1}`, at, CEILING_HEIGHT,
   { color: '#ffd2a1', intensity: 0.9, radius: 4.75, flicker: 0.12 }, chandelier))
-const windows = [4.35, 6.45].map((y, i) => falseWindow({
-  id: `palace_false_window_${i + 1}`, center: { x: 18, y }, face: 'w',
-  height: 1.53, aperture: [1.48, 1.76], sky: 'palace', trim: '#a5886e', mullions: [],
+const WALL = { color: '#6a5a4a', solid: true, image: photo('hall-wall') }
+const windows = [3, 6].flatMap((y, i) => falseWindow({
+  id: `palace_false_window_${i + 1}`, tile: { x: 0, y }, tiles: 2, face: 'e',
+  sill: 0.55, head: 2.25, ceiling: CEILING_HEIGHT, wall: WALL, trim: '#a5886e', glow: '#a9a8e0',
 }))
 // Every door leads back into the banquet hall.
 const door = (at: Trigger['at'], size?: Trigger['size']): Trigger => ({ at, size, enter: ({ goto }) => goto('r_song_05', HALL) })
@@ -31,7 +32,8 @@ export const palace = songRoom({
   view: '3d',
   tiles: {
     '.': { color: '#5a3a3a', image: photo('marble-checker') },
-    '#': { color: '#6a5a4a', solid: true, image: photo('hall-wall') },
+    '#': WALL,
+    w: { ...WALL, wall: false },
   },
   // Glory by candlelight, already coming apart: heavy dither, split color, scanlines.
   effects: { dither: 0.75, aberration: 0.25, scanlines: 0.3, bloom: 0.42, tint: { color: '#ff5070', amount: 0.25 } },
@@ -42,16 +44,20 @@ export const palace = songRoom({
   },
   lighting: { ambient: 0.1, ambientColor: '#ffd0b0', player: { ...FLASHLIGHT, intensity: 0.9, radius: 5 } },
   fog: { distance: 9 },
+  skybox: skybox({
+    zenith: '#1c1f3d', sky: '#36386a', horizon: '#76689a', far: '#2b2c4c', near: '#171a31', ground: '#101224',
+    sun: { color: '#f4d8c6', faces: [1] },
+  }),
   things: [...chandeliers, ...windows],
   map: [
     '#####################',
     '########...##########',
     '########...##########',
-    '#.................#.#',
-    '#........G........#.#',
+    'w.................#.#',
+    'w........G........#.#',
     '#..F..............#H#',
-    '#...TTTTTTTTTT....#.#',
-    '#...TTTTTTTTTTk...#.#',
+    'w...TTTTTTTTTT....#.#',
+    'w...TTTTTTTTTTk...#.#',
     '#....Y..P..Z..P...###',
     '..................###',
     '#.................###',

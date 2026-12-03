@@ -2,7 +2,7 @@ import type { State, Thing } from '../../engine/types'
 import { inc, num, REDACTION } from '../../game/state'
 import { findKnife, flickering, her, knifeFound, pair, rest, songRoom, type Real } from './dream'
 import { card, ph, photo, tex } from '../room'
-import { falseWindow } from '../props/false-windows'
+import { falseWindow, skybox } from '../props/false-windows'
 import { fathersDesk, kingsOrder } from '../props/room-accents'
 import { bedsideLamp, litFixture } from '../props/room-fixtures'
 import { brotherBeds, princeBed, violinCase } from '../props/scenery'
@@ -98,9 +98,10 @@ const things: Thing[] = [
 const lamps = [2.73, 10.27].map((x, i) => litFixture(`bedroom_lamp_${i + 1}`, { x, y: 9.48 }, 0,
   { color: '#ffcb91', intensity: 0.68, radius: 3.4 }, bedsideLamp))
 
+const WALL = { color: '#b09070', solid: true, image: photo('bedroom-wall') }
 const window = falseWindow({
-  id: 'bedroom_false_window', center: { x: 6.5, y: 1 }, face: 's',
-  height: 1.16, aperture: [3.15, 1.14], sky: 'bedroom', trim: '#a28b73', mullions: [-1 / 6, 1 / 6],
+  id: 'bedroom_false_window', tile: { x: 5, y: 0 }, tiles: 3, face: 's',
+  sill: 0.48, head: 1.56, ceiling: 1.9, wall: WALL, trim: '#a28b73', glow: '#ffcfa6',
 })
 
 // Song 4, summer: a lullaby to the newest stones, his brothers. Knife: choose the toy. The turning point.
@@ -110,7 +111,8 @@ export const childhood = songRoom({
   view: '3d',
   tiles: {
     '.': { color: '#8a6a48', image: photo('bedroom-floor') },
-    '#': { color: '#b09070', solid: true, image: photo('bedroom-wall') },
+    '#': WALL,
+    w: { ...WALL, wall: false },
   },
   // Weak bedside light leaves the bar of sun from the window dominant.
   effects: (s) => ({
@@ -127,8 +129,12 @@ export const childhood = songRoom({
   },
   lighting: { ambient: 0.07, ambientColor: '#ffe8d0' },
   fog: { distance: 12 },
+  skybox: skybox({
+    zenith: '#6c4862', sky: '#b06f72', horizon: '#eeae86', far: '#7b5a66', near: '#3e2f3f', ground: '#2b2230',
+    sun: { color: '#ffe0a0', faces: [3] },
+  }),
   map: [
-    '#############',
+    '#####www#####',
     '#.....H.....#',
     ...Array<string>(8).fill('#...........#'),
     '#.....@.....#',
@@ -145,6 +151,6 @@ export const childhood = songRoom({
       { light: { color: '#fff0d8', intensity: 2.2, radius: 10 } },
     ),
   },
-  things: [...things, ...lamps, window],
+  things: [...things, ...lamps, ...window],
   triggers: [{ at: { x: 1, y: 5 }, size: { x: 11, y: 1 }, enter: (ctx) => (ctx.flash('#000000'), inc(ctx, 'mirror_flips')) }],
 })

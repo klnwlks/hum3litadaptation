@@ -2,7 +2,7 @@ import type { Thing, Trigger, Vec } from '../../engine/types'
 import { inc, num } from '../../game/state'
 import { findKnife, her, knifeFound, rest, songRoom, twin } from './dream'
 import { card, FLASHLIGHT, photo, ph, tex } from '../room'
-import { falseWindow } from '../props/false-windows'
+import { falseWindow, skybox } from '../props/false-windows'
 import { bareBranch, gardenGate, looseNet, standingMirror } from '../props/room-accents'
 import { gardenLantern, litFixture } from '../props/room-fixtures'
 import { overgrownChair, wateringCan } from '../props/scenery'
@@ -11,16 +11,11 @@ const CEILING_HEIGHT = 2.1
 const lanterns = [{ x: 8.4, y: 12.1 }, { x: 4.2, y: 8.2 }, { x: 11.7, y: 7.4 }, { x: 7.0, y: 2.55 }]
   .map((at, i) => litFixture(`garden_lantern_${i + 1}`, at, CEILING_HEIGHT,
     { color: '#e8d9a9', intensity: 0.56, radius: 3.1, flicker: 0.06 }, gardenLantern))
-const windows = [
-  falseWindow({
-    id: 'garden_false_window_west', center: { x: 1, y: 8.05 }, face: 'e',
-    height: 1.24, aperture: [2.35, 1.10], sky: 'garden', trim: '#7f7e68',
-  }),
-  falseWindow({
-    id: 'garden_false_window_east', center: { x: 16, y: 12.48 }, face: 'w',
-    height: 1.27, aperture: [2.25, 1.05], sky: 'garden', trim: '#7f7e68',
-  }),
-]
+const WALL = { color: '#7a6a5a', solid: true, image: photo('wallpaper') }
+const windows = ([[{ x: 0, y: 7 }, 'e'], [{ x: 16, y: 11 }, 'w']] as const).flatMap(([tile, face]) => falseWindow({
+  id: `garden_false_window_${face}`, tile, tiles: 2, face,
+  sill: 0.5, head: 1.72, ceiling: CEILING_HEIGHT, wall: WALL, trim: '#7f7e68', glow: '#d8b2d0',
+}))
 
 // The garden runs north: each doorway grows shut once he is two rows past it.
 const MAP = [
@@ -31,17 +26,17 @@ const MAP = [
   '#===============#',
   '########O########',
   '#===============#',
-  '#==W====f====PP=#',
-  '#===============#',
+  'w==W====f====PP=#',
+  'w===============#',
   '#====PP======C==#',
   '###O#############',
-  '#===============#',
-  '#===PP=====PP===#',
+  '#===============w',
+  '#===PP=====PP===w',
   '#=======@=======#',
   '#################',
 ]
 const key = (v: Vec) => `${v.x},${v.y}`
-const cells = MAP.flatMap((row, y) => [...row].flatMap((ch, x) => (ch === '#' ? [] : [{ x, y }])))
+const cells = MAP.flatMap((row, y) => [...row].flatMap((ch, x) => (ch === '#' || ch === 'w' ? [] : [{ x, y }])))
 const doors = cells.filter((c) => MAP[c.y][c.x] === 'O')
 
 // Each step blooms flowers on the tile he just left.
@@ -76,11 +71,16 @@ export const garden = songRoom({
   view: '3d',
   tiles: {
     '=': { color: '#6a5038', image: photo('floorboards') },
-    '#': { color: '#7a6a5a', solid: true, image: photo('wallpaper') },
+    '#': WALL,
+    w: { ...WALL, wall: false },
   },
   // Weak lanterns in the dark house. Her pink light still dominates the flowers.
   effects: { bloom: 0.6, desaturate: -0.25, dither: 0.4, tint: { color: '#ff90c0', amount: 0.2 } },
   ceiling: { height: CEILING_HEIGHT, color: '#746d60', image: photo('plaster') },
+  skybox: skybox({
+    zenith: '#4c4774', sky: '#86699a', horizon: '#d39cae', far: '#4b4c5b', near: '#32333e', ground: '#24252d',
+    sun: { color: '#f6c897', faces: [0, 1], twin: true },
+  }),
   lighting: { ambient: 0.12, player: { ...FLASHLIGHT, radius: 7 } },
   map: MAP,
   legend: {

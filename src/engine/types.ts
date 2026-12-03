@@ -170,6 +170,8 @@ export interface ModelPart extends Look {
   position: [number, number, number]
   rotation?: [number, number, number]
   psx?: true
+  // Textured in world space like a wall tile, so infill blends into the surrounding walls.
+  grid?: true
 }
 
 export interface Thing extends Look {
@@ -227,6 +229,8 @@ export interface Level {
   ceiling?: Look & { height?: number }
   // Open sky in this color instead of a ceiling (3D only; top-down keeps the black void).
   sky?: string
+  // Cube background, faces +x, -x, +y, -y, +z, -z. Seen only where the walls leave an opening.
+  skybox?: readonly [string, string, string, string, string, string]
   ambience?: Dyn<Sound | undefined>
   fog?: Dyn<Fog | undefined>
   triggers?: Trigger[]

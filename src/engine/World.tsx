@@ -1,6 +1,6 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useRef, type ReactNode, type RefObject } from 'react'
-import { BufferGeometry, Float32BufferAttribute, type Group, type Mesh, type PerspectiveCamera, type Points } from 'three'
+import { BufferGeometry, CubeTextureLoader, Float32BufferAttribute, NearestFilter, SRGBColorSpace, type CubeTexture, type Group, type Mesh, type PerspectiveCamera, type Points } from 'three'
 import { playWorld, useSoundscape } from './audio'
 import { axes, useHeldKeys } from './input'
 import { blinkOn, facingOf, move, PLAYER_HEIGHT, PLAYER_SIZE, type Player } from './level'
@@ -42,6 +42,23 @@ const stars = (() => {
     .setAttribute('position', new Float32BufferAttribute(positions, 3))
     .setAttribute('color', new Float32BufferAttribute(colors, 3))
 })()
+
+const skyboxes = new Map<string, CubeTexture>()
+const skyboxLoader = new CubeTextureLoader()
+
+// Nearest-filtered and unmipped, so the faces stay blocky and their seams show.
+function skyboxTexture(faces: readonly string[]): CubeTexture {
+  const key = faces.join('|')
+  let texture = skyboxes.get(key)
+  if (!texture) {
+    texture = skyboxLoader.load([...faces])
+    texture.colorSpace = SRGBColorSpace
+    texture.magFilter = texture.minFilter = NearestFilter
+    texture.generateMipmaps = false
+    skyboxes.set(key, texture)
+  }
+  return texture
+}
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 
@@ -144,6 +161,7 @@ export function World({ level, things, state, playerRef, playerLook, paused, per
   }, -1)
 
   const ceiling = level.sky ? null : (level.ceiling ?? DEFAULT_CEILING)
+  const skybox = level.skybox && skyboxTexture(level.skybox)
   return (
     <>
       {level.sky && state.view === '3d' && (
@@ -155,6 +173,7 @@ export function World({ level, things, state, playerRef, playerLook, paused, per
           </points>
         </>
       )}
+      {skybox && state.view === '3d' && <primitive attach="background" object={skybox} />}
       {level.map.flatMap((row, y) =>
         [...row].map((ch, x) => (
           <TileMesh key={`${x},${y}`} x={x} y={y} tile={level.tiles[ch]} ceiling={ceiling} height={ceilingHeight} />
@@ -249,7 +268,7 @@ function ThingMesh({ thing, view }: { thing: Thing; view: View }) {
     return (
       <group position={[x, bottom, z]}>
         {thing.model.map((part, index) => (
-          <mesh key={index} position={part.position} rotation={part.rotation} geometry={part.geometry} material={litMaterial(part, part.psx ? 'psx' : 'stretch')} />
+          <mesh key={index} position={part.position} rotation={part.rotation} geometry={part.geometry} material={litMaterial(part, part.psx ? 'psx' : part.grid ? 'grid' : 'stretch')} />
         ))}
       </group>
     )
