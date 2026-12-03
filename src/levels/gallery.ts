@@ -3,7 +3,7 @@ import { inc } from '../game/state'
 import { findKnife, flickering, her, knifeFound, rest, songRoom, twin } from './dream'
 import { portraitFragment, stoneOwl, veiledFigure } from './gallery-statues'
 import { FLASHLIGHT, photo, ph, type Piece } from './room'
-import { emptyFrame, namelessPlaque } from './tabor-props'
+import { emptyFrame, galleryBench, namelessPlaque } from './tabor-props'
 
 const WALL = '#e4dccb'
 // A framed color field hung on one side of a wall tile; tall walls hang them salon-style, one above another.
@@ -112,8 +112,11 @@ export const gallery = songRoom({
       'rope',
     ),
     B: twin(
-      { id: 'e_bench', tile: '_', color: '#5a4a3a', height: 0.4, lines: [{ ...ph('prince', 'a place to sit and look'), choices: [rest('PLACEHOLDER: sit')] }] },
-      { color: '#5a3a20', lines: [ph('prince', "lying at the tree's roots")] },
+      {
+        id: 'e_bench', tile: '_', color: '#5a4a3a', height: 0.4, model: galleryBench,
+        lines: [{ ...ph('prince', 'a place to sit and look'), choices: [rest('PLACEHOLDER: sit')] }],
+      },
+      { color: '#5a3a20', model: undefined, lines: [ph('prince', "lying at the tree's roots")] },
     ),
   },
   triggers: [{ at: { x: 3, y: 13 }, enter: (ctx) => (ctx.shift({ x: 0, y: -4 }), inc(ctx, 'gallery_laps')) }],

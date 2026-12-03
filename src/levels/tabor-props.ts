@@ -1,6 +1,6 @@
 import {
-  BoxGeometry, BufferGeometry, CatmullRomCurve3, ConeGeometry, CylinderGeometry, Euler, IcosahedronGeometry, LatheGeometry,
-  Matrix4, PlaneGeometry, Quaternion, SphereGeometry, TorusGeometry, TubeGeometry, Vector2, Vector3,
+  BoxGeometry, BufferGeometry, CatmullRomCurve3, ConeGeometry, CylinderGeometry, Euler, ExtrudeGeometry, IcosahedronGeometry, LatheGeometry,
+  Matrix4, PlaneGeometry, Quaternion, Shape, SphereGeometry, TorusGeometry, TubeGeometry, Vector2, Vector3,
 } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import type { ModelPart } from '../engine/types'
@@ -51,6 +51,69 @@ const weathered = (parts: Part[], image = stoneGrain): ModelPart[] => assemble(p
   part.geometry.computeVertexNormals()
   return { ...part, image, psx: true }
 })
+
+const prism = (color: string, at: V3, outline: [number, number][], depth: number, rot = flat): Part => {
+  const geometry = new ExtrudeGeometry(new Shape(outline.map(([x, y]) => new Vector2(x, y))), { depth, bevelEnabled: false })
+  const uv = geometry.getAttribute('uv')
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 2, uv.getY(i) * 2)
+  return { geometry, color, at, rot }
+}
+
+export const galleryBench = weathered([
+  prism('#765239', [0, 0.3, 0], [[-0.46, -0.14], [-0.41, -0.21], [0.38, -0.21], [0.46, -0.16],
+    [0.46, 0.15], [0.4, 0.2], [-0.43, 0.2], [-0.46, 0.16]], 0.092),
+  slab('#423027', [0, 0.278, 0], [0.76, 0.076, 0.31]),
+  ...[-0.31, 0.31].flatMap((x) => [
+    slab('#514032', [x, 0.15, 0], [0.12, 0.3, 0.27], [0, 0, x * -0.19]),
+    slab('#342720', [x, 0.033, 0], [0.16, 0.066, 0.35]),
+  ]),
+], wood)
+
+const moss = tex('<path fill="#292a1e" opacity=".75" d="M0 0h6v2h3v3H4v3H0zM11 3h5v7h-3V7h-2zM0 12h5v4H0zM9 11h3v2h4v3H8z"/><path fill="#637045" opacity=".7" d="M1 0h4v2H3v4H1zM13 4h3v3h-3zM9 13h4v2H9z"/><path stroke="#827253" opacity=".6" d="M0 10h13M6 6h3M2 14h5"/>')
+const leaf: [number, number][] = [[0, 0], [-0.074, 0.09], [-0.015, 0.14], [0.02, 0.24], [0.064, 0.11]]
+
+export const overgrownChair = weathered([
+  prism('#514636', [0, 0.26, 0], [[-0.26, -0.22], [0.22, -0.23], [0.26, -0.13],
+    [0.22, 0.2], [-0.22, 0.21], [-0.26, 0.11]], 0.057),
+  ...[-1, 1].flatMap((s) => [
+    slab('#514636', [s * 0.19, 0.14, 0.17], [0.06, 0.28, 0.059], [0.08, 0, -s * 0.12]),
+    slab('#564737', [s * 0.196, 0.3, -0.19], [0.057, 0.6, 0.06], [-0.15, 0, s * 0.045]),
+  ]),
+  slab('#62523e', [0, 0.55, -0.235], [0.43, 0.09, 0.063], [0, 0, -0.08]),
+  slab('#493e30', [-0.116, 0.426, -0.214], [0.063, 0.22, 0.035], [-0.13, 0, -0.1]),
+  slab('#493e30', [0.086, 0.414, -0.214], [0.058, 0.2, 0.037], [-0.13, 0, 0.23]),
+  tube('#36432a', [[0.16, 0.03, 0.19], [0.24, 0.26, 0.18], [0.17, 0.315, 0.04], [0.15, 0.46, -0.2], [0.29, 0.54, -0.24]], 0.018),
+  prism('#647448', [0.2, 0.31, 0.07], leaf, 0.006, [-1.18, 0.1, -1.29]),
+  prism('#52603a', [0.12, 0.41, -0.16], leaf, 0.006, [-0.35, 0.3, 1.84]),
+  prism('#687448', [0.23, 0.51, -0.23], leaf, 0.006, [0.52, -0.23, -1.38]),
+], moss)
+
+const leather = tex('<path fill="#160f15" opacity=".8" d="M0 0h8v2H5v3H2v4H0zM12 4h4v8h-3V9h-3V7h2zM5 9h3v3h3v4H4v-3H2v-2h3z"/><path fill="#bd9775" opacity=".62" d="M0 1h5v1H0zM10 2h2v1h-2zM11 10h2v1h-2zM4 13h2v2H4zM14 15h2v1h-2z"/>')
+const caseOutline: [number, number][] = [[-0.45, -0.122], [-0.35, -0.195], [-0.17, -0.2],
+  [0.03, -0.14], [0.36, -0.094], [0.43, -0.056], [0.43, 0.056], [0.36, 0.094],
+  [0.03, 0.14], [-0.17, 0.2], [-0.35, 0.195], [-0.45, 0.122]]
+
+export const violinCase = [
+  ...weathered([
+    prism('#43302a', [0, 0.008, 0], caseOutline, 0.068),
+    prism('#644838', [0, 0.076, 0], caseOutline, 0.019),
+    prism('#38262a', [0, 0.096, 0], caseOutline.map(([x, z]) => [x * 0.964, z * 0.93]), 0.023),
+    tube('#5c4033', [[-0.11, 0.073, 0.166], [-0.084, 0.064, 0.229], [0.031, 0.064, 0.207], [0.054, 0.073, 0.136]], 0.014),
+    slab('#9b8158', [-0.24, 0.075, 0.2], [0.043, 0.044, 0.018]),
+    slab('#907653', [0.2, 0.074, 0.119], [0.032, 0.034, 0.015]),
+  ], leather),
+  ...weathered([
+    prism('#a46839', [0, 0.12, 0], [[-0.352, -0.054], [-0.293, -0.109], [-0.2, -0.112], [-0.158, -0.064],
+      [-0.108, -0.057], [-0.061, -0.086], [-0.002, -0.081], [0.054, -0.03], [0.054, 0.03], [-0.002, 0.081],
+      [-0.061, 0.086], [-0.108, 0.057], [-0.158, 0.064], [-0.2, 0.112], [-0.293, 0.109], [-0.352, 0.054]], 0.043),
+    slab('#3b2922', [0.097, 0.158, 0], [0.29, 0.029, 0.038]),
+    slab('#7d4f30', [0.259, 0.162, 0], [0.065, 0.045, 0.075]),
+    slab('#613a23', [-0.256, 0.168, 0], [0.09, 0.014, 0.041]),
+    slab('#b79763', [-0.148, 0.177, 0], [0.018, 0.031, 0.094]),
+    slab('#c8ac79', [-0.015, 0.196, 0], [0.47, 0.005, 0.018]),
+    slab('#816144', [-0.057, 0.136, 0.119], [0.47, 0.011, 0.013], [0, 0.13, 0]),
+  ], wood),
+]
 
 export const trailMarker: ModelPart[] = [
   ...weathered([

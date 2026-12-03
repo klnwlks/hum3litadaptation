@@ -2,7 +2,7 @@ import type { Thing, Trigger, Vec } from '../engine/types'
 import { inc, num } from '../game/state'
 import { findKnife, her, knifeFound, rest, songRoom, twin } from './dream'
 import { card, FLASHLIGHT, photo, ph, tex } from './room'
-import { wateringCan } from './tabor-props'
+import { overgrownChair, wateringCan } from './tabor-props'
 
 // The garden runs north: each doorway grows shut once he is two rows past it.
 const MAP = [
@@ -122,7 +122,10 @@ export const garden = songRoom({
       { color: '#6a6a6a', lines: [ph('prince', 'a net being set')] },
       'net',
     ),
-    C: { id: 'e_overgrown_chair', tile: '=', color: '#4a5a3a', height: 0.6, lines: [{ ...ph('prince', 'an overgrown chair'), choices: [rest('PLACEHOLDER: sit')] }] },
+    C: {
+      id: 'e_overgrown_chair', tile: '=', color: '#4a5a3a', height: 0.6, model: overgrownChair,
+      lines: [{ ...ph('prince', 'an overgrown chair'), choices: [rest('PLACEHOLDER: sit')] }],
+    },
   },
   things: blooms,
   triggers: steps,

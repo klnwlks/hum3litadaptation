@@ -2,6 +2,7 @@ import type { State, Thing } from '../engine/types'
 import { inc, num, REDACTION } from '../game/state'
 import { findKnife, flickering, her, knifeFound, pair, rest, songRoom, type Real } from './dream'
 import { card, ph, photo, tex } from './room'
+import { violinCase } from './tabor-props'
 
 const WIDTH = 13
 // Each crossing of the middle row flips the room in a blink; the brothers' beds step toward the window.
@@ -43,10 +44,12 @@ const things: Thing[] = [
       at: { x: 2, y: 8 },
       color: '#6a3a1a',
       height: 0.3,
+      model: violinCase,
       lines: [ph('prince', "a child's violin"), { ...ph('prince', "he plays a note that doesn't resolve"), sound: 'sounds/violin.ogg' }],
     },
     {
       color: '#000000',
+      model: undefined,
       image: card('REDACTED', '#000000'),
       lines: [{ speaker: 'redaction', text: REDACTION }],
       after: (ctx) => inc(ctx, 'redactions_seen'),
