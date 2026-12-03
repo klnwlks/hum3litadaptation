@@ -33,6 +33,6 @@ Rebuild the 64×64 camera grade and cutouts with `sh scripts/textures.sh`.
 
 ## Gallery paintings
 
-`painting-*.png` composite the Poly Haven plaster with heavily distorted in-game paintings by Kristoffer Zetterstrand from Minecraft: Java Edition 1.21.1. The Minecraft artwork is not part of the CC0 photo set.
+`painting-*.png` are heavily warped and recolored in-game paintings by Kristoffer Zetterstrand from Minecraft: Java Edition 1.21.1. The Minecraft artwork is not part of the CC0 photo set.
 
-To regenerate the framed textures from a local client JAR, run `python3 scripts/gallery-paintings.py /path/to/1.21.1.jar public/textures`.
+To regenerate the canvas textures from a local client JAR, run `python3 scripts/gallery-paintings.py /path/to/1.21.1.jar public/textures`.

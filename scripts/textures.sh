@@ -48,7 +48,7 @@ texture rock mossy_rock
 # Gold bars: gold-toned metal with dark gaps between the bars.
 texture gold-bars metal_plate "colorchannelmixer=rr=1.25:rg=0.1:gr=0.1:gg=0.95:bb=0.35:br=0.05,eq=brightness=0.08:contrast=1.2,drawbox=x=9:y=0:w=12:h=64:color=0x14100a:t=fill,drawbox=x=30:y=0:w=12:h=64:color=0x14100a:t=fill,drawbox=x=51:y=0:w=12:h=64:color=0x14100a:t=fill"
 
-# The Gallery composites recolored paintings from a separately supplied Minecraft client.
+# The Gallery's canvas textures use a separately supplied Minecraft client.
 if [ -n "${MINECRAFT_CLIENT_JAR:-}" ]; then
   python3 scripts/gallery-paintings.py "$MINECRAFT_CLIENT_JAR" "$OUT"
 fi

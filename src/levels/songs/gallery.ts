@@ -1,18 +1,12 @@
-import type { ModelPart, Tile } from '../../engine/types'
+import type { ModelPart } from '../../engine/types'
 import { inc } from '../../game/state'
 import { findKnife, flickering, her, knifeFound, rest, songRoom, twin } from './dream'
+import { galleryPaintings } from '../props/gallery-paintings'
 import { portraitFragment, stoneOwl, veiledFigure } from '../props/gallery-statues'
 import { FLASHLIGHT, photo, ph, type Piece } from '../room'
 import { emptyFrame, galleryBench, namelessPlaque } from '../props/scenery'
 
 const WALL = '#e4dccb'
-// A framed painting baked into one side of a wall tile; tall walls stack them salon-style.
-const painting = (side: 'n' | 'e' | 's' | 'w', name: string, field: string): Tile => ({
-  color: WALL,
-  solid: true,
-  image: photo('plaster'),
-  faces: { [side]: { color: field, image: photo(`painting-${name}`) } },
-})
 
 const exhibit = (id: string, model: readonly ModelPart[]): Piece => ({
   id,
@@ -34,15 +28,8 @@ export const gallery = songRoom({
   tiles: {
     '#': { color: WALL, solid: true, image: photo('plaster') },
     _: { color: '#6a4a30', image: photo('parquet') },
-    1: painting('s', 'red', '#d03040'),
-    2: painting('n', 'blue', '#2848c8'),
-    3: painting('e', 'ochre', '#e0a020'),
-    4: painting('w', 'green', '#20a070'),
-    5: painting('s', 'violet', '#914389'),
-    6: painting('n', 'ash', '#827a85'),
-    7: painting('e', 'rust', '#ac4334'),
-    8: painting('w', 'cyan', '#248197'),
   },
+  things: galleryPaintings,
   ceiling: { color: '#2a2824', height: 2 },
   // A closed museum at night: his light along the walls, her canvas the only thing that glows.
   lighting: { ambient: 0.06, player: FLASHLIGHT },
@@ -50,29 +37,29 @@ export const gallery = songRoom({
   // The one room in full color: oversaturated, little grain, almost no dither.
   effects: { desaturate: -0.5, grain: 0.08, scanlines: 0.05, dither: 0.25, bloom: 0.16 },
   map: [
-    '##1#51##1#51##1#5##',
+    '###################',
     '#______Ek_H_______#',
-    '3_________________4',
+    '#_________________#',
     '#_______F_________#',
     '#_________________#',
-    '###_####262####_###',
-    '7_____#######_____8',
-    '3_____4#####3____P#',
-    '#_____#######_____4',
-    '###_#########_____8',
-    '#_____#########_###',
-    '3_____4######___O_#',
-    '#_____#######____R4',
-    '###_########3_____#',
+    '###_###########_###',
     '#_____#######_____#',
-    '3_____4########_###',
+    '#_____#######____P#',
+    '#_____#######_____#',
+    '###_#########_____#',
+    '#_____#########_###',
+    '#_____#######___O_#',
+    '#_____#######____R#',
+    '###_#########_____#',
+    '#_____#######_____#',
+    '#_____#########_###',
     '#_____#___________#',
     '###_###___________#',
-    '#_____7____B____V_4',
-    '3_____4___________#',
-    '#_____#_________@_4',
+    '#_____#____B____V_#',
+    '#_____#___________#',
+    '#_____#_________@_#',
     '#######___________#',
-    '########62##26#26##',
+    '###################',
   ],
   legend: {
     V: exhibit('e_veiled_figure', veiledFigure),
