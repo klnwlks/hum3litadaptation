@@ -14,7 +14,7 @@ const chandeliers = [
   { x: 5.45, y: 6.65 }, { x: 9.35, y: 6.65 }, { x: 13.25, y: 6.65 },
   { x: 9.25, y: 10.15 },
 ].map((at, i) => litFixture(`palace_chandelier_${i + 1}`, at, CEILING_HEIGHT,
-  { color: '#ffd2a1', intensity: 0.9, radius: 4.75, flicker: 0.12 }, chandelier))
+  { color: '#ffd2a1', intensity: 1.1, radius: 6, flicker: 0.12 }, chandelier))
 const WALL = { color: '#6a5a4a', solid: true, image: photo('hall-wall') }
 const windows = [3, 6].flatMap((y, i) => falseWindow({
   id: `palace_false_window_${i + 1}`, tile: { x: 0, y }, tiles: 2, face: 'e',
@@ -53,8 +53,9 @@ export const palace = songRoom({
     color: '#87745e',
     image: tex('<rect width="16" height="16" fill="#4e3e34"/><rect x="1" y="1" width="14" height="14" fill="#9e8056"/><rect x="3" y="3" width="10" height="10" fill="#675247"/><rect x="4" y="4" width="8" height="8" fill="#827268"/><path d="M8 6l2 2-2 2-2-2z" fill="#a18d6b"/>'),
   },
-  lighting: { ambient: 0.1, ambientColor: '#ffd0b0', player: { ...FLASHLIGHT, intensity: 0.9, radius: 5 } },
-  fog: { distance: 9 },
+  // The marble and wall photos are dark and the fifth song dims the screen, so the hall needs strong fill to read from above.
+  lighting: { ambient: 1.9, ambientColor: '#ffd8bc', player: { ...FLASHLIGHT, intensity: 1.1, radius: 7 } },
+  fog: { distance: 15 },
   skybox: morningSkybox,
   things: [...chandeliers, ...windows],
   map: [
