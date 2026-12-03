@@ -5,12 +5,52 @@ import { addLethargy, cut, dreamAction, inc, num, saturation, SONG_TICK_SECONDS,
 import { card, grayBox, ph, type Piece, type Room } from '../room'
 
 // TUNE: seconds the real state shows after the cut, by song. It shrinks as numbness grows; song 7 shows nothing.
-const FLICKER_SECONDS = [0, 3, 3, 3, 1.5, 0.1, 0.1, 0]
+const FLICKER_SECONDS = [0, 1.6, 1.6, 1.6, 1, 0.1, 0.1, 0]
+// TUNE: the least time the cut is seen before the next room, so the slash lands.
+const CUT_BEAT_SECONDS = 0.8
 const REST_LETHARGY = 20 // TUNE
+
+// EDIT: what he says on taking up the knife, by song (index 1-7). Plays after the pickup lines, then the cut follows at once.
+const KNIFE_LINES: Line[][] = [
+  [],
+  [ph('prince', 'PLACEHOLDER: song 1, he takes the knife')],
+  [ph('prince', 'PLACEHOLDER: song 2, he takes the knife')],
+  [ph('prince', 'PLACEHOLDER: song 3, he takes the knife')],
+  [ph('prince', 'PLACEHOLDER: song 4, he takes the knife')],
+  [ph('prince', 'PLACEHOLDER: song 5, he takes the knife')],
+  [ph('prince', 'PLACEHOLDER: song 6, he takes the knife')],
+  [{ ...ph('prince', 'nothing anywhere; then his hand: he has been holding the knife all along'), image: card('his hand, holding the knife') }],
+]
 
 export const flickering = (s: State) => s.flags.flicker === true
 export const knifeFound = (n: number) => (s: State) => s.flags[`knife:${n}`] === true
-export const findKnife = (n: number) => (ctx: Ctx) => ctx.set(`knife:${n}`, true)
+
+// Taking up the knife: he speaks, then cuts at once.
+export const findKnife = (n: number) => (ctx: Ctx) => {
+  ctx.set(`knife:${n}`, true)
+  ctx.say(KNIFE_LINES[n])
+  ctx.wait(0, cutSong(n))
+}
+
+function cutSong(n: number) {
+  return (ctx: Ctx) => {
+    const done = `song_complete:${n}`
+    if (ctx.state.flags[done]) return
+    cut(ctx)
+    inc(ctx, 'calamansi', -1)
+    ctx.set(done, true)
+    const seconds = FLICKER_SECONDS[n]
+    // Songs 1-3: the cut wakes him at the tree, seen from above.
+    if (n <= 3) ctx.view('top')
+    // Song 6 sometimes gives only the aftermath, without a glimpse of reality.
+    if (seconds > 0 && !(n === 6 && num(ctx.state, 'cuts') % 2 === 0)) ctx.set('flicker', true)
+    if (seconds === 0) ctx.say([ph('prince', 'the cut does nothing; he has no way left to check what is real')])
+    ctx.wait(Math.max(seconds, CUT_BEAT_SECONDS), (c) => {
+      c.set('flicker', false)
+      c.goto(n < 7 ? `r_song_0${n + 1}` : 'r_capture')
+    })
+  }
+}
 
 export type Real = Partial<Omit<Thing, 'id' | 'at' | 'size' | 'shown'>> & Pick<Thing, 'lines'>
 
@@ -50,17 +90,12 @@ export const her = (n: number, lines: Line[], { sound, ...extra }: Partial<Piece
 export const rest = (text: string) =>
   vulnerable({ text, lines: [ph('prince', 'he rests')], after: (ctx) => addLethargy(ctx, REST_LETHARGY) })
 
-type Song = Omit<Room, 'id' | 'exit' | 'exitWhen'> & {
-  n: number
-  // Said when he reaches for a knife he hasn't found.
-  missing?: Line[]
-}
+type Song = Omit<Room, 'id' | 'exit' | 'exitWhen'> & { n: number }
 
-// A song room: lethargy rises while she sings; the knife, once found, is the only way out.
-export function songRoom({ n, missing, arrive, effects, ...room }: Song): Level {
+// A song room: lethargy rises while she sings; taking up the knife is the only way out.
+export function songRoom({ n, arrive, effects, ...room }: Song): Level {
   const id = `r_song_0${n}`
   const done = `song_complete:${n}`
-  const next = n < 7 ? `r_song_0${n + 1}` : 'r_capture'
   const tick = (ctx: Ctx) => {
     if (ctx.state.flags.room !== id || ctx.state.flags[done]) return
     addLethargy(ctx, forms[n - 1].lethargyPerTick)
@@ -81,23 +116,6 @@ export function songRoom({ n, missing, arrive, effects, ...room }: Song): Level 
       ctx.set('flicker', false)
       ctx.wait(SONG_TICK_SECONDS, tick)
       arrive?.(ctx)
-    },
-    cut: (ctx) => {
-      if (ctx.state.flags[done]) return
-      if (!knifeFound(n)(ctx.state)) return ctx.say(missing ?? [ph('prince', 'he reaches for the knife; his own mind has hidden it')])
-      cut(ctx)
-      inc(ctx, 'calamansi', -1)
-      ctx.set(done, true)
-      const seconds = FLICKER_SECONDS[n]
-      // Songs 1-3: the cut wakes him at the tree, seen from above.
-      if (n <= 3) ctx.view('top')
-      // Song 6 sometimes gives only the aftermath, without a glimpse of reality.
-      if (seconds > 0 && !(n === 6 && num(ctx.state, 'cuts') % 2 === 0)) ctx.set('flicker', true)
-      if (seconds === 0) ctx.say([ph('prince', 'the cut does nothing; he has no way left to check what is real')])
-      ctx.wait(seconds, (c) => {
-        c.set('flicker', false)
-        c.goto(next)
-      })
     },
   })
 }

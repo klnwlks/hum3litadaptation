@@ -135,7 +135,7 @@ export const shore = songRoom({
         glow: true,
         height: 0.35,
         shown: (s) => !knifeFound(1)(s),
-        lines: [ph('prince', 'a knife glinting in the shallows; he picks it up'), { speaker: 'system', text: 'C: cut' }],
+        lines: [ph('prince', 'a knife glinting in the shallows; he picks it up')],
         after: findKnife(1),
       },
       { color: '#b0b0c0', image: undefined, lines: [ph('prince', 'the knife in his hand')] },

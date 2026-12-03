@@ -38,6 +38,7 @@ uniform float uTintAmount;
 uniform float uBleed;
 uniform float uLid;
 uniform float uEcho;
+uniform float uSlash;
 uniform float uSleep;
 uniform float uDimming;
 uniform vec2 uTexel;
@@ -57,8 +58,13 @@ void main() {
   vec2 uv = vUv;
   uv.x += sin(uv.y * 18.0 + uTime * 2.1) * 0.006 * uWobble;
   uv.y += sin(uv.x * 13.0 + uTime * 1.3) * 0.004 * uWobble;
+  // The cut: one diagonal stroke across the frame (drawn near the end), a flinch across it, and a split that settles.
+  vec2 sdir = normalize(vec2(1.0, -0.62));
+  vec2 snorm = vec2(-sdir.y, sdir.x);
+  float slash3 = uSlash * uSlash * uSlash;
+  uv += snorm * 0.018 * slash3;
 
-  vec2 split = (uv - 0.5) * 0.012 * uAberration;
+  vec2 split = (uv - 0.5) * (0.012 * uAberration + 0.05 * slash3);
   vec3 c = vec3(texture2D(tScene, uv + split).r, texture2D(tScene, uv).g, texture2D(tScene, uv - split).b);
   // The late wake-up leaves a displaced edge instead of a clean picture.
   if (uEcho > 0.0) {
@@ -90,6 +96,19 @@ void main() {
     float edge = smoothstep(reach, reach + 0.18, length(p) + 0.05 * veins);
     c = mix(c, c * vec3(1.0 + 0.4 * uBleed, 1.0 - 0.45 * uBleed, 1.0 - 0.45 * uBleed), uBleed);
     c = mix(c, vec3(0.32, 0.0, 0.02), edge * min(1.0, uBleed * 1.4));
+  }
+  if (uSlash > 0.003) {
+    vec2 q = vUv - 0.5;
+    float along = dot(q, sdir) / 1.05 + 0.5;
+    float across = abs(dot(q, snorm));
+    // The stroke travels across in the first moments, then holds and thins as it fades.
+    float drawn = smoothstep(0.0, 0.05, min(1.0, (1.0 - uSlash) * 2.4) - along + 0.05);
+    float width = 0.002 + 0.004 * uSlash;
+    float line = (1.0 - smoothstep(width * 0.4, width, across)) * drawn;
+    float glow = (1.0 - smoothstep(0.0, 0.06, across)) * drawn;
+    vec3 hot = mix(vec3(0.85, 0.05, 0.08), vec3(1.0, 0.92, 0.9), uSlash * uSlash);
+    c += hot * (line * uSlash + glow * 0.18 * uSlash * uSlash);
+    c = mix(c, c * vec3(1.0, 0.7, 0.7), 0.4 * uSlash);
   }
 
   c *= 1.0 - uScanlines * 0.5 * (0.5 + 0.5 * sin(gl_FragCoord.y * 3.14159));
@@ -132,6 +151,7 @@ function createPass(): Pass {
       uGrain: { value: 0 },
       uScanlines: { value: 0 },
       uAberration: { value: 0 },
+      uSlash: { value: 0 },
       uWobble: { value: 0 },
       uDither: { value: 0 },
       uDesaturate: { value: 0 },
@@ -194,6 +214,7 @@ export function PostFX({ effects, senses }: { effects: Effects; senses: RefObjec
     u.uBleed.value = Math.min(1, (effects.bleed ?? 0) + 0.3 * frame.fresh)
     u.uLid.value = frame.lid
     u.uEcho.value = frame.echo
+    u.uSlash.value = frame.slash
     u.uSleep.value = frame.load
     u.uDimming.value = effects.dimming ?? 0
     u.uTexel.value.set(1 / drawingBuffer.x, 1 / drawingBuffer.y)

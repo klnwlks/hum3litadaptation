@@ -10,12 +10,14 @@ export interface PerceptionFrame {
   cut: boolean
   drowse: number
   aftermath: number
+  // 1 at the instant of a cut, then falls away fast: drives the slash in the shader.
+  slash: number
   cuts: number
 }
 
 export const perceptionFrame = (): PerceptionFrame => ({
   load: 0, lid: 0, nod: 0, catchBreath: false, echo: 0, fresh: 0, cut: false,
-  drowse: 0, aftermath: 1, cuts: 0,
+  drowse: 0, aftermath: 1, slash: 0, cuts: 0,
 })
 
 // Shared by camera, shader and audio so a nod closes and opens on the same beat.
@@ -26,7 +28,9 @@ export function advancePerception(p: PerceptionFrame, s: Perception | undefined,
   if (s) p.cuts = s.cuts
   p.aftermath = !s ? 1 : p.cut ? 0 : Math.min(1, p.aftermath + dt / (0.6 + 1.8 * fracture))
   p.fresh = (1 - p.aftermath) ** 2
-  p.echo = reduced ? 0 : fracture * (0.18 + 0.82 * p.fresh)
+  p.slash = reduced ? 0 : p.cut ? 1 : p.slash * Math.exp(-dt * 4.5)
+  // The ghosted double image only comes with a fresh cut; it no longer sits on the picture all the time.
+  p.echo = reduced ? 0 : fracture * p.fresh
   p.load += ((paused ? 0 : sleep) - p.load) * (1 - Math.exp(-dt / (p.cut || p.fresh > 0.5 ? 0.06 : 0.35)))
 
   const interval = 11 - 7 * sleep - 2 * fracture

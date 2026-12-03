@@ -40,7 +40,6 @@ const closing = RINGS.map(
       if (i < RINGS.length - 1) return
       // At the center the search ends: he never put it down.
       findKnife(7)(ctx)
-      ctx.say([{ ...ph('prince', 'nothing anywhere; then his hand: he has been holding the knife all along'), image: card('his hand, holding the knife') }])
     },
   }),
 )
@@ -59,7 +58,6 @@ export const cage = songRoom({
   ceiling: { color: '#fff8ec', height: 4, glow: true },
   lighting: { ambient: 0.15, ambientColor: '#fffaf0' },
   fog: (s) => ({ color: '#fff8ec', distance: 10 - 2 * num(s, 'cage_ring') }),
-  missing: [ph('prince', 'he searches for the knife; it is nowhere')],
   map: [
     '#####################',
     '#.........H.........#',
