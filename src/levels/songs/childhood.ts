@@ -5,7 +5,7 @@ import { card, line, photo, footsteps, tex } from '../room'
 import { falseWindow, morningSkybox } from '../props/false-windows'
 import { fathersDesk, kingsOrder } from '../props/room-accents'
 import { bedsideLamp, litFixture } from '../props/room-fixtures'
-import { brotherBeds, princeBed, violinCase } from '../props/scenery'
+import { brotherBeds, princeBed, steelKnife, toySword, violinCase } from '../props/scenery'
 
 const WIDTH = 13
 // Each crossing of the middle row flips the room in a blink; the brothers' beds step toward the window.
@@ -71,6 +71,7 @@ const things: Thing[] = [
       at: { x: 3, y: 3 },
       color: '#a08050',
       height: 0.1,
+      model: toySword,
       solid: false,
       shown: (s) => !knifeFound(4)(s),
       lines: [
@@ -83,7 +84,7 @@ const things: Thing[] = [
         },
       ],
     },
-    { color: '#b0b0c0', lines: [line('prince', 'The knife. Steel. In my hand.')] },
+    { color: '#b0b0c0', model: steelKnife, lines: [line('prince', 'The knife. Steel. In my hand.')] },
   ),
   ...furniture(
     {

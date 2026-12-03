@@ -5,7 +5,7 @@ import { card, FLASHLIGHT, line, photo, footsteps, tex } from '../room'
 import { falseWindow, morningSkybox } from '../props/false-windows'
 import { bareBranch, gardenGate, looseNet, standingMirror } from '../props/room-accents'
 import { gardenLantern, litFixture } from '../props/room-fixtures'
-import { feather, overgrownChair, wateringCan } from '../props/scenery'
+import { feather, gardenShears, overgrownChair, steelKnife, wateringCan } from '../props/scenery'
 
 const CEILING_HEIGHT = 2.1
 const lanterns = [{ x: 8.4, y: 12.1 }, { x: 4.2, y: 8.2 }, { x: 11.7, y: 7.4 }, { x: 7.0, y: 2.55 }]
@@ -110,6 +110,7 @@ export const garden = songRoom({
         tile: '=',
         color: '#8a8a70',
         height: 0.1,
+        model: gardenShears,
         shown: (s) => !knifeFound(2)(s),
         lines: [
           {
@@ -121,7 +122,7 @@ export const garden = songRoom({
           },
         ],
       },
-      { color: '#b0b0c0', lines: [line('prince', 'The knife, steel, with grass on it.')] },
+      { color: '#b0b0c0', model: steelKnife, lines: [line('prince', 'The knife, steel, with grass on it.')] },
     ),
     W: twin(
       { id: 'e_watering_can', tile: '=', color: '#5a7a8a', height: 0.4, model: wateringCan, lines: [line('prince', 'A watering can. The garden has been dry a long time. I will not use it.')] },

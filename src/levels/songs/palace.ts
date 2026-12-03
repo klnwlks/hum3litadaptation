@@ -6,6 +6,7 @@ import { figure } from '../props/figures'
 import { bareBranch } from '../props/room-accents'
 import { cageOnDisplay, feastTable, goldenCage } from '../props/royal-props'
 import { chandelier, litFixture } from '../props/room-fixtures'
+import { carvingKnife, steelKnife } from '../props/scenery'
 import { FLASHLIGHT, photo, line, footsteps, tex } from '../room'
 
 const HALL = { x: 9, y: 11 }
@@ -116,6 +117,7 @@ export const palace = songRoom({
         id: 'e_carving_knife',
         color: '#b0b0c0',
         height: 0.1,
+        model: carvingKnife,
         shown: (s) => !knifeFound(5)(s),
         lines: [
           {
@@ -127,7 +129,7 @@ export const palace = songRoom({
           },
         ],
       },
-      { color: '#b0b0c0', lines: [line('prince', 'The knife.')] },
+      { color: '#b0b0c0', model: steelKnife, lines: [line('prince', 'The knife.')] },
     ),
     H: her(5, [line('song', '♪ faint, beyond the windows: a small figure rising again, like first leaves after rain ♪')]),
   },

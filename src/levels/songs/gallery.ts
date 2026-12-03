@@ -6,7 +6,7 @@ import { galleryPaintings } from '../props/gallery-paintings'
 import { portraitFragment, stoneOwl, veiledFigure } from '../props/gallery-statues'
 import { looseRope, velvetBarrier } from '../props/room-accents'
 import { FLASHLIGHT, line, photo, footsteps, type Piece } from '../room'
-import { emptyFrame, galleryBench, namelessPlaque } from '../props/scenery'
+import { emptyFrame, galleryBench, namelessPlaque, paletteKnife, steelKnife } from '../props/scenery'
 
 const WALL = '#e4dccb'
 
@@ -82,6 +82,7 @@ export const gallery = songRoom({
         tile: '_',
         color: '#b0a890',
         height: 0.1,
+        model: paletteKnife,
         shown: (s) => !knifeFound(3)(s),
         lines: [
           {
@@ -93,7 +94,7 @@ export const gallery = songRoom({
           },
         ],
       },
-      { color: '#b0b0c0', lines: [line('prince', 'The knife. Steel, no paint on it.')] },
+      { color: '#b0b0c0', model: steelKnife, lines: [line('prince', 'The knife. Steel, no paint on it.')] },
     ),
     P: twin(
       { id: 'e_nameless_plaque', tile: '_', color: '#8a7a5a', height: 0.6, model: namelessPlaque, lines: [line('prince', 'A plaque with no name. The artist was modest.')] },

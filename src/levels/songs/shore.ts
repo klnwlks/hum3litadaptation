@@ -4,7 +4,7 @@ import { findKnife, her, knifeFound, rest, songRoom, twin } from './dream'
 import { eldestStatue, suitorStatues } from '../props/petrified'
 import { type Piece, line, photo, footsteps, tex } from '../room'
 import { goldenCage } from '../props/royal-props'
-import { beachedBoat, seashell, shoreTracks, yawed } from '../props/scenery'
+import { beachedBoat, seashell, shoreKnife, shoreTracks, steelKnife, yawed } from '../props/scenery'
 
 const SKY = '#b08a8c'
 const DEEP = '#24405e'
@@ -133,14 +133,13 @@ export const shore = songRoom({
         tile: '-',
         color: '#e0e0f0',
         // A blade standing in the shallows, catching the sun.
-        image: tex('<rect x="7" y="1" width="2" height="9" fill="#f0f0ff"/><rect x="8" y="1" width="1" height="9" fill="#a8a8c0"/><rect x="5" y="10" width="6" height="1" fill="#6a5a40"/><rect x="7" y="11" width="2" height="4" fill="#5a4030"/>'),
-        glow: true,
+        model: shoreKnife,
         height: 0.35,
         shown: (s) => !knifeFound(1)(s),
         lines: [line('prince', 'Something bright in the shallows. A small blade, left by some traveler.'), line('prince', 'I pick it up. It may be useful.')],
         after: findKnife(1),
       },
-      { color: '#b0b0c0', image: undefined, lines: [line('prince', 'A knife. Steel, with a wet edge. It was in the water, waiting for my hand.')] },
+      { color: '#b0b0c0', model: steelKnife, lines: [line('prince', 'A knife. Steel, with a wet edge. It was in the water, waiting for my hand.')] },
     ),
     W: statue('e_watcher', [{ ...line('prince', 'A watcher on the wet sand. Like the others he faces the sea.'), choices: [rest('Stand beside him a while, and look where he looks')] }]),
     V: statue('e_watcher_brother', [line('prince', 'My eldest brother. He is facing the water. He would want me to go on.')], eldestStatue),

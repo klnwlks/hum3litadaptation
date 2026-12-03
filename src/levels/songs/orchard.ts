@@ -2,7 +2,7 @@ import type { Trigger } from '../../engine/types'
 import { addLethargy, cut, num } from '../../game/state'
 import { findKnife, flickering, her, knifeFound, pair, songRoom, twin, type Real } from './dream'
 import { FLASHLIGHT, photo, line, footsteps, tex, type Piece } from '../room'
-import { harvestBasket } from '../props/scenery'
+import { harvestBasket, harvestHook, steelKnife } from '../props/scenery'
 import { bark, foliage, woodland } from '../tabor/woodland'
 
 const NIGHT = '#000000'
@@ -109,6 +109,7 @@ export const orchard = woodland(songRoom({
         color: '#b0b0c0',
         elevation: 1.4,
         height: 0.3,
+        model: harvestHook,
         shown: (s) => !knifeFound(6)(s),
         lines: [
           {
@@ -124,7 +125,7 @@ export const orchard = woodland(songRoom({
           },
         ],
       },
-      { color: '#b0b0c0', lines: [line('prince', 'The knife.')] },
+      { color: '#b0b0c0', elevation: 0, model: steelKnife, lines: [line('prince', 'The knife.')] },
     ),
   },
   triggers: lanes,
