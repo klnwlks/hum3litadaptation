@@ -1,6 +1,6 @@
 import { forms } from '../game/forms'
 import { dreamActions } from '../game/state'
-import { card, cardRoom, grayBox, ph, prop } from './room'
+import { card, endRoom, grayBox, ph, prop } from './room'
 
 const frozen = forms[6]
 
@@ -35,10 +35,10 @@ export const capture = grayBox({
     }),
 })
 
-export const legend = cardRoom('r_legend', 's09_legend', [
+export const legend = endRoom('r_legend', 's09_legend', [
   ph('legend', "moral card: the poem's moral; prince shown as heroic painting"),
   ph('legend', 'her note or telltale line'),
-])
+], card('the end: the heroic painting'))
 
 // The only place song_subtitled appears.
-export const stone = cardRoom('r_stone', 's99_stone', [ph('prince', 'he turns to stone'), ph('song_subtitled', 'her song, understood')])
+export const stone = endRoom('r_stone', 's99_stone', [ph('prince', 'he turns to stone'), ph('song_subtitled', 'her song, understood')], card('the end: stone'))

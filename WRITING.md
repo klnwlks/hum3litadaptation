@@ -136,7 +136,7 @@ Whether the player should see the name tag at all is a design decision. Once reg
 - **The knife lines for each song:** `KNIFE_LINES` in `src/levels/songs/dream.ts`. Index 1–7, one per song.
 - **The cut line in songs 1–3:** `cutLines` in `src/game/state.ts`.
 - **Item descriptions:** `src/items.ts`. `desc` can be a function, like the rope, which reads differently at the capture.
-- **Endings:** `src/levels/endings.ts`. The `DONE` map holds the reveal at the capture, one line for each dream action.
+- **Endings:** `src/levels/endings.ts`. The `DONE` map holds the reveal at the capture, one line for each dream action. `legend` and `stone` are `endRoom`s: their last argument is the final image, shown as an image-only line after the cards and then held on screen for good.
 
 ## 11. Before you commit
 ```sh

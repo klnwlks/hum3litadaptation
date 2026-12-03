@@ -1,5 +1,5 @@
 import { defineLevel, resolve } from '../engine/level'
-import type { Ctx, Effects, Level, Light, Line, Thing, Trigger, Vec } from '../engine/types'
+import type { Ctx, Effects, Frames, Level, Light, Line, Thing, Trigger, Vec } from '../engine/types'
 import { bleed, perception } from '../game/state'
 
 export type Register = 'prince' | 'legend' | 'statue_real' | 'song' | 'song_subtitled' | 'redaction' | 'system'
@@ -133,8 +133,8 @@ export function grayBox({ exit, exitWhen, arrive, legend = {}, things = [], tile
   })
 }
 
-// Card view: nothing to walk; plays its lines over a full-screen card, then `then` runs.
-export const cardRoom = (id: string, label: string, lines: Line[], then?: (ctx: Ctx) => void): Level =>
+// Card view: nothing to walk; its lines play over a full-screen card (a line's own `image` wins).
+const cards = (id: string, label: string, lines: Line[], arrive?: (ctx: Ctx) => void): Level =>
   defineLevel({
     id,
     view: 'top',
@@ -142,9 +142,17 @@ export const cardRoom = (id: string, label: string, lines: Line[], then?: (ctx: 
     tiles: TILES,
     spawn: { x: 0, y: 0 },
     things: [],
-    enter: lines.map((l) => ({ ...(typeof l === 'string' ? { text: l } : l), image: card(label), full: true })),
-    triggers: [arrival(id, then && (({ wait }) => wait(0, then)))],
+    enter: lines.map((l) => ({ image: card(label), full: true, ...(typeof l === 'string' ? { text: l } : l) })),
+    triggers: [arrival(id, arrive)],
   })
+
+// Plays its cards, then `then` runs.
+export const cardRoom = (id: string, label: string, lines: Line[], then?: (ctx: Ctx) => void): Level =>
+  cards(id, label, lines, then && (({ wait }) => wait(0, then)))
+
+// The game ends here: its cards play, then the final image (an image-only line) stays on screen for good.
+export const endRoom = (id: string, label: string, lines: Line[], final: Frames): Level =>
+  cards(id, label, [...lines, { image: final, full: true }], ({ image }) => image(final))
 
 export const prop = (id: string, at: Vec, color: string, lines: Line[], extra: Partial<Thing> = {}): Thing => ({
   id,
