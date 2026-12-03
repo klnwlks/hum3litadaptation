@@ -84,7 +84,7 @@ Helpers in `src/engine/helpers.ts`:
 
 `defineLevel` throws on ragged rows, unknown tile characters, and duplicate thing ids. `give` throws on items missing from the registry.
 
-**Lighting** is flat, like Doom's: it ignores height. Solid tiles cast tile-exact shadows; solid things cast their own top-down outline (a model's projected triangles, otherwise its footprint) at quarter-tile precision, and never shadow themselves. Things that emit a light don't cast shadows, so a lamp never darkens its own glow. Up to 16 lights per level (player light first); `radius` at most 30.
+**Lighting** falls off by flat distance, like Doom's. Solid tiles cast tile-exact shadows of unbounded height; solid things cast their own top-down outline (a model's projected triangles, otherwise its footprint) at quarter-tile precision, up to their own height, so low things cast short shadows, and never shadow themselves. A thing's light shines from its top, the player's from the top of the player. Things that emit a light don't cast shadows, so a lamp never darkens its own glow. Up to 16 lights per level (player light first); `radius` at most 30.
 
 **Sound** files are not shipped. The sample references `public/sounds/lorem-*.ogg`; missing files log one warning each and stay silent. Browsers only allow audio after a user gesture, so sound starts on the first keypress.
 

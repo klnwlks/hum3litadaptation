@@ -2,6 +2,7 @@ import type { Dyn, Level, State, Thing, Vec } from './types'
 
 // Hitbox edge, in tiles.
 export const PLAYER_SIZE = 0.7
+export const PLAYER_HEIGHT = 0.6
 
 export type Player = {
   pos: Vec

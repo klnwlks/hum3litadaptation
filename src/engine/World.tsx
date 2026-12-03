@@ -3,7 +3,7 @@ import { useEffect, useRef, type ReactNode, type RefObject } from 'react'
 import { BufferGeometry, Float32BufferAttribute, type Group, type Mesh, type PerspectiveCamera, type Points } from 'three'
 import { playWorld, useSoundscape } from './audio'
 import { axes, useHeldKeys } from './input'
-import { blinkOn, facingOf, move, PLAYER_SIZE, type Player } from './level'
+import { blinkOn, facingOf, move, PLAYER_HEIGHT, PLAYER_SIZE, type Player } from './level'
 import { useLighting } from './lighting'
 import { animateMaterials, box, litMaterial, plane, trunk } from './material'
 import { advancePerception, type PerceptionFrame } from './perception'
@@ -19,7 +19,6 @@ const TOP_FOV = 45
 const TOP_HEIGHT = 8 / Math.tan(((TOP_FOV / 2) * Math.PI) / 180) // ~19 tiles up; frames 16 tiles at floor level
 const EYE_FOV = 70
 const EYE_HEIGHT = 0.5
-const PLAYER_HEIGHT = 0.6
 const DEFAULT_CEILING: Look = { color: '#0a0a0a' }
 const DEFAULT_CEILING_HEIGHT = 1.5
 const STEP_LENGTH = 0.6 // tiles per footstep
