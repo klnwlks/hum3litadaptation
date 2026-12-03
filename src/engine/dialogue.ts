@@ -14,7 +14,7 @@ export type Dialogue = {
 export const choicesOf = (line: Line, state: State): Choice[] =>
   typeof line === 'string' ? [] : (line.choices?.filter((c) => c.requires?.(state) ?? true) ?? [])
 
-export const lineText = (line: Line): string => (typeof line === 'string' ? line : line.text)
+export const lineText = (line: Line): string => (typeof line === 'string' ? line : (line.text ?? ''))
 
 export function revealed(d: Dialogue, now: number): number {
   const length = lineText(d.lines[d.index]).length

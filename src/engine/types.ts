@@ -53,9 +53,10 @@ export interface Choice {
 export type Frames = string | string[]
 
 // `full` stretches `image` over the whole screen instead of 60% of its height.
+// No `text` and no choices: no text box, just the image (and a pause arrow) until the player advances.
 export type Line =
   | string
-  | { speaker?: string; portrait?: Frames; image?: Frames; full?: boolean; sound?: string; text: string; choices?: Choice[] }
+  | { speaker?: string; portrait?: Frames; image?: Frames; full?: boolean; sound?: string; text?: string; choices?: Choice[] }
 export type Lines = Dyn<Line[]>
 
 export interface Sound {
