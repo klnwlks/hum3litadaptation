@@ -6,21 +6,21 @@ from zipfile import ZipFile
 
 from PIL import Image, ImageOps
 
-# Filename, Minecraft asset, aperture size, shadow/midtone/highlight ramps.
+# Filename, Minecraft asset, canvas size, source focal point, and color ramp.
 PAINTINGS = (
-    ('red', 'burning_skull', (60, 26), ('#26102d', '#b3384c', '#ffcf8a')),
-    ('blue', 'sunset', (64, 22), ('#15152e', '#453eaa', '#ffc9b7')),
-    ('ochre', 'skull_and_roses', (34, 32), ('#351b25', '#ca7b2d', '#f5e7b3')),
-    ('green', 'wanderer', (28, 40), ('#182536', '#388c70', '#d0dea2')),
-    ('violet', 'pointer', (48, 29), ('#21152f', '#914389', '#eea6e8')),
-    ('ash', 'void', (42, 22), ('#172337', '#827a85', '#f3dfb3')),
-    ('rust', 'fighters', (60, 22), ('#351722', '#ac4334', '#f4b072')),
-    ('cyan', 'donkey_kong', (34, 32), ('#152841', '#248197', '#ebd47e')),
+    ('red', 'burning_skull', (60, 26), (0.62, 0.61), ('#180d19', '#7a2538', '#f3bc88')),
+    ('blue', 'sunset', (64, 22), (0.51, 0.40), ('#101424', '#393e71', '#cfafc6')),
+    ('ochre', 'skull_and_roses', (34, 32), (0.52, 0.49), ('#231420', '#87633f', '#e3d2a1')),
+    ('green', 'wanderer', (28, 40), (0.51, 0.49), ('#111f23', '#496a58', '#c3cf9f')),
+    ('violet', 'pointer', (48, 29), (0.58, 0.49), ('#1c1228', '#74466c', '#e9b3ba')),
+    ('ash', 'void', (42, 22), (0.57, 0.60), ('#14222a', '#625f65', '#eaddb4')),
+    ('rust', 'fighters', (60, 22), (0.52, 0.54), ('#23141d', '#824440', '#e5ae83')),
+    ('cyan', 'donkey_kong', (34, 32), (0.52, 0.45), ('#101a26', '#39717b', '#d9c883')),
 )
 ASSETS = 'assets/minecraft/textures/painting/'
 
 
-def distort(source, size, palette, phase):
+def distort(source, size, focus, palette, phase):
     width, height = size
     gray = ImageOps.autocontrast(ImageOps.grayscale(source), cutoff=1)
     sw, sh = gray.size
@@ -53,11 +53,20 @@ def distort(source, size, palette, phase):
             jump = (-0.19, 0.09, 0.25, -0.05)[(x // 7 + phase) % 4]
             sx = 0.5 + dx * c - dy * s + shift
             sy = 0.5 + dx * s + dy * c + jump + 0.19 * math.sin(math.tau * (1.5 * u + phase / 9))
+            # Let one recognizable fragment survive the warp: the eyes, the hand, or the horizon.
+            hold = min(1, max(0, 1.65 * (1 - (dx / 0.46) ** 2 - (dy / 0.49) ** 2)))
+            locked_x = focus[0] + 0.72 * dx + 0.018 * math.sin(math.tau * (2 * v + phase / 8))
+            locked_y = focus[1] + 0.92 * dy + 0.03 * dx
+            sx += hold * (locked_x - sx)
+            sy += hold * (locked_y - sy)
             main = tone(sx, sy)
-            ghost = tone(1 - sx + 0.18, sy + 0.20)
+            ghost = tone(1 - sx + 0.12, sy + 0.14)
             edge = tone(sx - 0.04, sy) - tone(sx + 0.04, sy)
             bayer = ((0, 4), (6, 2))[y % 2][x % 2]
-            value = 0.78 * main + 0.22 * ghost + 0.38 * edge + bayer - 3
+            # The reflected image registers as a displaced shadow, not another bright layer.
+            shadow = max(0, ghost - main)
+            falloff = 1 - 0.53 * min(1, 2 * dx * dx + 3 * dy * dy)
+            value = falloff * (main + 0.26 * edge) - 0.27 * shadow + bayer - 3
             # Offset the red and blue channels in opposite directions, as on a bad video dub.
             red = color(value + split * (tone(sx - 0.075, sy - 0.03) - main))[0]
             blue = color(value + split * (tone(sx + 0.075, sy + 0.03) - main))[2]
@@ -74,9 +83,9 @@ def main():
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     with ZipFile(args.client) as archive:
-        for phase, (name, source, size, palette) in enumerate(PAINTINGS):
+        for phase, (name, source, size, focus, palette) in enumerate(PAINTINGS):
             with archive.open(f'{ASSETS}{source}.png') as asset, Image.open(asset) as image:
-                artwork = distort(image, size, palette, phase)
+                artwork = distort(image, size, focus, palette, phase)
             artwork.save(args.output / f'painting-{name}.png', optimize=True)
 
 
