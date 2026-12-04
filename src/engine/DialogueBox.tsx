@@ -15,7 +15,6 @@ export function DialogueBox({
 }) {
   const now = useTypewriterClock(dialogue);
   const line = dialogue.lines[dialogue.index];
-  const speaker = typeof line === "string" ? undefined : line.speaker;
   const portrait = typeof line === "string" ? undefined : line.portrait;
   const image = typeof line === "string" ? undefined : line.image;
   const full = typeof line === "string" ? false : line.full;
@@ -32,7 +31,6 @@ export function DialogueBox({
       )}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center p-4 pointer-coarse:pb-56">
         <div className="relative w-full max-w-3xl font-mono text-lg leading-relaxed text-white">
-          {speaker && !bare && <h2 className={`${BOX} absolute bottom-full left-0 mb-1 px-3 py-0.5 font-bold`}>{speaker}</h2>}
           {done && choices.length > 0 && (
             <div className={`${BOX} absolute right-0 bottom-full mb-1 p-2`}>
               <ul>

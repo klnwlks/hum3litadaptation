@@ -95,7 +95,7 @@ export const foot = withFauna(woodland(grayBox({
     c: colasisi,
     v: treeFern,
   },
-  enter: ["it's been months of walking", "now i'm at the foot of mount tabor", "there's so much wildlife at the foot, but it feels so artificial"],
+  enter: ['arrows or WASD to walk, E or Space to interact and read on, Q to tilt the view', "it's been months of walking", "now i'm at the foot of mount tabor", "there's so much wildlife at the foot, but it feels so artificial"],
   exit: ({ goto }) => goto('r_ascent_a'),
 })), [
   { piece: deer, weight: 2, size: [1.2, 1.2], group: 2 },

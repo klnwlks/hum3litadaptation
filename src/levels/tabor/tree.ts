@@ -91,7 +91,7 @@ export const tree = woodland(grayBox({
         'there it is',
         "i can't quite make out what it looks like",
         "but you know for certain that it's beautiful",
-        "even as the son of a king, you've lived a life of luxury and color",
+        "as the son of a king you've lived a life of luxury and color",
         "yet you can't take your eyes off the beast",
         'its feathers shine off the golden tree in a multitude of hues, you can never make out the exact sheen',
         'it must be mine.',

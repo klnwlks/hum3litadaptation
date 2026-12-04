@@ -55,9 +55,8 @@ const hookOnBark = (t: Thing): Thing => ({
   lines: [
     "there's a hook up that tree, you know what you have to do.",
     "it's all for you, of course.",
-    "maybe then you'll notice",
-    'that i can sing too',
-    "and you won't have to",
+    "i've been listening the whole way up here, you know, every single song, and i don't think you've noticed i'm even here",
+    "you could stop now, you could rest, i'd keep listening for as long as you wanted",
   ].map((text) => line('prince', text)),
   after: (ctx) => (findKnife(6)(ctx), addLethargy(ctx, REACH_LETHARGY)),
 })
@@ -115,7 +114,7 @@ export const orchard = woodland(songRoom({
   enter: [
     'now what, a lime orchard?',
     'you watch me stumble while you sing your songs',
-    "mocking me for the searing pain it takes not to fall for your song",
+    'mocking me for how much it hurts not to give in to your song',
     'creatures like you only want to sing.',
   ].map((text) => line('prince', text)),
   legend: {

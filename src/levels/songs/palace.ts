@@ -82,7 +82,7 @@ export const palace = songRoom({
     "i'm at a feast",
     "i don't see her anywhere",
     'my father seems to be well',
-    "my head spins and i'm feeling frail, my arm is sticky and i feel warmth from my last symphony.",
+    "my head spins and i'm feeling frail, my sleeve's stuck to my arm where the last one's still bleeding, and nobody at the table seems to have noticed",
   ].map((text) => line('prince', text)),
   legend: {
     T: {
@@ -133,9 +133,9 @@ export const palace = songRoom({
         shown: (s) => !knifeFound(5)(s),
         lines: [
           "i am handed the knife to cut and start the feast, i'm drawn to it.",
-          'my eyes affix to the blade and its edge as i tremble in anticipation',
-          "i'll show you i can be art too.",
-          'i hate you and the song you sing.',
+          'my eyes fix on the blade and its edge as i tremble in anticipation',
+          "they're all waiting on me to make the first cut, and it's the first time all night anyone's actually looked my way",
+          "i keep holding the knife up long after they've stopped waiting for me",
         ].map((text) => line('prince', text)),
         after: findKnife(5),
       },

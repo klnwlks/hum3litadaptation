@@ -225,7 +225,7 @@ export const garden = songRoom({
           'your brothers used to scare you with these',
           'you used to hide your hands in your sleeves whenever they came near',
           'you look away from the first drop, the way you always have',
-          'you write your second score, warmth seeping in as you jolt your eyes awake',
+          "it stings enough that the garden goes blurry for a moment, and then you're awake again",
           'why would you make me do this?',
           'foul beast',
         ].map((text) => line('prince', text)),
