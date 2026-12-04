@@ -134,8 +134,8 @@ export const palace = songRoom({
         lines: [
           "i am handed the knife to cut and start the feast, i'm drawn to it.",
           'my eyes fix on the blade and its edge as i tremble in anticipation',
-          "they're all waiting on me to make the first cut, and it's the first time all night anyone's actually looked my way",
-          "i keep holding the knife up long after they've stopped waiting for me",
+          "they're all raising their cups to me and my bride, and i look down the table for her, but her seat's empty, which is rude of her after everything i've done to get her here",
+          "once she's home she'll sit right beside me, and she'll sing when they ask her to",
         ].map((text) => line('prince', text)),
         after: findKnife(5),
       },

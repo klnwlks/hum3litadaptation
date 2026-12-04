@@ -55,7 +55,7 @@ const hookOnBark = (t: Thing): Thing => ({
   lines: [
     "there's a hook up that tree, you know what you have to do.",
     "it's all for you, of course.",
-    "i've been listening the whole way up here, you know, every single song, and i don't think you've noticed i'm even here",
+    "you've been singing to nobody this whole time, you know, and nobody's ever going to listen to you the way i do",
     "you could stop now, you could rest, i'd keep listening for as long as you wanted",
   ].map((text) => line('prince', text)),
   after: (ctx) => (findKnife(6)(ctx), addLethargy(ctx, REACH_LETHARGY)),
