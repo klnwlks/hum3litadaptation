@@ -96,9 +96,12 @@ class Loop {
   private readonly panner: StereoPannerNode
   private source: AudioBufferSourceNode | null = null
   private stopped = false
+  private rate = 1
+  private volume: number
 
   constructor(src: string, volume: number, clear = false) {
     const c = audio()
+    this.volume = volume
     this.gain = c.createGain()
     this.gain.gain.value = 0
     this.gain.gain.setTargetAtTime(volume, c.currentTime, FADE / 4)
@@ -108,6 +111,7 @@ class Loop {
       if (!buffer || this.stopped) return
       const source = c.createBufferSource()
       source.buffer = buffer
+      source.playbackRate.value = this.rate
       source.loop = true
       source.connect(this.gain)
       source.start()
@@ -122,17 +126,27 @@ class Loop {
   }
 
   glide(volume: number) {
+    if (volume === this.volume) return
+    this.volume = volume
     this.gain.gain.setTargetAtTime(volume, audio().currentTime, FADE / 4)
+  }
+
+  tune(volume: number, rate: number) {
+    this.glide(volume)
+    if (rate === this.rate) return
+    this.rate = rate
+    this.source?.playbackRate.setTargetAtTime(rate, audio().currentTime, FADE / 4)
   }
 
   // Drags the record: playback slows by `depth` (0-1) and creeps back over `seconds`.
   warp(depth: number, seconds: number) {
-    const rate = this.source?.playbackRate
-    if (!rate) return
+    // Detune independently so the cut recovers to the current score rate.
+    const detune = this.source?.detune
+    if (!detune) return
     const now = audio().currentTime
-    rate.cancelScheduledValues(now)
-    rate.setTargetAtTime(1 - depth, now, 0.08)
-    rate.setTargetAtTime(1, now + 0.3, seconds / 4)
+    detune.cancelScheduledValues(now)
+    detune.setTargetAtTime(1200 * Math.log2(1 - depth), now, 0.08)
+    detune.setTargetAtTime(0, now + 0.3, seconds / 4)
   }
 
   stop() {
@@ -174,7 +188,8 @@ export function useSoundscape(
 ) {
   const nextBeat = useRef(0)
   useLoop(level.ambience && resolve(level.ambience, state))
-  const music = useLoop(level.music && resolve(level.music, state))
+  const score = level.music && resolve(level.music, state)
+  const music = useLoop(score)
 
   const placed: Placed[] = []
   for (const t of things) {
@@ -234,6 +249,11 @@ export function useSoundscape(
       }
     }
     const { pos, yaw } = playerRef.current
+    if (music.current && score) {
+      const focus = level.musicFocus
+      const near = focus && Math.hypot(pos.x - focus.at.x, pos.y - focus.at.y) < focus.radius
+      music.current.tune((score.volume ?? 1) * (near ? focus.gain : 1), near ? focus.rate : 1)
+    }
     for (const p of placed) {
       const loop = loops.current.get(p.key)
       if (!loop) continue

@@ -1,7 +1,8 @@
 import type { Line, ModelPart, State, Thing } from '../../engine/types'
+import { tileCenter } from '../../engine/level'
 import { inc, num } from '../../game/state'
 import { findKnife, her, knifeFound, rest, songRoom, twin } from './dream'
-import { eldestStatue, suitorStatues } from '../props/petrified'
+import { crumblingWatcher, eldestStatue, suitorStatues } from '../props/petrified'
 import { type Piece, line, photo, footsteps, tex } from '../room'
 import { goldenCage } from '../props/royal-props'
 import { beachedBoat, seashell, shoreKnife, shoreTracks, steelKnife, yawed } from '../props/scenery'
@@ -16,9 +17,11 @@ const WET = '#6e604c'
 const PERIOD = 30
 const WIDTH = PERIOD * 3
 const HOME = PERIOD
+const CARE_WATCHER = { x: HOME + 15, y: 23 }
 const lane = (fill: string, marks: Record<number, string> = {}) =>
   Array.from({ length: PERIOD }, (_, i) => marks[i] ?? fill).join('').repeat(3)
 const DEEP_ROW = lane('"')
+const WATCHERS = lane(';', { 3: 'W', 7: 'W', 11: 'V', 15: 'W', 19: 'W', 23: 'W' })
 // Where the glints point: the middle of the sun sprite, as an offset from the player.
 const SUN = { at: { x: 5.5, y: -25.5 }, height: 1.4, color: '#ffe0c0', follow: true }
 const atSea = (s: State) => num(s, 'shore_sea') > 0
@@ -48,6 +51,7 @@ const statue = (id: string, lines: Line[], model?: readonly ModelPart[]): Piece 
     model: yawed(model ?? suitorStatues[(t.at.x * 7 + t.at.y * 5) % suitorStatues.length], Math.atan2(Math.floor(t.at.x / PERIOD) * PERIOD + ADARNA.x - t.at.x, ADARNA.y - t.at.y)),
   }),
 })
+const watcherLines = [{ ...line('prince', 'A watcher on the wet sand. Like the others he faces the sea.'), choices: [rest('Stand beside him a while, and look where he looks')] }]
 
 const SURF_ROW = 22
 
@@ -90,6 +94,7 @@ export const shore = songRoom({
   name: 'The Shore',
   view: '3d',
   ambience: { src: '/sounds/shore.ogg', volume: 0.6 },
+  musicFocus: { at: tileCenter(CARE_WATCHER), radius: 2.25, rate: 0.82, gain: 0.68 },
   sky: SKY,
   ceiling: { color: SKY, height: 3 },
   fog: { color: SKY, distance: 18 },
@@ -118,7 +123,7 @@ export const shore = songRoom({
     lane('-', { 16: 'k' }),
     lane('-'),
     lane('*'),
-    lane(';', { 3: 'W', 7: 'W', 11: 'V', 15: 'W', 19: 'W', 23: 'W' }),
+    WATCHERS.slice(0, CARE_WATCHER.x) + 'C' + WATCHERS.slice(CARE_WATCHER.x + 1),
     lane(',', { 5: 'f', 20: 'B', 21: 'B' }),
     lane(',', { 11: 's' }),
     lane(','),
@@ -141,7 +146,8 @@ export const shore = songRoom({
       },
       { color: '#b0b0c0', model: steelKnife, lines: [line('prince', 'A knife. Steel, with a wet edge. It was in the water, waiting for my hand.')] },
     ),
-    W: statue('e_watcher', [{ ...line('prince', 'A watcher on the wet sand. Like the others he faces the sea.'), choices: [rest('Stand beside him a while, and look where he looks')] }]),
+    W: statue('e_watcher', watcherLines),
+    C: statue('e_watcher_crumbling', watcherLines, crumblingWatcher),
     V: statue('e_watcher_brother', [line('prince', 'My eldest brother. He is facing the water. He would want me to go on.')], eldestStatue),
     f: twin(
       { id: 'e_footprints', tile: ',', color: '#8a7454', height: 0.02, model: shoreTracks, lines: [line('prince', 'Prints in the sand. Not mine. They lead down to the watchers and stop.')] },

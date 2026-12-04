@@ -235,6 +235,8 @@ export interface Level {
   ambience?: Dyn<Sound | undefined>
   // Looping score beside the ambience. A new src crossfades in; the same src carries on across levels.
   music?: Dyn<Sound | undefined>
+  // Soften the score near a point in world coordinates without starting the loop over.
+  musicFocus?: { at: Vec; radius: number; rate: number; gain: number }
   fog?: Dyn<Fog | undefined>
   triggers?: Trigger[]
   // Runs on the cut key while no dialogue or menu is open.

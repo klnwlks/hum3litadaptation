@@ -1,3 +1,6 @@
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import type { ModelPart } from '../../engine/types'
+import { feather } from './scenery'
 import { palette, sculpture, stoneGrowth } from './stone-sculpture'
 
 // Eldest: stayed on his feet. A broad mantle and high folded headcloth hold the silhouette.
@@ -56,11 +59,12 @@ function second() {
     [0.153, 0.136, 0.23, 0.054, 0.068, 0.034], [-0.111, 0.292, 0.066, 0.041, 0.071, 0.030]])]
 }
 
-function remnant(pose: 'hood' | 'bust' | 'fallen') {
+function remnant(pose: 'hood' | 'bust' | 'fallen', condition: 'weathered' | 'tended' | 'crumbling' = 'weathered') {
   const { section, chip, seam, head, scree, finish } = sculpture(palette('#7d817a', '#626c63', '#8f9081', '#414a43', '#515b4f'), 'rock')
-  scree(0.28, pose === 'fallen' ? 0.33 : 0.23, pose === 'fallen' ? 2 : 3)
+  const tended = condition === 'tended'
+  scree(0.28, pose === 'fallen' ? 0.33 : 0.23, tended ? 0 : pose === 'fallen' ? 2 : 3)
   if (pose === 'hood') {
-    // The face is deliberately blank beneath the broken hood.
+    // The face is deliberately blank beneath the hood.
     section('fold', [[0.014, 0.05, 0, 0.214, 0.150], [-0.025, 0.58, -0.044, 0.171, 0.139],
       [-0.077, 0.969, 0.012, 0.199, 0.132], [-0.118, 1.039, 0.036, 0.094, 0.089]], 6, 0.21)
     section('stone', [[-0.106, 0.29, 0.095, 0.082, 0.077], [-0.126, 0.61, 0.087, 0.073, 0.074], [-0.137, 0.8, 0.097, 0.089, 0.074],
@@ -70,14 +74,22 @@ function remnant(pose: 'hood' | 'bust' | 'fallen') {
     chip('stone', [-0.127, 1.067, 0.125], [0.083, 0.110, 0.083], 0.2)
     section('fold', [[-0.16, 0.923, 0.040, 0.077, 0.097], [-0.157, 1.07, 0.026, 0.124, 0.116],
       [-0.142, 1.187, 0.032, 0.094, 0.094], [-0.129, 1.239, 0.025, 0.026, 0.036]], 7, 0.12)
-    chip('edge', [0.096, 0.563, 0.075], [0.052, 0.14, 0.042], 0.2)
+    if (!tended) chip('edge', [0.096, 0.563, 0.075], [0.052, 0.14, 0.042], 0.2)
   } else if (pose === 'bust') {
     section('fold', [[0, 0.042, -0.025, 0.232, 0.161], [0.028, 0.388, -0.018, 0.251, 0.139],
       [0.037, 0.548, 0.006, 0.075, 0.058]], 6, 0.16)
     section('stone', [[0.03, 0.462, 0.025, 0.094, 0.072], [0.052, 0.618, 0.027, 0.057, 0.052]])
     head([0.061, 0.693, 0.044], 0.54, 0.47, false)
-    chip('edge', [-0.192, 0.315, 0.091], [0.060, 0.140, 0.050], 0.5)
-    seam('fault', [[0.141, 0.405, 0.091], [0.116, 0.355, 0.106], [0.148, 0.306, 0.107], [0.086, 0.263, 0.116], [0.046, 0.208, 0.125]], 0.007)
+    if (!tended) {
+      chip('edge', [-0.192, 0.315, 0.091], [0.060, 0.140, 0.050], 0.5)
+      seam('fault', [[0.141, 0.405, 0.091], [0.116, 0.355, 0.106], [0.148, 0.306, 0.107], [0.086, 0.263, 0.116], [0.046, 0.208, 0.125]], 0.007)
+    }
+    if (condition === 'crumbling') {
+      seam('fault', [[0.148, 0.306, 0.107], [0.183, 0.279, 0.086], [0.164, 0.249, 0.099], [0.207, 0.190, 0.066]], 0.006)
+      chip('edge', [0.24, 0.031, 0.24], [0.049, 0.043, 0.035], 0.4)
+      chip('stone', [0.31, 0.021, 0.19], [0.037, 0.028, 0.034], -0.7)
+      chip('edge', [0.34, 0.012, 0.29], [0.024, 0.016, 0.021], 0.8)
+    }
   } else {
     section('fold', [[0.01, 0.045, -0.099, 0.214, 0.160], [-0.030, 0.169, -0.085, 0.221, 0.156],
       [-0.119, 0.349, -0.103, 0.053, 0.061]], 6, 0.18)
@@ -87,6 +99,7 @@ function remnant(pose: 'hood' | 'bust' | 'fallen') {
     chip('edge', [-0.194, 0.153, 0.184], [0.069, 0.040, 0.065], 0.23)
     chip('stone', [0.097, 0.112, -0.209], [0.092, 0.135, 0.088], -0.2)
   }
+  if (tended) return finish()
   return [...finish(), ...stoneGrowth([
     [0.104, 0.059, 0.125, 0.092, 0.041, 0.065], [-0.138, 0.073, -0.096, 0.072, 0.051, 0.059],
     ...(pose === 'hood' ? [[0.070, 0.263, 0.083, 0.061, 0.083, 0.035] as const]
@@ -98,3 +111,22 @@ function remnant(pose: 'hood' | 'bust' | 'fallen') {
 export const eldestStatue = eldest()
 export const secondStatue = second()
 export const suitorStatues = [remnant('hood'), remnant('bust'), remnant('fallen')]
+
+// Bake the plumes into the statue's local space so they turn with it and stay put through the cut.
+function shoulderPlumes(x: number, y: number, z: number): ModelPart[] {
+  return feather.map((part) => {
+    const upper = part.geometry.clone().scale(0.57, 0.57, 0.57).rotateY(-0.45).rotateZ(-0.42).translate(x, y, z)
+    const lower = part.geometry.clone().scale(0.45, 0.45, 0.45).rotateY(-0.76).rotateZ(-0.61).translate(x + 0.025, y - 0.02, z + 0.043)
+    const geometry = mergeGeometries([upper, lower])
+    upper.dispose()
+    lower.dispose()
+    return { ...part, geometry, rotation: undefined }
+  })
+}
+
+const bustPlumes = shoulderPlumes(0.12, 0.313, 0.039)
+export const tendedStatues = [
+  [...remnant('hood', 'tended'), ...shoulderPlumes(0.036, 0.66, 0.055)],
+  [...remnant('bust', 'tended'), ...bustPlumes],
+]
+export const crumblingWatcher = [...remnant('bust', 'crumbling'), ...bustPlumes]

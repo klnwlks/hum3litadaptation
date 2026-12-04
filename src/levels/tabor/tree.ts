@@ -1,7 +1,7 @@
 import type { Level, Line, Thing } from '../../engine/types'
 import { addLethargy, SAVE_LETHARGY } from '../../game/state'
 import { goldenCanopy, goldenTreeModel } from '../props/golden-tree'
-import { eldestStatue, secondStatue, suitorStatues } from '../props/petrified'
+import { eldestStatue, secondStatue, suitorStatues, tendedStatues } from '../props/petrified'
 import { card, grayBox, line, type Piece } from '../room'
 import { exposedRoots, oldCage } from '../props/scenery'
 import { woodland } from './woodland'
@@ -9,6 +9,7 @@ import { woodland } from './woodland'
 const NIGHT = '#0a0d1a'
 // Outdoors: open night sky, taller rock walls, fog fading into the sky.
 const OUTDOORS: Partial<Level> = { sky: NIGHT, ceiling: { color: NIGHT, height: 3 }, fog: { color: NIGHT, distance: 14 } }
+const PERCH = { x: 13, y: 13 }
 
 const statue = (lines: Line[], id?: string): Piece => ({
   id,
@@ -17,8 +18,9 @@ const statue = (lines: Line[], id?: string): Piece => ({
   lines,
   wrap: (t: Thing) => {
     const { x, y } = t.at
-    const model = id === 'e_brother_eldest' ? eldestStatue : id === 'e_brother_second' ? secondStatue
-      : id === 'e_statue_telltale' ? suitorStatues[0] : suitorStatues[(x * 7 + y * 5) % suitorStatues.length]
+    const model = Math.hypot(x - PERCH.x, y - PERCH.y) <= 4.25 ? tendedStatues[x < PERCH.x ? 0 : 1]
+      : id === 'e_brother_eldest' ? eldestStatue : id === 'e_brother_second' ? secondStatue
+        : id === 'e_statue_telltale' ? suitorStatues[0] : suitorStatues[(x * 7 + y * 5) % suitorStatues.length]
     // Models face +Z; aim each one at the center tile of the tree's 3×3 footprint.
     const yaw = Math.atan2(13 - x, 11 - y)
     return {
