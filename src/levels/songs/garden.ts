@@ -1,4 +1,4 @@
-import { BoxGeometry, CatmullRomCurve3, ConeGeometry, CylinderGeometry, LatheGeometry, SphereGeometry, TubeGeometry, Vector2, Vector3, type BufferGeometry } from 'three'
+import { BoxGeometry, CatmullRomCurve3, CylinderGeometry, LatheGeometry, SphereGeometry, TubeGeometry, Vector2, Vector3, type BufferGeometry } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { ModelPart, Thing, Trigger, Vec } from '../../engine/types'
 import { inc, num } from '../../game/state'
@@ -112,7 +112,7 @@ const overgrowth = (() => {
   return [part('#525742', stems), part('#637449', leaves)]
 })()
 
-// An amber vine wall, a cold potting corner, then the canopy around her perch.
+// An amber vine wall and a cold potting corner.
 const entryTrellis = (() => {
   const timber = [-1.65, -1.1, -0.55, 0, 0.55, 1.1, 1.65]
     .map((x) => new BoxGeometry(0.055, 1.8, 0.08).translate(x, 0.9, 0))
@@ -152,54 +152,9 @@ const pottingCorner = (() => {
   return [part('#955c49', pots), part('#63483a', interiors)]
 })()
 
-const canopy = (() => {
-  const wood: BufferGeometry[] = []
-  const leaves: BufferGeometry[] = []
-  const blossoms: BufferGeometry[] = []
-  for (let i = 0; i < 3; i++) {
-    const z = (i - 1) * 0.18
-    const arch = curve([[-1.06, 0, z], [-1.01, 1.16, z], [-0.57, 1.74, z], [0.06, 1.94, z],
-      [0.76, 1.64, z], [1.1, 0.92, z], [1.13, 0, z]])
-    wood.push(new TubeGeometry(arch, 20, 0.055 - i * 0.008, 6))
-    for (let j = 1; j < 21; j++) {
-      const p = arch.getPoint((j + i * 0.24) / 22)
-      leaves.push(lobe([p.x + Math.sin(j * 2.3) * 0.15, p.y, p.z + 0.07], [0.16, 0.035, 0.074], j * 1.7, j * 0.83))
-      if ((j + i) % 3 === 0) blossoms.push(lobe([p.x, p.y - 0.054, p.z + 0.14], [0.064, 0.043, 0.062]))
-    }
-  }
-  return [part('#5b5340', wood), part('#65764a', leaves), part('#d892b7', blossoms, 0.23)]
-})()
-
-// Violet and white, perched in profile so her gaze passes across the room.
-const springAdarna = [
-  part('#625044', [new TubeGeometry(curve([[-1.02, 0.66, -0.13], [-0.59, 0.74, 0.01],
-    [-0.13, 0.76, 0.06], [0.35, 0.82, 0.02]]), 9, 0.038, 6)]),
-  part('#9876ce', [
-    lobe([0, 0.97, 0.075], [0.255, 0.17, 0.145]),
-    lobe([0.17, 1.095, 0.075], [0.124, 0.152, 0.106]),
-    ...[0, 1, 2].map((i) => oval.clone().scale(0.26 - i * 0.027, 0.037, 0.035)
-      .rotateZ(0.36 + i * 0.15).translate(-0.33 - i * 0.064, 0.815 - i * 0.056, 0.071 + i * 0.038)),
-  ], 0.22),
-  part('#f3deeb', [
-    lobe([0.205, 1.185, 0.077], [0.109, 0.105, 0.095]),
-    oval.clone().scale(0.176, 0.075, 0.051).rotateZ(0.34).translate(-0.04, 0.974, 0.19),
-    ...[0, 1, 2].map((i) => oval.clone().scale(0.071 - i * 0.009, 0.024, 0.023)
-      .rotateZ(-0.84 - i * 0.14).translate(0.145 - i * 0.044, 1.293 - i * 0.014, 0.08)),
-  ], 0.25),
-  part('#e0af84', [
-    new ConeGeometry(0.038, 0.102, 5).rotateZ(-Math.PI / 2).translate(0.338, 1.184, 0.077),
-    ...[-0.045, 0.055].map((x) => new CylinderGeometry(0.014, 0.015, 0.11, 5).translate(x, 0.824, 0.092)),
-  ], 0.12),
-  part('#362638', [
-    lobe([0.244, 1.214, 0.153], [0.024, 0.022, 0.017]),
-    lobe([0.244, 1.214, 0.001], [0.024, 0.022, 0.017]),
-  ]),
-]
-
 const dressing: Thing[] = [
   { id: 'garden_entry_trellis', at: { x: 8, y: 10.65 }, model: entryTrellis, color: '#718250', solid: false, lines: [] },
   { id: 'garden_potting_corner', at: { x: 0.86, y: 7.91 }, model: pottingCorner, color: '#ad6e50', solid: false, lines: [] },
-  { id: 'garden_adarna_canopy', at: { x: adarna.x - 0.5, y: adarna.y - 0.65 }, model: canopy, color: '#65764a', solid: false, lines: [] },
 ]
 
 // Each step blooms flowers on the tile he just left.
@@ -261,8 +216,7 @@ export const garden = songRoom({
     },
     H: her(2, [line('song', '♪ small bright notes opening one by one, like a mountain waking ♪'), line('song', '♪ the petals turn to follow it, away from the door ♪')], {
       tile: '=',
-      image: undefined, model: springAdarna, elevation: 0, height: 1.2,
-      light: { color: '#ffa0c8', intensity: 1.65, radius: 5.5 },
+      light: { color: '#ffa0c8', intensity: 1.3, radius: 5 },
     }),
     k: twin(
       {
