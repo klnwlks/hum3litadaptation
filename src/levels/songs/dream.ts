@@ -6,7 +6,7 @@ import { card, grayBox, line, type Piece, type Room } from '../room'
 
 // TUNE: seconds the real state shows after the cut, by song. It shrinks as numbness grows; song 7 shows nothing.
 const FLICKER_SECONDS = [0, 1.6, 1.6, 1.6, 1, 0.1, 0.1, 0]
-// TUNE: the least time the cut is seen before the next room, so the slash lands.
+// TUNE: the least time the cut is seen before the next room, so it lands.
 const CUT_BEAT_SECONDS = 0.8
 const REST_LETHARGY = 20 // TUNE
 
