@@ -74,7 +74,7 @@ export const cage = songRoom({
   ],
   enter: [line('prince', "oh. it's beautiful."), line('prince', "fitting for you, isn't it?")],
   legend: {
-    H: her(7, [{ ...line('song', '♪ gold, round and level, a tune coming back to its first note ♪'), image: card('her, hand-drawn (real register)') }]),
+    H: her(7, [{ ...line('song', '♪ ♪'), image: card('her, hand-drawn (real register)') }]),
     P: { id: 'e_perch', color: LIGHT, glow: true, height: 1, model: emptyPerch, lines: [line('prince', "this perch is where you'll sit, pretty and prim.")] },
     D: { id: 'e_cage_door', color: LIGHT, height: 1.4, model: openCageDoor, lines: [line('prince', "an open cage, i already know what it's for")] },
     L: { id: 'e_lock_and_key', color: '#c09020', height: 0.6, model: cageLockAndKey, lines: [line('prince', "i'm yours as much as you are mine.")], after: dreamAction('lock') },

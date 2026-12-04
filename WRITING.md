@@ -6,7 +6,7 @@ npm run dev
 ```
 Saving a file reloads the game automatically.
 
-To start in the room you're writing, change `start="r_title"` in `src/App.tsx` to that room's id (`r_song_02` and so on). Change it back afterwards. Starting this way skips the earlier rooms, so their flags and items won't be set.
+To start in the room you're writing, change `start="r_title"` in `src/App.tsx` to that room's id (`r_song_02` and so on). Change it back afterwards. Starting this way skips the earlier rooms, so their flags won't be set.
 
 ## 2. Where lines live
 Each object on a map gets an entry in that room's `legend`, keyed by its map letter. What it says is in `lines:`. Here is the garden flower (`src/levels/songs/garden.ts`):
@@ -42,7 +42,6 @@ How lines are written:
 | 9 | `src/levels/songs/cage.ts` | Song 7 |
 | — | `src/game/state.ts` | The cut line for songs 1–3 (`cutLines`) |
 | 10 | `src/levels/endings.ts` | Capture, legend card, stone ending |
-| — | `src/items.ts` | Item names and descriptions, including the ones that change by stage |
 
 ## 3. Line shapes
 ```ts
@@ -89,12 +88,12 @@ lines: [
 ## 6. Dream objects and what's really there (`twin`)
 ```ts
 f: twin(
-  { id: 'e_flower', ..., lines: [line('prince', 'One flower, paler than the rest. I pick it for the king.')] },   // what he sees
-  { color: '#a0a0a0', lines: [line('prince', 'A feather, off her branch. I put it in my coat.')] },            // what is really there
-  'feather',                                                                           // read back at the capture
+  { id: 'e_flower', ..., lines: [line('prince', 'stop looking at me')] },   // what he sees
+  { color: '#a0a0a0', model: feather },                                  // what is really there
+  'feather',                                                             // read back at the capture
 ),
 ```
-The second set only shows during the flicker right after a cut. Write the first as he wants it to be and the second as it really is. The gap between them is how the player sees through him.
+The second set only shows during the flicker right after a cut. It is a look only: it says nothing and can't be used, so only the first takes `lines`. The gap between the two is how the player sees through him.
 
 ## 7. Her
 ```ts
@@ -121,7 +120,6 @@ What you can read from `s`:
 | `dreamActions(s)` | Which dream actions he did, e.g. `['net', 'feather']` |
 | `flickering(s)` | True during the glimpse of reality after a cut |
 | `knifeFound(n)(s)` | Whether he has taken up the knife in song `n` |
-| `s.items.has('i_feather')` | Whether he holds an item |
 | `s.flags['capture:net']`, `s.view === '3d'` | Any flag; which view the camera is in |
 
 `num`, `realityCheck`, `saturation` and `dreamActions` come from `src/game/state.ts`; `flickering` and `knifeFound` from `src/levels/songs/dream.ts`. Import what you use.
@@ -141,7 +139,6 @@ Whether the player should see the name tag at all is a design decision. Once reg
 
 ## 10. The other text
 - **The cut line in songs 1–3:** `cutLines` in `src/game/state.ts`.
-- **Item descriptions:** `src/items.ts`. `desc` can be a function, like the rope, which reads differently at the capture.
 - **Endings:** `src/levels/endings.ts`. The `DONE` map holds the reveal at the capture, one line for each dream action. `legend` and `stone` are `endRoom`s: their last argument is the final image, shown as an image-only line after the cards and then held on screen for good.
 
 ## 11. Helper reference
@@ -158,19 +155,18 @@ Whether the player should see the name tag at all is a design decision. Once reg
 | Helper | What it does to your text |
 |---|---|
 | `her(n, lines)` | Her in song room `n`. Your lines are her singing (`song` register). |
-| `twin(dream, real, action?)` | Two versions of one object: what he sees, and what's really there (shown only during the flicker after a cut). You write both. |
+| `twin(dream, real, action?)` | Two versions of one object: what he sees, and what's really there (shown only during the flicker after a cut). Only the dream one has lines. |
 | `rest('Sit')` | A choice to give up and rest. The first 3 times anyone picks one in the game, it becomes a cut instead. After that it adds lethargy. Your text is the choice label. |
 | `vulnerable(choice)` | Same idea for any choice: crying, turning back, asking her name. |
 | `collapse(['A', 'B'], lines)` | Several choices that all lead to the same lines. |
 | `findKnife(n)` | Put it in a choice's `after:`. Picking that choice is him taking up the knife, which cuts and ends the song. Keep it on the choice that finds the knife. |
-| `pickup({ ..., item })` | The object gives an item and disappears after its lines (the feather on the ascent). |
+| `pickup(thing)` | The object disappears after its lines (the feather on the ascent). |
 | `endRoom` / `cardRoom` | Full-screen card scenes: the endings and the title. |
 
 ### Wiring (leave it alone)
 - **Changes the game state:** `inc`, `cut`, `addLethargy`, `dreamAction`. They show up in `after:`, where they change the numbers. Move one only if you mean to change what the scene does.
 - **Builds rooms and props:** `grayBox`, `songRoom`, `woodland`, `withFauna`, `prop`, `pair`, `resolve`, `forms`, `photo`, `tex`, `FLASHLIGHT`, `treeFern`, `bark`, `foliage`, `fernImages`, `Piece`, `Room`.
 - **Tuning numbers:** `SONG_TICK_SECONDS`, `SAVE_LETHARGY` and the other `// TUNE` constants in `src/game/state.ts` and `src/levels/songs/dream.ts`.
-- **Starting equipment:** `EQUIPMENT` in `src/items.ts` is the list of items handed over on the title card.
 
 ### Fields on objects
 - **Yours:** `lines` and choice `text`.

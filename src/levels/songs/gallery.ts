@@ -77,7 +77,7 @@ export const gallery = songRoom({
     H: her(3, [
       line('prince', 'all this and for who?'),
       line('prince', "nobody's here, you know"),
-      line('song', '♪ bright and unhurried, a color for its own sake, spilling over the frame ♪'),
+      line('song', '♪ ♪'),
       line('prince', 'fine'),
     ], {
       tile: '_',
@@ -89,7 +89,7 @@ export const gallery = songRoom({
         id: 'e_empty_frame', tile: '_', color: '#2a2420', elevation: 0.3, height: 1.2, model: emptyFrame,
         lines: [line('prince', 'an empty frame'), line('prince', 'a plaque to the side titles it "the songstress"'), line('prince', 'fitting')],
       },
-      { color: '#1a1410', elevation: 0, model: clearedGround, lines: [line('prince', 'Bare ground by the tree. The place is cleared. It is where she will be put.')] },
+      { color: '#1a1410', elevation: 0, model: clearedGround },
     ),
     k: twin(
       {
@@ -102,15 +102,15 @@ export const gallery = songRoom({
         lines: ['a palette knife', 'you never took up painting', "it's dull, but you think you can make it work", 'this time, you try not to feel it'].map((text) => line('prince', text)),
         after: findKnife(3),
       },
-      { color: '#b0b0c0', model: steelKnife, lines: [line('prince', 'The knife. Steel, no paint on it.')] },
+      { color: '#b0b0c0', model: steelKnife },
     ),
     P: twin(
       { id: 'e_nameless_plaque', tile: '_', color: '#8a7a5a', height: 0.6, model: namelessPlaque, lines: [] },
-      { color: '#9a9a9a', model: namelessPlaque.map((part, i) => ({ ...part, color: ['#58554f', '#706d65', '#9a9790', '#78756e'][i] })), lines: [line('legend', 'A PRINCE OF THE EASTERN COURT. HE CLIMBED THE MOUNTAIN.'), line('legend', 'HE RETURNED WITH THE BIRD. THE KINGDOM WAS MADE WELL.')] },
+      { color: '#9a9a9a', model: namelessPlaque.map((part, i) => ({ ...part, color: ['#58554f', '#706d65', '#9a9790', '#78756e'][i] })) },
     ),
     R: twin(
-      { id: 'e_velvet_rope', tile: '_', color: '#7a1a2a', height: 0.5, model: velvetBarrier, lines: [line('prince', 'A velvet rope before a painting. I unhook it to see closer.')] },
-      { color: '#8a6a3a', model: looseRope, lines: [line('prince', 'Rope, coarse, not velvet. It is already in my hands. I have been coiling it.')] },
+      { id: 'e_velvet_rope', tile: '_', color: '#7a1a2a', height: 0.5, model: velvetBarrier, lines: [] },
+      { color: '#8a6a3a', model: looseRope },
       'rope',
     ),
     B: twin(
@@ -122,7 +122,7 @@ export const gallery = songRoom({
           { ...line('prince', "you don't get it, and you only get drowsier"), choices: [rest('Sit and look at the colors a while')] },
         ],
       },
-      { color: '#5a3a20', model: exposedRoots, lines: [line('prince', 'Lying at the roots of the tree. The bark is cold against my back.')] },
+      { color: '#5a3a20', model: exposedRoots },
     ),
     // A cracked mirror on the east wing's end wall, facing back into the room.
     M: { id: 'e_gallery_mirror', tile: '_', color: '#8a9aa0', height: 1.2, model: yawed(standingMirror, -Math.PI / 2), lines: [line('prince', "a mirror, it's too cracked to see myself")] },

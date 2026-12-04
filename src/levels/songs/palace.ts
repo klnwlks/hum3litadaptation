@@ -33,7 +33,7 @@ const STONE = { robe: '#7a7a80', trim: '#8d8c90', skin: '#86858a', hair: '#6d6c7
 const brother = (id: string) =>
   twin(
     { id, color: BROTHER.robe, height: 0.8, model: figure(BROTHER, 'toasting', 'none', Math.PI), lines: [] },
-    { color: STONE.robe, model: figure(STONE, 'toasting', 'none', Math.PI), lines: [line('statue_real', '…cup… raised… she was… still…')] },
+    { color: STONE.robe, model: figure(STONE, 'toasting', 'none', Math.PI) },
   )
 
 // Song 5, spring: return and renewal. A false awakening: he wakes at home and the legend has come true.
@@ -96,7 +96,7 @@ export const palace = songRoom({
     },
     F: twin(
       { id: 'e_father', color: KING.robe, height: 0.9, model: figure(KING, 'offering', 'crown', Math.PI / 2), lines: [] },
-      { color: '#5a3a20', model: bareBranch, lines: [line('prince', 'A branch. Of the tree. Bare.')] },
+      { color: '#5a3a20', model: bareBranch },
     ),
     Y: brother('e_brother_feast_1'),
     Z: brother('e_brother_feast_2'),
@@ -117,11 +117,11 @@ export const palace = songRoom({
           },
         ],
       },
-      { color: STONE.robe, model: figure(STONE, 'praising', 'cap', Math.PI), lines: [line('legend', 'Whoever keeps watch and pays for it will be rewarded.')] },
+      { color: STONE.robe, model: figure(STONE, 'praising', 'cap', Math.PI) },
     ),
     G: twin(
       { id: 'e_cage_on_display', color: '#c09020', glow: true, height: 0.9, model: cageOnDisplay, lines: [] },
-      { color: '#8a6a20', model: goldenCage, lines: [line('prince', 'The cage. At the tree. Waiting for her.')] },
+      { color: '#8a6a20', model: goldenCage },
     ),
     k: twin(
       {
@@ -139,7 +139,7 @@ export const palace = songRoom({
         ].map((text) => line('prince', text)),
         after: findKnife(5),
       },
-      { color: '#b0b0c0', solid: false, height: 0.1, model: steelKnife, lines: [line('prince', 'The knife.')] },
+      { color: '#b0b0c0', solid: false, height: 0.1, model: steelKnife },
     ),
     H: her(5, []),
   },

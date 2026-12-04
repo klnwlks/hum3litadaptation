@@ -161,14 +161,14 @@ export const shore = songRoom({
         ].map((text) => line('prince', text)),
         after: findKnife(1),
       },
-      { color: '#b0b0c0', model: steelKnife, lines: [line('prince', 'A knife. Steel, with a wet edge. It was in the water, waiting for my hand.')] },
+      { color: '#b0b0c0', model: steelKnife },
     ),
     W: statue('e_watcher', []),
     C: statue('e_watcher_crumbling', [], crumblingWatcher),
     V: statue('e_watcher_brother', [line('prince', 'you seem calm,'), line('prince', "why'd you give up already, brother?"), line('prince', "you're weak")], eldestStatue),
     f: twin(
       { id: 'e_footprints', tile: ',', color: '#8a7454', height: 0.02, model: shoreTracks, lines: [] },
-      { color: '#5a3a20', model: shoreTracks.map((part) => ({ ...part, color: '#493323' })), lines: [line('prince', 'Boot prints, many, all ending at the roots of one tree. None come back.')] },
+      { color: '#5a3a20', model: shoreTracks.map((part) => ({ ...part, color: '#493323' })) },
     ),
     B: {
       id: 'e_boat', tile: ',', color: '#6a4a2a', height: 0.5, model: beachedBoat,
@@ -176,7 +176,7 @@ export const shore = songRoom({
     },
     s: twin(
       { id: 'e_shell', tile: ',', color: '#e0d0c0', height: 0.1, model: seashell, lines: [] },
-      { color: '#e0d0c0', lines: [line('song', '♪ clear for a moment: one long falling note, then the water closes over it ♪')] },
+      { color: '#e0d0c0' },
     ),
   },
   things: [sun, ...tide],

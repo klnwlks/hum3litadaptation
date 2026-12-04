@@ -1,8 +1,8 @@
 import { BoxGeometry, CatmullRomCurve3, CylinderGeometry, LatheGeometry, SphereGeometry, TubeGeometry, Vector2, Vector3, type BufferGeometry } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { ModelPart, Thing, Trigger, Vec } from '../../engine/types'
-import { inc, num } from '../../game/state'
-import { findKnife, her, knifeFound, rest, songRoom, twin } from './dream'
+import { inc } from '../../game/state'
+import { findKnife, her, knifeFound, songRoom, twin } from './dream'
 import { card, FLASHLIGHT, line, photo, footsteps } from '../room'
 import { falseWindow, morningSkybox } from '../props/false-windows'
 import { bareBranch, gardenGate, looseNet, standingMirror } from '../props/room-accents'
@@ -231,17 +231,17 @@ export const garden = songRoom({
         ].map((text) => line('prince', text)),
         after: findKnife(2),
       },
-      { color: '#b0b0c0', model: steelKnife, lines: [line('prince', 'The knife, steel, with grass on it.')] },
+      { color: '#b0b0c0', model: steelKnife },
     ),
     W: twin(
       { id: 'e_watering_can', tile: '=', color: '#5a7a8a', height: 0.4, model: wateringCan, lines: [] },
-      { color: '#6a9a2a', model: calamansiPile, lines: (s) => [line('prince', `The calamansi. ${num(s, 'calamansi')} left.`)] },
+      { color: '#6a9a2a', model: calamansiPile },
     ),
     f: twin(
       { id: 'e_flower', tile: '=', color: '#efdac4', height: 0.34,
         model: asters([[0, 0.34, 0]], 'pale'),
         lines: [line('prince', 'One flower, paler than the rest. I pick it for the king.')] },
-      { color: '#a0a0a0', model: feather, lines: [line('prince', 'A feather, off her branch. I put it in my coat.')] },
+      { color: '#a0a0a0', model: feather },
       'feather',
     ),
     M: twin(
@@ -251,19 +251,19 @@ export const garden = songRoom({
         color: '#8a9aa0',
         height: 1.2,
         model: standingMirror,
-        lines: [line('prince', 'My reflection. Tidy, tired, awake.'), { ...line('prince', 'Behind my shoulder, a woman. Gone. Nerves.'), image: card('bride flicker') }],
+        lines: [{ image: card('bride flicker'), full: true }],
         after: (ctx) => inc(ctx, 'bride_flickers'),
       },
-      { color: '#3a3020', model: bareBranch, lines: [line('prince', 'No glass. A bare branch, and no leaves on it.')] },
+      { color: '#3a3020', model: bareBranch },
     ),
     G: twin(
       { id: 'e_gate_latch', tile: '=', color: '#5a4a3a', height: 0.8, model: gardenGate, lines: [line('prince', 'A garden gate. The latch is stiff. I work it loose, and the gate swings easy.')] },
-      { color: '#6a6a6a', model: looseNet, lines: [line('prince', 'A net, rusted at the knots, hung across the gate. I am setting it.')] },
+      { color: '#6a6a6a', model: looseNet },
       'net',
     ),
     C: {
       id: 'e_overgrown_chair', tile: '=', color: '#4a5a3a', height: 0.6, model: overgrownChair,
-      lines: [{ ...line('prince', 'A chair, grown through with vine. The seat looks soft.'), choices: [rest('Sit down, only for a minute')] }],
+      lines: [],
     },
   },
   things: [...blooms, ...lanterns, ...windows, ...dressing],

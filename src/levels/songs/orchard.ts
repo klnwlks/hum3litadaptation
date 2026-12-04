@@ -1,9 +1,9 @@
 import type { ModelPart, Thing, Trigger } from '../../engine/types'
-import { addLethargy, cut, num } from '../../game/state'
+import { addLethargy } from '../../game/state'
 import { findKnife, flickering, her, knifeFound, pair, songRoom, twin, type Real } from './dream'
-import { FLASHLIGHT, photo, line, footsteps, tex, type Piece } from '../room'
+import { FLASHLIGHT, photo, line, footsteps, type Piece } from '../room'
 import { secondStatue, suitorStatues } from '../props/petrified'
-import { calamansiPile, clearedGround, cutTrace, harvestBasket, harvestHook, steelKnife, yawed } from '../props/scenery'
+import { calamansiPile, clearedGround, harvestBasket, harvestHook, steelKnife, yawed } from '../props/scenery'
 import { bark, foliage, woodland } from '../tabor/woodland'
 
 const NIGHT = '#000000'
@@ -36,7 +36,7 @@ function fruitTree(dream: Omit<Piece, 'color' | 'wrap'>, real: Real): Piece {
 
 const tree = fruitTree(
   { lines: [line('prince', "it's all fruits"), line('prince', 'fruits and fruits and fruits'), line('prince', "it's not important right now")] },
-  { ...STATUE, lines: [line('statue_real', '…ripe… so long… she sang… the harvest…')] },
+  { ...STATUE },
 )
 
 const HOOK_OUT = 0.3 // TUNE: from the trunk's axis out to the bark
@@ -62,12 +62,12 @@ const hookOnBark = (t: Thing): Thing => ({
   after: (ctx) => (findKnife(6)(ctx), addLethargy(ctx, REACH_LETHARGY)),
 })
 
-const trunk = fruitTree({ lines: [] }, { ...STATUE, lines: [] })
+const trunk = fruitTree({ lines: [] }, { ...STATUE })
 const hookTree: Piece = {
   ...trunk,
   wrap: (t) => [
     ...[trunk.wrap!(t)].flat(),
-    ...pair(hookOnBark(t), { color: '#b0b0c0', elevation: 0, model: steelKnife, lines: [line('prince', 'The knife.')] }),
+    ...pair(hookOnBark(t), { color: '#b0b0c0', elevation: 0, model: steelKnife }),
   ],
 }
 
@@ -97,13 +97,13 @@ export const orchard = woodland(songRoom({
     '#.................#',
     '#..T..T..T..T..T..#',
     '#.................#',
-    '#..T..T..T..T.fT..#',
-    '#.................#',
-    '#..T..T..T..T..T..#',
-    '#.......f.........#',
     '#..T..T..T..T..T..#',
     '#.................#',
-    '#.fT..T..T..T..T..#',
+    '#..T..T..T..T..T..#',
+    '#.................#',
+    '#..T..T..T..T..T..#',
+    '#.................#',
+    '#..T..T..T..T..T..#',
     '#.................#',
     '#..T..T..T..T..T..#',
     '#.................#',
@@ -129,27 +129,15 @@ export const orchard = woodland(songRoom({
     ].map((text) => line('prince', text)), { elevation: 1.2 }),
     F: fruitTree(
       { id: 'e_face_tree', image: photo('trunk-face'), lines: [line('prince', "it's a tree with a face."), line('prince', "you've been tired for so long you start to wonder how nice it'd be just to be a tree.")] },
-      { ...STATUE, model: secondStatue, lines: [line('prince', 'My brother. Stone. Here.')] },
+      { ...STATUE, model: secondStatue },
     ),
     N: twin(
       { id: 'e_bare_tree', ...bark, height: 2.2, lines: [] },
-      { ...STATUE, color: '#2a2a2a', model: clearedGround, lines: [line('prince', 'The ground under it is worn. This is where I stand.')] },
+      { ...STATUE, color: '#2a2a2a', model: clearedGround },
     ),
     B: twin(
       { id: 'e_basket', color: '#8a6a3a', height: 0.4, model: harvestBasket, lines: [line('prince', 'i already had enough lime')] },
-      { color: '#6a9a2a', model: calamansiPile, lines: (s) => [line('prince', `The calamansi: ${num(s, 'calamansi')} left`)] },
-    ),
-    f: twin(
-      {
-        id: 'e_fruit',
-        color: '#e0c020',
-        image: tex('<rect x="3" y="2" width="1" height="4" fill="#4a5a20"/><rect x="2" y="6" width="3" height="3" fill="#e8c020"/><rect x="11" y="1" width="1" height="5" fill="#4a5a20"/><rect x="10" y="6" width="3" height="3" fill="#d0b818"/><rect x="7" y="4" width="1" height="6" fill="#4a5a20"/><rect x="6" y="10" width="3" height="3" fill="#f0d030"/>'),
-        height: 0.5,
-        elevation: 0.6,
-        lines: [line('prince', 'Ripe. I pick one. It is enough.')],
-        after: cut,
-      },
-      { color: '#8a1a1a', elevation: 0, model: cutTrace, image: undefined, lines: [line('prince', 'A cut. Waiting for me.')] },
+      { color: '#6a9a2a', model: calamansiPile },
     ),
     k: hookTree,
   },

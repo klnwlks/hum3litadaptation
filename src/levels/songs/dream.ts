@@ -2,7 +2,7 @@ import { resolve } from '../../engine/level'
 import type { Ctx, Level, Line, State, Thing } from '../../engine/types'
 import { forms } from '../../game/forms'
 import { addLethargy, cut, dreamAction, inc, num, saturation, SONG_TICK_SECONDS, vulnerable } from '../../game/state'
-import { card, grayBox, line, type Piece, type Room } from '../room'
+import { card, grayBox, type Piece, type Room } from '../room'
 
 // TUNE: seconds the real state shows after the cut, by song. It shrinks as numbness grows; song 7 shows nothing.
 const FLICKER_SECONDS = [0, 1.6, 1.6, 1.6, 1, 0.1, 0.1, 0]
@@ -54,9 +54,10 @@ function cutSong(n: number) {
   }
 }
 
-export type Real = Partial<Omit<Thing, 'id' | 'at' | 'size' | 'shown'>> & Pick<Thing, 'lines'>
+// What is really at Piedras Platas: a look only. It never speaks and can't be used.
+export type Real = Partial<Omit<Thing, 'id' | 'at' | 'size' | 'shown' | 'lines' | 'after'>>
 
-// The thing as he sees it, and what is really at Piedras Platas: the real one shows only while the cut flickers.
+// The thing as he sees it, and what is really there: the real one shows only while the cut flickers.
 // `action` marks touching the dream one as a step of the hunt.
 export function pair(t: Thing, real: Real, action?: string): Thing[] {
   const shown = t.shown ?? (() => true)
@@ -67,7 +68,7 @@ export function pair(t: Thing, real: Real, action?: string): Thing[] {
       shown: (s) => !flickering(s) && shown(s),
       after: act ? (ctx) => (act(ctx), t.after?.(ctx)) : t.after,
     },
-    { ...t, after: undefined, ...real, id: `${t.id}_real`, shown: (s) => flickering(s) && shown(s) },
+    { ...t, ...real, id: `${t.id}_real`, lines: [], after: undefined, shown: (s) => flickering(s) && shown(s) },
   ]
 }
 export const twin = (dream: Piece, real: Real, action?: string): Piece => ({ ...dream, wrap: (t) => pair(t, real, action) })
@@ -90,7 +91,7 @@ export const her = (n: number, lines: Line[], { sound, ...extra }: Partial<Piece
 
 // Refusing to look for the knife: the stone route, never announced.
 export const rest = (text: string) =>
-  vulnerable({ text, lines: [line('prince', 'Only for a moment. I let myself have it.')], after: (ctx) => addLethargy(ctx, REST_LETHARGY) })
+  vulnerable({ text, after: (ctx) => addLethargy(ctx, REST_LETHARGY) })
 
 type Song = Omit<Room, 'id' | 'exit' | 'exitWhen'> & { n: number }
 

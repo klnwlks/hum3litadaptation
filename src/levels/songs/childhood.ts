@@ -1,6 +1,6 @@
 import type { Line, ModelPart, State, Thing, Trigger, Vec } from '../../engine/types'
 import { inc, num, REDACTION } from '../../game/state'
-import { findKnife, flickering, her, knifeFound, pair, rest, songRoom, type Real } from './dream'
+import { findKnife, flickering, her, knifeFound, pair, songRoom, type Real } from './dream'
 import { card, line, photo, footsteps, tex } from '../room'
 import { falseWindow, morningSkybox } from '../props/false-windows'
 import { eldestStatue, secondStatue } from '../props/petrified'
@@ -147,9 +147,9 @@ const beds = BED_ROWS.flatMap((y, step) =>
         height: 0.4,
         model: posed(brotherBeds[brother], { yaw: BED_YAW[step] + (step === 2 ? (brother ? -0.12 : 0.12) : 0) }),
         shown: (s) => stage(s) === step,
-        lines: [line('prince', "A small bed, not made. My brother's. He never made it.")],
+        lines: [],
       },
-      { color: '#7a7a80', height: 1.1, model: brother ? secondStatue : eldestStatue, lines: [line('statue_real', '…the bed… still warm… she sang… by the bed…')] },
+      { color: '#7a7a80', height: 1.1, model: brother ? secondStatue : eldestStatue },
     )
     return [bed, { ...statue, size: undefined }]
   }),
@@ -165,14 +165,12 @@ const things: Thing[] = [
       color: '#6a3a1a',
       height: 0.3,
       model: violinCase,
-      lines: [line('prince', "A child's violin. Small. Mine."), { ...line('prince', 'I play one note. It waits. It does not come down.'), sound: 'sounds/violin.ogg' }],
+      lines: [],
     },
     {
       color: '#000000',
       model: undefined,
       image: card('REDACTED', '#000000'),
-      lines: [{ speaker: 'redaction', text: REDACTION }],
-      after: (ctx) => inc(ctx, 'redactions_seen'),
     },
   ),
   ...furniture(
@@ -180,7 +178,7 @@ const things: Thing[] = [
       id: 'e_fathers_letter', at: { x: 9, y: 1 }, color: '#d8d0b0', height: 0.7, model: posed(fathersDesk, { push: 0.18 }),
       lines: [line('prince', "dad's letter, i never really read it"), line('prince', "i don't think i want to.")],
     },
-    { color: '#d8d0b0', model: kingsOrder, lines: [line('prince', 'The king has ordered it. So it is not mine. I only go.')] },
+    { color: '#d8d0b0', model: kingsOrder },
   ),
   ...SWORD_SPOTS.flatMap((at, i) => furniture(
     {
@@ -203,14 +201,14 @@ const things: Thing[] = [
       ].map((text) => line('prince', text)),
       after: findKnife(4),
     },
-    { color: '#b0b0c0', model: steelKnife, lines: [line('prince', 'The knife. Steel. In my hand.')] },
+    { color: '#b0b0c0', model: steelKnife },
   )),
   ...furniture(
     {
       id: 'e_his_bed', at: { x: 10, y: 9 }, size: { x: 1, y: 2 }, color: '#8a6a5a', height: 0.4, model: posed(princeBed, { yaw: FACES_NORTH }),
-      lines: [{ ...line('prince', 'My own bed. The sheet is cool.'), choices: [rest('Lie down, only for a little')] }],
+      lines: [],
     },
-    { color: '#5a3a20', model: exposedRoots, lines: [line('prince', 'Roots. I am lying on roots. The ground is hard.')] },
+    { color: '#5a3a20', model: exposedRoots },
   ),
 ]
 
