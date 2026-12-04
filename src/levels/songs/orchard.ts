@@ -1,4 +1,4 @@
-import type { Trigger } from '../../engine/types'
+import type { ModelPart, Thing, Trigger } from '../../engine/types'
 import { addLethargy, cut, num } from '../../game/state'
 import { findKnife, flickering, her, knifeFound, pair, songRoom, twin, type Real } from './dream'
 import { FLASHLIGHT, photo, line, footsteps, tex, type Piece } from '../room'
@@ -38,6 +38,43 @@ const tree = fruitTree(
   { lines: [line('prince', 'Calamansi. Every fruit ripe. The trunk is a little like a man.')] },
   { ...STATUE, lines: [line('statue_real', '…ripe… so long… she sang… the harvest…')] },
 )
+
+const HOOK_OUT = 0.3 // TUNE: from the trunk's axis out to the bark
+
+// The hook is nailed to the bark on the side he walks up from, not floating over bare ground.
+const hookOnBark = (t: Thing): Thing => ({
+  ...t,
+  id: 'e_harvest_hook',
+  shape: undefined,
+  image: undefined,
+  color: '#b0b0c0',
+  elevation: 1.2,
+  height: 0.3,
+  model: harvestHook.map((p): ModelPart => ({ ...p, position: [p.position[0], p.position[1], p.position[2] + HOOK_OUT] })),
+  shown: (s) => !knifeFound(6)(s),
+  lines: [
+    {
+      ...line('prince', 'A hook, hung on the trunk. For the harvest.'),
+      choices: [
+        {
+          text: 'Stand under the branch and reach',
+          lines: [line('prince', 'I stand under the trees. A long time. It is fine.')],
+          after: (ctx) => (findKnife(6)(ctx), addLethargy(ctx, REACH_LETHARGY)),
+        },
+        { text: 'Leave it' },
+      ],
+    },
+  ],
+})
+
+const trunk = fruitTree({ lines: [] }, { ...STATUE, lines: [] })
+const hookTree: Piece = {
+  ...trunk,
+  wrap: (t) => [
+    ...[trunk.wrap!(t)].flat(),
+    ...pair(hookOnBark(t), { color: '#b0b0c0', elevation: 0, model: steelKnife, lines: [line('prince', 'The knife.')] }),
+  ],
+}
 
 // Song 6, yellow: ripening, harvest. Knife: risk it.
 export const orchard = woodland(songRoom({
@@ -107,30 +144,7 @@ export const orchard = woodland(songRoom({
       },
       { color: '#8a1a1a', elevation: 0, model: cutTrace, image: undefined, lines: [line('prince', 'A cut. Waiting for me.')] },
     ),
-    k: twin(
-      {
-        id: 'e_harvest_hook',
-        color: '#b0b0c0',
-        elevation: 1.4,
-        height: 0.3,
-        model: harvestHook,
-        shown: (s) => !knifeFound(6)(s),
-        lines: [
-          {
-            ...line('prince', 'A hook, high on the branch. For the harvest.'),
-            choices: [
-              {
-                text: 'Stand under the branch and reach',
-                lines: [line('prince', 'I stand under the trees. A long time. It is fine.')],
-                after: (ctx) => (findKnife(6)(ctx), addLethargy(ctx, REACH_LETHARGY)),
-              },
-              { text: 'Leave it' },
-            ],
-          },
-        ],
-      },
-      { color: '#b0b0c0', elevation: 0, model: steelKnife, lines: [line('prince', 'The knife.')] },
-    ),
+    k: hookTree,
   },
   triggers: lanes,
 }), '#')
