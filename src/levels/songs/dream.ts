@@ -120,8 +120,9 @@ export function songRoom({ n, arrive, effects, ...room }: Song): Level {
   return grayBox({
     ...room,
     id,
-    music: room.music ?? songMusic(n),
-    counter: room.counter ?? violinMusic(n),
+    // Silent from the knife through the cut; the next room brings the next track.
+    music: (s) => (s.flags[done] ? undefined : resolve(room.music ?? songMusic(n), s)),
+    counter: (s) => (s.flags[done] ? undefined : resolve(room.counter ?? violinMusic(n), s)),
     effects: (s) => ({
       desaturate: 1 - saturation(s),
       grain: 0.25 + num(s, 'numbness') / 200,
