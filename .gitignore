@@ -35,3 +35,6 @@ public/music/*
 
 # electron-builder output
 release/
+.prince-cache/
+# Stray image-tool exports
+public/output*.jpg
