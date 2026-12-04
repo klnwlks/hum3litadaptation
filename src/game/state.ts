@@ -5,7 +5,6 @@ import type { Choice, Ctx, Line, Perception, State } from '../engine/types'
 const COSTLY_AT = 40
 const FAILED_AT = 75
 const CUT_NUMBNESS = 12
-const CUT_RELIEF = { reliable: 30, costly: 15, failed: 0 }
 const REDACT_FROM_SONG = 4
 export const SAVE_LETHARGY = 20
 export const SONG_TICK_SECONDS = 5
@@ -42,11 +41,10 @@ export function addLethargy(ctx: Ctx, by: number) {
 }
 
 export function cut(ctx: Ctx) {
-  const relief = CUT_RELIEF[realityCheck(ctx.state)]
   inc(ctx, 'cuts')
   inc(ctx, 'numbness', CUT_NUMBNESS, 100)
   if (num(ctx.state, 'song_index') >= REDACT_FROM_SONG) inc(ctx, 'redactions_seen')
-  addLethargy(ctx, -relief)
+  ctx.set('lethargy', 0)
 }
 
 export const bleed = (s: State): number => Math.min(1, num(s, 'cuts') * BLEED_PER_CUT)
