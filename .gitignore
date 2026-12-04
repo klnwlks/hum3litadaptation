@@ -30,3 +30,6 @@ __pycache__/
 public/music/*
 !public/music/violin_*.ogg
 !public/music/CREDITS.md
+
+# electron-builder output
+release/
