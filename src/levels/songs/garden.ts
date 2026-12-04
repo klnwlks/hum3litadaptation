@@ -1,7 +1,9 @@
-import type { Thing, Trigger, Vec } from '../../engine/types'
+import { CatmullRomCurve3, SphereGeometry, TubeGeometry, Vector3, type BufferGeometry } from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import type { ModelPart, Thing, Trigger, Vec } from '../../engine/types'
 import { inc, num } from '../../game/state'
 import { findKnife, her, knifeFound, rest, songRoom, twin } from './dream'
-import { card, FLASHLIGHT, line, photo, footsteps, tex } from '../room'
+import { card, FLASHLIGHT, line, photo, footsteps } from '../room'
 import { falseWindow, morningSkybox } from '../props/false-windows'
 import { bareBranch, gardenGate, looseNet, standingMirror } from '../props/room-accents'
 import { gardenLantern, litFixture } from '../props/room-fixtures'
@@ -10,7 +12,7 @@ import { calamansiPile, feather, gardenShears, overgrownChair, paleAster, steelK
 const CEILING_HEIGHT = 2.1
 const lanterns = [{ x: 8.4, y: 12.1 }, { x: 4.2, y: 8.2 }, { x: 11.7, y: 7.4 }, { x: 7.0, y: 2.55 }]
   .map((at, i) => litFixture(`garden_lantern_${i + 1}`, at, CEILING_HEIGHT,
-    { color: '#e8d9a9', intensity: 0.56, radius: 3.1, flicker: 0.06 }, gardenLantern))
+    { color: '#efd4a0', intensity: 0.72, radius: 3.8, flicker: 0.06 }, gardenLantern))
 const WALL = { color: '#7a6a5a', solid: true, image: photo('wallpaper') }
 const windows = ([[{ x: 0, y: 7 }, 'e'], [{ x: 16, y: 11 }, 'w']] as const).flatMap(([tile, face]) => falseWindow({
   id: `garden_false_window_${face}`, tile, tiles: 2, face,
@@ -39,6 +41,66 @@ const key = (v: Vec) => `${v.x},${v.y}`
 const cells = MAP.flatMap((row, y) => [...row].flatMap((ch, x) => (ch === '#' || ch === 'w' ? [] : [{ x, y }])))
 const doors = cells.filter((c) => MAP[c.y][c.x] === 'O')
 
+type XYZ = [number, number, number]
+const oval = new SphereGeometry(1, 6, 4)
+const lobe = ([x, y, z]: XYZ, [w, h, d]: XYZ, yaw = 0, pitch = 0) =>
+  oval.clone().scale(w, h, d).rotateY(yaw).rotateX(pitch).translate(x, y, z)
+const curve = (points: XYZ[]) => new CatmullRomCurve3(points.map((p) => new Vector3(...p)))
+
+// Bake each color once. Every tile in the trail shares the same two meshes.
+function part(color: string, shapes: BufferGeometry[], emission = 0): ModelPart {
+  const geometry = mergeGeometries(shapes)
+  for (const shape of shapes) shape.dispose()
+  return { color, geometry, position: [0, 0, 0], emission }
+}
+
+function asters(flowers: XYZ[], trail = false): ModelPart[] {
+  const greens: BufferGeometry[] = []
+  const petals: BufferGeometry[] = []
+  const centers: BufferGeometry[] = []
+  flowers.forEach(([x, h, z], i) => {
+    const bend = h * 0.36
+    const pitch = -0.55
+    greens.push(
+      new TubeGeometry(curve([[x, 0, z], [x, h * 0.53, z], [x, h, z - bend]]), 4, trail ? 0.012 : 0.017, 4),
+      lobe([x + (i % 2 ? -1 : 1) * h * 0.17, h * 0.48, z], [h * 0.25, 0.017, h * 0.075], i * 1.8),
+    )
+    const head = (geometry: BufferGeometry) => geometry.rotateX(pitch).translate(x, h, z - bend)
+    const r = 0.034 + h * 0.12
+    for (let j = 0; j < 8; j++) {
+      const a = (j + i * 0.23) * Math.PI / 4
+      petals.push(head(lobe([Math.cos(a) * r, 0, Math.sin(a) * r], [r * 0.74, 0.014, r * 0.28], -a)))
+    }
+    centers.push(head(lobe([0, 0.014, 0], [r * 0.48, 0.018, r * 0.48])))
+  })
+  return trail
+    ? [part('#627c49', greens), part('#efacce', [...petals, ...centers], 0.24)]
+    : [part('#587043', greens), part('#bc769e', petals, 0.12), part('#d9b47d', centers, 0.12)]
+}
+
+const bed = asters([[-0.73, 0.32, 0.08], [-0.5, 0.55, -0.22], [-0.24, 0.44, 0.24],
+  [0.04, 0.65, -0.08], [0.32, 0.38, -0.24], [0.47, 0.51, 0.21], [0.73, 0.35, -0.03]])
+const trail = asters([[-0.17, 0.16, 0.11], [0.19, 0.23, -0.14]], true)
+
+// The closed doorway is a tangle with depth, not a billboard across the opening.
+const overgrowth = (() => {
+  const stems: BufferGeometry[] = []
+  const leaves: BufferGeometry[] = []
+  for (let i = 0; i < 7; i++) {
+    const side = i % 2 ? -1 : 1
+    const z = (i - 3) * 0.061
+    const vine = curve([[side * 0.47, 0, z], [-side * 0.29, 0.53, z - 0.09],
+      [side * 0.21, 1.23, z + 0.11], [-side * 0.43, CEILING_HEIGHT, z]])
+    stems.push(new TubeGeometry(vine, 12, 0.034 + i * 0.003, 5))
+    for (let j = 1; j <= 8; j++) {
+      const p = vine.getPoint((j + (i % 3) * 0.27) / 9)
+      leaves.push(lobe([p.x + (j % 2 ? side : -side) * 0.08, p.y, p.z],
+        [0.17, 0.024, 0.068], i + j, (j % 2 ? 1 : -1) * 0.7))
+    }
+  }
+  return [part('#525742', stems), part('#637449', leaves)]
+})()
+
 // Each step blooms flowers on the tile he just left.
 const blooms = cells.map(
   (c): Thing => ({
@@ -46,8 +108,8 @@ const blooms = cells.map(
     at: c,
     height: 0.1,
     solid: false,
-    color: '#c06080',
-    image: tex('<rect x="3" y="3" width="3" height="3" fill="#e07aa0"/><rect x="4" y="4" width="1" height="1" fill="#ffe080"/><rect x="10" y="8" width="3" height="3" fill="#c090e0"/><rect x="11" y="9" width="1" height="1" fill="#ffe080"/><rect x="5" y="11" width="3" height="3" fill="#ffffff"/><rect x="6" y="12" width="1" height="1" fill="#ffe080"/>'),
+    color: '#efacce',
+    model: trail,
     shown: (s) => s.flags[`bloom:${key(c)}`] === true,
     lines: [],
   }),
@@ -76,28 +138,23 @@ export const garden = songRoom({
     w: { ...WALL, wall: false },
   },
   // Weak lanterns in the dark house. Her pink light still dominates the flowers.
-  effects: { bloom: 0.6, desaturate: -0.25, dither: 0.4, tint: { color: '#ff90c0', amount: 0.2 } },
+  effects: { bloom: 0.6, desaturate: -0.25, dither: 0.4, tint: { color: '#ff90c0', amount: 0.14 } },
   ceiling: { height: CEILING_HEIGHT, color: '#746d60', image: photo('plaster') },
   skybox: morningSkybox,
-  lighting: { ambient: 0.12, player: { ...FLASHLIGHT, radius: 7 } },
+  lighting: { ambient: 0.16, player: { ...FLASHLIGHT, radius: 7 } },
   map: MAP,
   legend: {
     O: {
       id: 'e_overgrowth',
       tile: '=',
       color: '#3a6a3a',
-      image: photo('overgrowth'),
+      height: CEILING_HEIGHT,
+      model: overgrowth,
       lines: [line('prince', 'The way I came is grown over. Good. No one need follow me in.')],
       wrap: (t) => ({ ...t, shown: (s) => s.flags[`seal:${key(t.at)}`] === true }),
     },
     P: {
-      tile: '=', color: '#a04070', height: 0.3,
-      image: tex(
-        '<path d="M4 2h1v8H4zM10 4h1v6h-1zM15 1h1v9h-1zM21 5h1v5h-1zM27 3h1v7h-1z" fill="#617343"/>' +
-        '<path d="M3 1h3v3H3zM9 3h3v3H9zM14 0h3v3h-3zM20 4h3v3h-3zM26 2h3v3h-3z" fill="#b77393"/>' +
-        '<path d="M4 2h1v1H4zM10 4h1v1h-1zM15 1h1v1h-1zM21 5h1v1h-1zM27 3h1v1h-1z" fill="#dfb88b"/>',
-        32, 10,
-      ),
+      tile: '=', color: '#bc769e', height: 0.65, model: bed,
       lines: [line('prince', 'Asters push up through the floorboards. Every head is turned toward her.')],
     },
     H: her(2, [line('song', '♪ small bright notes opening one by one, like a mountain waking ♪'), line('song', '♪ the petals turn to follow it, away from the door ♪')], {
