@@ -1,6 +1,6 @@
 import type { Line, ModelPart, State, Thing, Trigger, Vec } from '../../engine/types'
 import { inc, num, REDACTION } from '../../game/state'
-import { findKnife, flickering, her, knifeFound, pair, songRoom, type Real } from './dream'
+import { EYE_FPS, eyes, findKnife, flickering, her, knifeFound, pair, songRoom, type Real } from './dream'
 import { card, line, photo, footsteps, tex } from '../room'
 import { falseWindow, morningSkybox } from '../props/false-windows'
 import { eldestStatue, secondStatue } from '../props/petrified'
@@ -194,10 +194,10 @@ const things: Thing[] = [
         "it's extra heavy, i wonder if...?",
         'it hurts',
         'it really burns',
-        "the stinging starts up all along my arm, loud enough that i can't hear you for a little while",
+        "the stinging starts up all along my arm, loud enough that i can't hear you",
         "i squeeze the lime over it and it stings so badly my eyes water, but at least i'm awake again",
         "i can't fail yet",
-        "you'll come home with me, and you can sing in the treasury with the rest of the beautiful things we keep",
+        "you'll come home with me, and you can sing in the treasury with the rest of our things",
       ].map((text) => line('prince', text)),
       after: findKnife(4),
     },
@@ -262,7 +262,7 @@ export const childhood = songRoom({
       4,
       [
         line('prince', 'why are you showing this to me..? what could be in my room that interests you?'),
-        { ...line('song', 'you-'), image: card('her eyes on him (real register)') },
+        { ...line('song', 'you-'), image: eyes, fps: EYE_FPS },
         { speaker: 'redaction', text: REDACTION, image: tex('<rect x="1" y="1" width="14" height="14" fill="#000000"/>') },
       ],
       // The sun comes in behind her.

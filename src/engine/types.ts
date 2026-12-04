@@ -53,7 +53,7 @@ export type Frames = string | string[]
 // No `text` and no choices: no text box, just the image (and a pause arrow) until the player advances.
 export type Line =
   | string
-  | { speaker?: string; portrait?: Frames; image?: Frames; full?: boolean; sound?: string; text?: string; choices?: Choice[] }
+  | { speaker?: string; portrait?: Frames; image?: Frames; fps?: number; full?: boolean; sound?: string; text?: string; choices?: Choice[] }
 export type Lines = Dyn<Line[]>
 
 export interface Sound {
@@ -82,6 +82,12 @@ export interface Look {
 }
 
 export type Side = 'n' | 'e' | 's' | 'w'
+
+// The player's look. With `walk`, the top-down sprite turns to the side he faces (diagonals face east or west):
+// frame 0 while standing, the rest cycling only while he walks, two frames to each footstep. `walk` replaces `image`.
+export interface PlayerLook extends Look {
+  walk?: Record<Side, string[]>
+}
 
 // A floor that is water: rolling waves that reflect `sky` at grazing angles, show `color` looking down,
 // and glint toward the sun. `sun.at` is a tile position, `sun.height` in tiles; `waves` scales the swell (default 1).

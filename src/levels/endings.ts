@@ -54,8 +54,10 @@ export const legend = endRoom('r_legend', 's09_legend', [
   ...['im happy, are you?', "that doesn't matter really"].map((text) => ({ text, image: BLACK, full: true })),
 ], BLACK)
 
+const STONE = '/ending/stone.png'
+
 // The only place song_subtitled appears.
 export const stone = endRoom('r_stone', 's99_stone', [
-  line('prince', 'I sit down at last. Just for a moment. My hands are very heavy, and then they are not mine.'),
-  line('song_subtitled', 'Rest now, all of you. I was never singing you to sleep. I was only keeping you company.'),
-], card('the end: stone'))
+  line('prince', "i'm too tired to go on"),
+  line('prince', 'let me be for a moment, and let me listen to your song'),
+], STONE)

@@ -18,6 +18,7 @@ export function DialogueBox({
   const portrait = typeof line === "string" ? undefined : line.portrait;
   const image = typeof line === "string" ? undefined : line.image;
   const full = typeof line === "string" ? false : line.full;
+  const fps = typeof line === "string" ? undefined : line.fps;
   const done = fullyRevealed(dialogue, now);
   const text = lineText(line);
   // An image-only line: the picture is the line, so no box.
@@ -26,7 +27,7 @@ export function DialogueBox({
     <>
       {image && (
         <div className={`pointer-events-none absolute inset-0 flex items-center justify-center ${full ? "" : "p-6"}`}>
-          <Flipbook frames={image} className={`${full ? "h-full object-cover object-[50%_80%]" : "h-[60%] object-contain"} w-full`} />
+          <Flipbook frames={image} fps={fps} className={`${full ? "h-full object-cover object-[50%_80%]" : "h-[60%] object-contain"} w-full`} />
         </div>
       )}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center p-4 pointer-coarse:pb-56">

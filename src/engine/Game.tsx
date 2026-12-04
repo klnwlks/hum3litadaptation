@@ -5,13 +5,14 @@ import { playOnce, unlockAudio } from './audio'
 import { choicesOf, fullyRevealed, type Dialogue } from './dialogue'
 import { DialogueBox } from './DialogueBox'
 import { Flipbook } from './Flipbook'
+import { CLIP_FPS } from './material'
 import { CHOICE_KEYS, CUT_KEYS, INTERACT_KEYS, VIEW_KEYS } from './input'
 import { TouchControls } from './TouchControls'
 import { LocationBanner } from './LocationBanner'
 import { crushes, facingOf, patrolAt, placed, resolve, shownThings, thingAhead, tileCenter, type Player } from './level'
 import { perceptionFrame, type PerceptionFrame } from './perception'
 import { PostFX } from './PostFX'
-import type { Ctx, Frames, Level, Line, Look, State, View } from './types'
+import type { Ctx, Frames, Level, Line, PlayerLook, State, View } from './types'
 import { waterShift } from './water'
 import { World } from './World'
 
@@ -21,7 +22,7 @@ const FLASH_MS = 90
 const FADE_MS = 250
 
 const EMPTY: State = { flags: {}, view: 'top' }
-const DEFAULT_PLAYER: Look = { color: '#ffffff' }
+const DEFAULT_PLAYER: PlayerLook = { color: '#ffffff' }
 
 // The game is a 4:3 box centred in the window; its height sets the render resolution.
 const boxHeight = () => Math.min(window.innerHeight, (window.innerWidth * 3) / 4)
@@ -53,7 +54,7 @@ function levelById(levels: Record<string, Level>, id: string): Level {
 type Props = {
   levels: Record<string, Level>
   start: string
-  player?: Look
+  player?: PlayerLook
 }
 
 export function Game({ levels, start, player = DEFAULT_PLAYER }: Props) {
@@ -251,7 +252,9 @@ export function Game({ levels, start, player = DEFAULT_PLAYER }: Props) {
         <PostFX effects={level.effects ? resolve(level.effects, state) : {}} senses={perception} sky={level.skybox !== undefined} />
       </Canvas>
       {backdrop && (
-        <Flipbook frames={backdrop} className="pointer-events-none absolute inset-0 h-full w-full object-contain [image-rendering:pixelated]" />
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/60">
+          <Flipbook frames={backdrop} fps={CLIP_FPS} className="h-[65%] w-auto max-w-[80%] object-contain shadow-[0_0_0_2px_#000] [image-rendering:pixelated]" />
+        </div>
       )}
       {flash && <div className="pointer-events-none absolute inset-0" style={{ background: flash }} />}
       <div

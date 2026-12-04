@@ -1,6 +1,6 @@
 import { useFrame } from '@react-three/fiber'
-import { useEffect, useRef, type ReactNode, type RefObject } from 'react'
-import { BufferGeometry, CubeTextureLoader, Float32BufferAttribute, Scene, SRGBColorSpace, Vector2, WebGLRenderer, type CubeTexture, type Group, type Mesh, type PerspectiveCamera, type Points } from 'three'
+import { useEffect, useMemo, useRef, type ReactNode, type Ref, type RefObject } from 'react'
+import { BufferGeometry, CubeTextureLoader, Float32BufferAttribute, Scene, SRGBColorSpace, Vector2, WebGLRenderer, type CubeTexture, type Group, type Mesh, type PerspectiveCamera, type Points, type ShaderMaterial } from 'three'
 import { playStep, useSoundscape } from './audio'
 import { advanceCreep } from './creep'
 import { axes, useHeldKeys } from './input'
@@ -8,8 +8,7 @@ import { blinkOn, facingOf, move, PLAYER_HEIGHT, PLAYER_SIZE, type Player } from
 import { useLighting } from './lighting'
 import { animateMaterials, box, litMaterial, plane, trunk } from './material'
 import { advancePerception, type PerceptionFrame } from './perception'
-import type { Level, Look, ModelPart, Perception, Side, State, Thing, Trigger, View } from './types'
-import { Proto } from './Proto'
+import type { Level, Look, ModelPart, Perception, PlayerLook, Side, State, Thing, Trigger, View } from './types'
 import { waterMaterial, waterTime } from './water'
 
 const SPEED = 4 // tiles/s
@@ -28,6 +27,8 @@ const DEFAULT_CEILING: Look = { color: '#0a0a0a' }
 const DEFAULT_CEILING_HEIGHT = 1.5
 const STEP_LENGTH = 0.6 // tiles per footstep
 const BOB = 0.035
+const WALK_FRAME = STEP_LENGTH / 2 // tiles per frame of the player's walk cycle: two to a footstep
+const PLAYER_SPRITE = 1.2 // tiles: the image player's drawn size; he still collides as PLAYER_SIZE
 
 // Fixed in sky directions, not map coordinates: walking doesn't move distant stars.
 const stars = (() => {
@@ -71,7 +72,7 @@ type Props = {
   things: Thing[]
   state: State
   playerRef: RefObject<Player>
-  playerLook: Look
+  playerLook: PlayerLook
   paused: boolean
   perception?: Perception
   senses: RefObject<PerceptionFrame | null>
@@ -85,6 +86,14 @@ type Props = {
 export function World({ level, things, state, playerRef, playerLook, paused, perception, senses, viewTarget, onView, onTrigger, skyCanvas }: Props) {
   const held = useHeldKeys()
   const body = useRef<Group>(null)
+  const sprite = useRef<Mesh>(null)
+  // One material per frame (cached in litMaterial), swapped on the mesh as he turns and walks.
+  const walkFrames = useMemo(() => {
+    const walk = playerLook.walk
+    if (!walk) return undefined
+    const frames = (urls: string[]) => urls.map((image) => litMaterial({ ...playerLook, image }, 'sprite'))
+    return { n: frames(walk.n), e: frames(walk.e), s: frames(walk.s), w: frames(walk.w) } satisfies Record<Side, ShaderMaterial[]>
+  }, [playerLook])
   const skyPoints = useRef<Points>(null)
   const tilt = useRef(state.view === '3d' ? 1 : 0)
   const walked = useRef(0)
@@ -169,6 +178,10 @@ export function World({ level, things, state, playerRef, playerLook, paused, per
       body.current.position.set(pos.x, 0, pos.y)
       body.current.visible = t < 0.5
     }
+    if (walkFrames && sprite.current) {
+      const frames = walkFrames[sideOf(yaw)]
+      sprite.current.material = moved > 0 && frames.length > 1 ? frames[1 + (Math.floor(walked.current / WALK_FRAME) % (frames.length - 1))] : frames[0]
+    }
     const eased = t * t * (3 - 2 * t)
     const camera = three.camera as PerspectiveCamera
     camera.fov = lerp(TOP_FOV, EYE_FOV, eased)
@@ -228,16 +241,24 @@ export function World({ level, things, state, playerRef, playerLook, paused, per
           </Blink>
         )
       })}
-      <Proto />
       <group ref={body}>
-        {playerLook.image ?? playerLook.imageTop ? (
-          <Standee x={0} south={PLAYER_SIZE / 2} bottom={0} width={PLAYER_SIZE} height={PLAYER_SIZE} look={topLook(playerLook)} />
+        {walkFrames ? (
+          <Standee ref={sprite} x={0} south={PLAYER_SIZE / 2} bottom={0} width={PLAYER_SPRITE} height={PLAYER_SPRITE} look={{ ...playerLook, image: playerLook.walk!.s[0] }} />
+        ) : playerLook.image ?? playerLook.imageTop ? (
+          <Standee x={0} south={PLAYER_SIZE / 2} bottom={0} width={PLAYER_SPRITE} height={PLAYER_SPRITE} look={topLook(playerLook)} />
         ) : (
           <mesh position-y={PLAYER_HEIGHT / 2} geometry={box(PLAYER_SIZE, PLAYER_HEIGHT, PLAYER_SIZE)} material={litMaterial(playerLook, 'stretch')} />
         )}
       </group>
     </>
   )
+}
+
+// Nearest compass side of a heading; exact diagonals face east or west.
+function sideOf(yaw: number): Side {
+  const f = facingOf(yaw)
+  if (Math.abs(f.x) >= Math.abs(f.y) - 1e-9) return f.x > 0 ? 'e' : 'w'
+  return f.y > 0 ? 's' : 'n'
 }
 
 // The look to draw flat from above.
@@ -367,9 +388,10 @@ function Sprite({ x, z, bottom, width, height, look }: { x: number; z: number; b
 
 // Top-down sprite, RPG Maker style: stands on the south edge of its footprint, leaning back to face the
 // tilted map camera square on, so the image shows undistorted and its top stays inside the footprint.
-function Standee({ x, south, bottom, width, height, look }: { x: number; south: number; bottom: number; width: number; height: number; look: Look }) {
+function Standee({ ref, x, south, bottom, width, height, look }: { ref?: Ref<Mesh>; x: number; south: number; bottom: number; width: number; height: number; look: Look }) {
   return (
     <mesh
+      ref={ref}
       position={[x, bottom + (Math.cos(TOP_PITCH) * height) / 2, south - (Math.sin(TOP_PITCH) * height) / 2]}
       rotation-x={-TOP_PITCH}
       geometry={plane(width, height)}

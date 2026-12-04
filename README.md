@@ -73,7 +73,7 @@ A `Line` is a string or `{ speaker?, portrait?, image?, sound?, text?, choices? 
 
 In 3D the camera bobs with each step and sways slightly when standing still.
 
-The player's top-down look is the `player` prop of `<Game>` (default a white box); the player is invisible in 3D.
+The player's top-down look is the `player` prop of `<Game>` (default a white box); the player is invisible in 3D. Give it `walk: { n, e, s, w }`, one list of image URLs per facing, and the sprite turns to the side he faces (diagonals face east or west): frame 0 shows while he stands, the rest cycle only while he walks, two frames to each footstep. `walk` replaces `image`.
 
 Helpers in `src/engine/helpers.ts`:
 

@@ -82,7 +82,7 @@ export const palace = songRoom({
     "i'm at a feast",
     "i don't see her anywhere",
     'my father seems to be well',
-    "my head spins and i'm feeling frail, my sleeve's stuck to my arm where the last one's still bleeding, and nobody at the table seems to have noticed",
+    "my head spins and i'm feeling frail, my arm is sticky and i feel warmth from my last symphony.",
   ].map((text) => line('prince', text)),
   legend: {
     T: {

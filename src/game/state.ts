@@ -55,12 +55,12 @@ export const perception = (s: State): Perception => ({
   fracture: 0.7 * (num(s, 'numbness') / 100) + 0.3 * (Math.max(0, num(s, 'song_index') - 1) / 6),
 })
 
-export const REDACTION = "████████ i don't really want to remember this part"
+export const REDACTION = "i don't really want to remember this part"
 
 const CUT_TEXT: Record<RealityCheck, string> = {
-  reliable: 'The blade is cold, then hot. The lime bites. I am awake. I am awake.',
-  costly: 'I have to press harder now. The lime bites late, and less. Still awake. I think.',
-  failed: 'I cut. I wait for the sting. It does not come.',
+  reliable: "the blade's cold and then it's hot, and once the lime goes on i'm wide awake again",
+  costly: "i have to press harder than last time, and the lime takes longer to sting, but i think i'm still awake",
+  failed: 'i cut and wait for it to sting, but nothing comes',
 }
 
 // What the player reads while `cut` runs.

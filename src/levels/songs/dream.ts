@@ -1,4 +1,5 @@
 import { resolve } from '../../engine/level'
+import { CLIP_FPS } from '../../engine/material'
 import type { Ctx, Level, Line, State, Thing } from '../../engine/types'
 import { forms } from '../../game/forms'
 import { addLethargy, cut, dreamAction, inc, num, saturation, SONG_TICK_SECONDS, vulnerable } from '../../game/state'
@@ -79,8 +80,8 @@ export const twin = (dream: Piece, real: Real, action?: string): Piece => ({ ...
 const PLATES = 5
 const MORPH_FRAMES = 15
 
-const morph = (n: number) => {
-  let seed = n * 7919
+export const morph = (n: number) => {
+  let seed = (n + 1) * 7919 // never 0, which the generator would never leave
   const frames: string[] = []
   for (let i = 0; i < PLATES; i++) {
     seed = (seed * 16807) % 2147483647
@@ -92,8 +93,9 @@ const morph = (n: number) => {
   return frames
 }
 
-// Talking to her cuts, full screen, to the adarna as Filipino film and TV have shown her (scripts/adarna-footage.sh),
-// once through and gone: clip and frame count, by song room. From a light in the sky to a pet on a perch.
+// Talking to her cuts, full screen, to the adarna as Filipino film and TV have shown her (scripts/adarna-footage.sh):
+// it plays, looping, under the whole conversation and goes when it ends; with nothing said, it plays once through.
+// Clip and frame count, by song room. From a light in the sky to a pet on a perch.
 const CLIPS: [string, number][] = [
   ['tv1996-flight', 15],
   ['pinoy2014-phoenix', 10],
@@ -103,12 +105,11 @@ const CLIPS: [string, number][] = [
   ['hiwaga1972-macaw', 19],
   ['lvn1941-perch', 20],
 ]
-const CLIP_FPS = 12 // the Flipbook default, which plays it
 
 // Her, singing; never to him.
-export const her = (n: number, lines: Line[], { sound, ...extra }: Partial<Piece> = {}): Piece => {
+export const her = (n: number, lines: Line[], { sound, after, ...extra }: Partial<Piece> = {}): Piece => {
   const [clip, count] = CLIPS[n - 1]
-  const flash = Array.from({ length: count }, (_, i) => `/adarna/clips/${clip}/${String(i).padStart(3, '0')}.webp`)
+  const flash = Array.from({ length: count }, (_, i) => `/adarna/clips/${clip}/${String(i + 1).padStart(3, '0')}.webp`)
   return {
     id: `e_her_0${n}`,
     color: '#c0c0c0',
@@ -118,7 +119,11 @@ export const her = (n: number, lines: Line[], { sound, ...extra }: Partial<Piece
     elevation: 0.4,
     height: 1,
     lines,
-    before: (ctx) => ctx.image(flash, count / CLIP_FPS),
+    before: (ctx) => ctx.image(flash, lines.length ? undefined : count / CLIP_FPS),
+    after: (ctx) => {
+      if (lines.length) ctx.image()
+      after?.(ctx)
+    },
     ...extra,
     sound: sound && ((s) => {
       const voice = resolve(sound, s)
@@ -126,6 +131,13 @@ export const her = (n: number, lines: Line[], { sound, ...extra }: Partial<Piece
     }),
   }
 }
+
+// Her eyes: bird eyes (scripts/adarna-eyes.py), a different one each flash, with a dark frame between. Played at
+// EYE_FPS, so each flash lasts a twelfth of a second.
+const EYES = 12
+export const EYE_FPS = 24
+const BLACK = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240"><rect width="320" height="240"/></svg>')}`
+export const eyes = Array.from({ length: EYES * 2 }, (_, i) => (i % 2 ? BLACK : `/adarna/eyes/${String(((i / 2) * 5) % EYES).padStart(2, '0')}.webp`))
 
 // Refusing to look for the knife: the stone route, never announced.
 export const rest = (text: string) =>

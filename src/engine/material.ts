@@ -16,6 +16,8 @@ import { lightingGlsl, lightingUniforms } from './lighting'
 import type { Look } from './types'
 
 export const DEFAULT_FPS = 8
+// The adarna film clips (scripts/adarna-footage.sh) are cut at this rate.
+export const CLIP_FPS = 12
 
 // stretch: once over the mesh, over the color. grid: once per tile, over the color.
 // sprite: once, cut out on alpha, lit as if flat.

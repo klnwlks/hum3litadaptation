@@ -27,6 +27,7 @@ dist-ssr
 .sounds-cache/
 .footage-cache/
 .plates-cache/
+.prince-cache/
 __pycache__/
 # Renders of scripts/music/compose.py, kept out of git until the tracks are approved. The violin is approved.
 public/music/*

@@ -83,7 +83,7 @@ function asters(flowers: XYZ[], kind: 'bed' | 'trail' | 'pale' = 'bed'): ModelPa
 }
 
 const bed: XYZ[] = [[-0.78, 0.31, 0.1], [-0.61, 0.49, -0.23], [-0.42, 0.57, 0.23], [-0.21, 0.39, 0.05],
-  [0.04, 0.65, -0.08], [0.28, 0.42, -0.26], [0.4, 0.54, 0.23], [0.61, 0.4, -0.17], [0.76, 0.33, 0.19]]
+[0.04, 0.65, -0.08], [0.28, 0.42, -0.26], [0.4, 0.54, 0.23], [0.61, 0.4, -0.17], [0.76, 0.33, 0.19]]
 const trail = asters([[0, 0.25, 0]], 'trail')
 
 // The closed doorway is a tangle with depth, not a billboard across the opening.
@@ -94,7 +94,7 @@ const overgrowth = (() => {
     const side = i % 2 ? -1 : 1
     const z = (i - 3) * 0.061
     const vine = curve([[(i - 3) * 0.15, 0, z], [-side * 0.28 + Math.sin(i * 2.1) * 0.13, 0.45 + i * 0.04, z - 0.07],
-      [side * 0.26 + Math.cos(i * 1.9) * 0.14, 1.15 + i * 0.045, z + 0.11], [Math.cos(i * 2.6) * 0.43, CEILING_HEIGHT, z]])
+    [side * 0.26 + Math.cos(i * 1.9) * 0.14, 1.15 + i * 0.045, z + 0.11], [Math.cos(i * 2.6) * 0.43, CEILING_HEIGHT, z]])
     stems.push(new TubeGeometry(vine, 12, 0.034 + i * 0.003, 5))
     for (let j = 1; j <= 8; j++) {
       const p = vine.getPoint((j + (i % 3) * 0.27) / 9)
@@ -116,8 +116,8 @@ const entryTrellis = (() => {
   for (let i = 0; i < 5; i++) {
     const x = (i - 2) * 0.62
     const vine = curve([[x, 0, 0.12], [x + Math.cos(i * 2.3) * 0.32, 0.43, 0.16],
-      [x + Math.sin(i * 1.8 + 1) * 0.36, 0.98 + i * 0.06, 0.16],
-      [x + Math.cos(i * 1.6) * 0.39, 1.42 + i * 0.05, 0.11], [x + Math.sin(i * 3.8) * 0.47, 1.83, 0.09]])
+    [x + Math.sin(i * 1.8 + 1) * 0.36, 0.98 + i * 0.06, 0.16],
+    [x + Math.cos(i * 1.6) * 0.39, 1.42 + i * 0.05, 0.11], [x + Math.sin(i * 3.8) * 0.47, 1.83, 0.09]])
     vines.push(new TubeGeometry(vine, 12, 0.024, 5))
     for (let j = 1; j < 10; j++) {
       const p = vine.getPoint(j / 10)
@@ -135,7 +135,7 @@ const pottingCorner = (() => {
   const interiors: BufferGeometry[] = []
   for (const [x, h, z] of [[0, 0.44, 0], [0.25, 0.23, 0.5], [-0.1, 0.34, -0.48]]) {
     const profile = [[0, 0], [h * 0.35, 0], [h * 0.5, h * 0.88], [h * 0.56, h * 0.88],
-      [h * 0.56, h], [h * 0.46, h], [h * 0.45, h * 0.8]]
+    [h * 0.56, h], [h * 0.46, h], [h * 0.45, h * 0.8]]
     pots.push(new LatheGeometry(profile.map(([r, y]) => new Vector2(r, y)), 10).translate(x, 0, z))
     interiors.push(
       new CylinderGeometry(h * 0.45, h * 0.45, 0.025, 10).translate(x, h * 0.81, z),
@@ -192,7 +192,7 @@ export const garden = songRoom({
   skybox: morningSkybox,
   lighting: { ambient: 0.16, player: { ...FLASHLIGHT, radius: 7 } },
   map: MAP,
-  enter: ['are you awake?', "you're in the garden castle", 'you hate this place', 'your brothers always trampled on the flowers you used to tend'].map((text) => line('prince', text)),
+  enter: ['are you awake?', "you're in the garden castle", 'bitter memories flood your mind of this part of your house', 'your brothers always trampled on the flowers you used to tend'].map((text) => line('prince', text)),
   legend: {
     O: {
       id: 'e_overgrowth',
@@ -206,9 +206,9 @@ export const garden = songRoom({
     P: {
       tile: '=', color: '#c47da6', height: 0.65,
       wrap: (t) => ({ ...t, model: asters(bed) }),
-      lines: ['stop looking at me', 'they used to break everything', "i'm doing the right thing here", "i'm not breaking anything", "it's how it's supposed to happen"].map((text) => line('prince', text)),
+      lines: ['stop looking at me'].map((text) => line('prince', text)),
     },
-    H: her(2, [line('prince', 'you pitiful thing'), line('song', '♪ small bright notes opening one by one, like a mountain waking ♪'), line('prince', 'no response? keep your songs, then')], {
+    H: her(2, [line('prince', 'you pitiful thing'), line('song', '♪ ♪'), line('prince', 'no response? keep your songs, then')], {
       tile: '=',
       light: { color: '#ffa0c8', intensity: 1.3, radius: 5 },
     }),
@@ -223,11 +223,9 @@ export const garden = songRoom({
         lines: [
           'garden shears',
           'your brothers used to scare you with these',
-          'you used to hide your hands in your sleeves whenever they came near',
+          'you used to run off as they laugh behind you every time they did that',
           'you look away from the first drop, the way you always have',
           "it stings enough that the garden goes blurry for a moment, and then you're awake again",
-          'why would you make me do this?',
-          'foul beast',
         ].map((text) => line('prince', text)),
         after: findKnife(2),
       },
@@ -238,9 +236,11 @@ export const garden = songRoom({
       { color: '#6a9a2a', model: calamansiPile },
     ),
     f: twin(
-      { id: 'e_flower', tile: '=', color: '#efdac4', height: 0.34,
+      {
+        id: 'e_flower', tile: '=', color: '#efdac4', height: 0.34,
         model: asters([[0, 0.34, 0]], 'pale'),
-        lines: [line('prince', 'One flower, paler than the rest. I pick it for the king.')] },
+        lines: ['stop looking at me', 'they used to break everything', "i'm doing the right thing here", "i'm not breaking anything", "it's how it's supposed to happen"]
+      },
       { color: '#a0a0a0', model: feather },
       'feather',
     ),
@@ -257,7 +257,7 @@ export const garden = songRoom({
       { color: '#3a3020', model: bareBranch },
     ),
     G: twin(
-      { id: 'e_gate_latch', tile: '=', color: '#5a4a3a', height: 0.8, model: gardenGate, lines: [line('prince', 'A garden gate. The latch is stiff. I work it loose, and the gate swings easy.')] },
+      { id: 'e_gate_latch', tile: '=', color: '#5a4a3a', height: 0.8, model: gardenGate, lines: [line('prince', 'why would a gate be here?')] },
       { color: '#6a6a6a', model: looseNet },
       'net',
     ),
