@@ -20,11 +20,10 @@ Everything renders at 240 lines and is scaled up with crisp pixels.
 
 1. Add the module under `src/levels/tabor/` for mountain exploration or `src/levels/songs/` for the dream sequence, and export `defineLevel({...})`. See `src/levels/sample.ts` for a minimal level. Three.js prop models live in `src/levels/props/`.
 2. Register it in `src/levels/index.ts`.
-3. Register any items it gives in `src/items.ts`. An item is a look plus optional `name` and `desc` (both `Dyn<string>`, so descriptions can change with the story). Items are held in state and given or taken with `ctx.give` and `ctx.take`.
 
-**State** is `{ flags, items, view }`, shared across levels. `view` is `'top'` or `'3d'` and flips halfway through the camera tilt. Any field typed `Dyn<T>` takes either a value or `(state) => value`, re-read on every render, so lines, lights, sounds, lighting, and effects can all change with the story or the view.
+**State** is `{ flags, view }`, shared across levels. `view` is `'top'` or `'3d'` and flips halfway through the camera tilt. Any field typed `Dyn<T>` takes either a value or `(state) => value`, re-read on every render, so lines, lights, sounds, lighting, and effects can all change with the story or the view.
 
-**Looks.** Anything drawn takes `{ color, image?, fps?, glow? }`. `image` is a URL (e.g. a file in `public/`), or a list of URLs that loops at `fps` (default 8); `color` shows until every frame loads, or if any fails. Tiles repeat the image once per tile on every side (tall walls tile it vertically) over the color. Image things, image players, and items are cut out where the image is transparent. Dialogue `portrait` also takes a list (looping at 8 fps). `glow: true` draws at full color, ignoring light and fog, so it stays visible from anywhere (a beacon).
+**Looks.** Anything drawn takes `{ color, image?, fps?, glow? }`. `image` is a URL (e.g. a file in `public/`), or a list of URLs that loops at `fps` (default 8); `color` shows until every frame loads, or if any fails. Tiles repeat the image once per tile on every side (tall walls tile it vertically) over the color. Image things and image players are cut out where the image is transparent. Dialogue `portrait` also takes a list (looping at 8 fps). `glow: true` draws at full color, ignoring light and fog, so it stays visible from anywhere (a beacon).
 
 A level is:
 
@@ -69,7 +68,7 @@ A thing is:
 
 A `Line` is a string or `{ speaker?, portrait?, image?, sound?, text?, choices? }`. `portrait` is an image shown beside the text; `image` is shown large in the center of the screen above the box (a list loops; `full: true` stretches it over the whole screen); `sound` plays once when the line appears. A line with no `text` and no `choices` hides the box: only its `image` shows, with a pause arrow, until the player advances. A choice is `{ text, requires?, lines?, after? }`: `requires: (state) => boolean` hides it when false; picking it replaces the rest of the conversation with its `lines`, and its `after` runs before the thing's.
 
-`ctx` has `state`, `set(flag, value)`, `give(item)`, `take(item)`, `goto(levelId, tile?)` (tile defaults to that level's `spawn`; the screen fades to black and back, pausing input), `shift(by, turn?)` (moves the player `by` tiles and turns `turn` radians at once, no fade: seamless loops between two stretches that look the same), `play(src, volume?)`, `flash(color?, times?)` (hard-blinks the whole screen; default white, once), `image(frames?, seconds?)` (full-screen image under any dialogue until cleared by a no-arg call, or after `seconds`), `view('top' | '3d')` (forces the camera tilt, e.g. from a trigger), `say(lines)` (opens dialogue, replacing any open one), and `wait(seconds, fn)` (`fn` gets the ctx current when it runs; if dialogue is open when the time is up, it waits for the dialogue to close, in order).
+`ctx` has `state`, `set(flag, value)`, `goto(levelId, tile?)` (tile defaults to that level's `spawn`; the screen fades to black and back, pausing input), `shift(by, turn?)` (moves the player `by` tiles and turns `turn` radians at once, no fade: seamless loops between two stretches that look the same), `play(src, volume?)`, `flash(color?, times?)` (hard-blinks the whole screen; default white, once), `image(frames?, seconds?)` (full-screen image under any dialogue until cleared by a no-arg call, or after `seconds`), `view('top' | '3d')` (forces the camera tilt, e.g. from a trigger), `say(lines)` (opens dialogue, replacing any open one), and `wait(seconds, fn)` (`fn` gets the ctx current when it runs; if dialogue is open when the time is up, it waits for the dialogue to close, in order).
 
 In 3D the camera bobs with each step and sways slightly when standing still.
 
@@ -77,13 +76,12 @@ The player's top-down look is the `player` prop of `<Game>` (default a white box
 
 Helpers in `src/engine/helpers.ts`:
 
-- `pickup({ ...thing, item })`: gives `item` and disappears after its lines.
-- `door({ ...thing, key, opened?, consume? })`: solid with `lines` while locked; with `key` held it plays `opened` and is gone for good.
-- `has(item)`, `flag(name)`: conditions for `shown` / `requires`.
+- `pickup(thing)`: disappears after its lines.
+- `flag(name)`: a condition for `shown` / `requires`.
 
-`pickup` and `door` store their state in a flag named after the thing `id`, so keep those ids unique across levels.
+`pickup` stores its state in a flag named after the thing `id`, so keep those ids unique across levels.
 
-`defineLevel` throws on ragged rows, unknown tile characters, and duplicate thing ids. `give` throws on items missing from the registry.
+`defineLevel` throws on ragged rows, unknown tile characters, and duplicate thing ids.
 
 **Lighting** falls off by flat distance, like Doom's. Solid tiles cast tile-exact shadows of unbounded height; solid things cast their own top-down outline (a model's projected triangles, otherwise its footprint) at quarter-tile precision, up to their own height, so low things cast short shadows, and never shadow themselves. A thing's light shines from its top, the player's from the top of the player. Things that emit a light don't cast shadows, so a lamp never darkens its own glow. Up to 16 lights per level (player light first); `radius` at most 30.
 
@@ -93,7 +91,7 @@ Helpers in `src/engine/helpers.ts`:
 
 - `src/engine/types.ts`: every authoring type.
 - `src/engine/level.ts`: validation, collision, interaction lookup, `resolve`, `Player`.
-- `src/engine/helpers.ts`: `pickup`, `door`, `has`, `flag`.
+- `src/engine/helpers.ts`: `pickup`, `flag`.
 - `src/engine/dialogue.ts`: dialogue model, typewriter timing, choice filtering.
 - `src/engine/World.tsx`: 3D scene (walls, floors, ceilings, things, sprites, player), camera tilt, movement.
 - `src/engine/material.ts`: the one lit material (images, grid-aligned tiling, sprites) and geometry caches.

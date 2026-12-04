@@ -1,4 +1,4 @@
-import { door, flag, has, pickup } from '../engine/helpers'
+import { flag, pickup } from '../engine/helpers'
 import { defineLevel } from '../engine/level'
 
 const SAMPLE = 'sample dialogue test'
@@ -103,19 +103,10 @@ export const sample = defineLevel({
     { id: 'flat', at: { x: 5, y: 2 }, color: '#2a4a2a', solid: false, shown: (s) => s.view === 'top', lines: [SAMPLE] },
     pickup({
       id: 'sample.key',
-      item: 'lorem',
       at: { x: 5, y: 7 },
       color: '#c0a040',
       light: { color: '#c0a040', radius: 2, intensity: 0.6, blink: 0.5 },
       lines: [SAMPLE],
-    }),
-    door({
-      id: 'sample.door',
-      key: 'lorem',
-      at: { x: 7, y: 4 },
-      color: '#5a3a1a',
-      lines: [SAMPLE],
-      opened: [{ text: SAMPLE, sound: '/sounds/lorem-door.ogg' }, SAMPLE],
     }),
     { id: 'b', at: { x: 9, y: 1 }, size: { x: 3, y: 1 }, color: '#1f3f7a', lines: [SAMPLE, SAMPLE] },
     {
@@ -127,7 +118,7 @@ export const sample = defineLevel({
       light: (s) => (s.flags.readB2 ? undefined : { color: '#ffd080', radius: 5, flicker: 0.6 }),
       sound: (s) => (s.flags.readB2 ? undefined : { src: '/sounds/lorem-hum.ogg', radius: 6 }),
     },
-    pickup({ id: 'sample.c', item: 'ipsum', at: { x: 10, y: 5 }, color: '#5a1f7a', shown: flag('readB2'), lines: [SAMPLE] }),
+    pickup({ id: 'sample.c', at: { x: 10, y: 5 }, color: '#5a1f7a', shown: flag('readB2'), lines: [SAMPLE] }),
     {
       id: 'e',
       at: { x: 9, y: 7 },
@@ -140,7 +131,7 @@ export const sample = defineLevel({
           choices: [
             { text: 'Lorem ipsum', lines: [SAMPLE] },
             { text: 'Dolor sit', lines: [{ speaker: 'Ipsum', text: SAMPLE }, SAMPLE] },
-            { text: 'Amet consectetur', requires: has('ipsum'), lines: [SAMPLE], after: ({ set }) => set('dolor', true) },
+            { text: 'Amet consectetur', requires: flag('picked:sample.c'), lines: [SAMPLE], after: ({ set }) => set('dolor', true) },
           ],
         },
       ],

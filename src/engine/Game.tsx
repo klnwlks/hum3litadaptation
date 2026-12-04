@@ -11,7 +11,7 @@ import { LocationBanner } from './LocationBanner'
 import { crushes, facingOf, patrolAt, placed, resolve, shownThings, thingAhead, tileCenter, type Player } from './level'
 import { perceptionFrame, type PerceptionFrame } from './perception'
 import { PostFX } from './PostFX'
-import type { Ctx, Frames, Item, Level, Line, Look, State, View } from './types'
+import type { Ctx, Frames, Level, Line, Look, State, View } from './types'
 import { waterShift } from './water'
 import { World } from './World'
 
@@ -20,7 +20,7 @@ const FLASH_MS = 90
 // Each way: fade out, swap levels, fade in.
 const FADE_MS = 250
 
-const EMPTY: State = { flags: {}, items: new Set(), view: 'top' }
+const EMPTY: State = { flags: {}, view: 'top' }
 const DEFAULT_PLAYER: Look = { color: '#ffffff' }
 
 // The game is a 4:3 box centred in the window; its height sets the render resolution.
@@ -52,12 +52,11 @@ function levelById(levels: Record<string, Level>, id: string): Level {
 
 type Props = {
   levels: Record<string, Level>
-  items: Record<string, Item>
   start: string
   player?: Look
 }
 
-export function Game({ levels, items, start, player = DEFAULT_PLAYER }: Props) {
+export function Game({ levels, start, player = DEFAULT_PLAYER }: Props) {
   const [level, setLevel] = useState(() => levelById(levels, start))
   const [state, setState] = useState(EMPTY)
   const [dialogue, setDialogue] = useState(() => opening(level, EMPTY))
@@ -127,15 +126,6 @@ export function Game({ levels, items, start, player = DEFAULT_PLAYER }: Props) {
         return current
       },
       set: (flag, value) => update({ ...current, flags: { ...current.flags, [flag]: value } }),
-      give(item) {
-        if (!(item in items)) throw new Error(`unknown item '${item}'`)
-        update({ ...current, items: new Set(current.items).add(item) })
-      },
-      take(item) {
-        const held = new Set(current.items)
-        held.delete(item)
-        update({ ...current, items: held })
-      },
       goto(id, at) {
         const next = levelById(levels, id)
         // Holds timers until the swap; the new level's dialogue, if any, holds them after.
@@ -222,7 +212,7 @@ export function Game({ levels, items, start, player = DEFAULT_PLAYER }: Props) {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [dialogue, fading, items, level, levels, state, steps])
+  }, [dialogue, fading, level, levels, state, steps])
 
   // After the effect above, so drained timers get the fresh ctx.
   useEffect(() => {

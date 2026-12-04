@@ -7,7 +7,7 @@ import { gallery } from '../src/levels/songs/gallery.ts'
 
 function setup() {
   const level = { ...gallery, things: gallery.things.map((t) => ({ ...t })) }
-  const things = shownThings(level, { flags: {}, items: new Set(), view: '3d' })
+  const things = shownThings(level, { flags: {}, view: '3d' })
   const target = things.find((t) => t.id === 'e_her_03')!
   const camera = new PerspectiveCamera(70, 4 / 3, 0.05, 300)
   return { level, things, target, camera }

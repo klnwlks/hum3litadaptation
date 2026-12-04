@@ -10,7 +10,6 @@ export type Flags = Readonly<Record<string, FlagValue>>
 
 export interface State {
   flags: Flags
-  items: ReadonlySet<string>
   // Flips at the midpoint of the camera tilt.
   view: View
 }
@@ -23,8 +22,6 @@ export interface Ctx {
   // Includes changes made earlier in the same callback.
   state: State
   set(flag: string, value: FlagValue): void
-  give(item: string): void
-  take(item: string): void
   goto(level: string, at?: Vec): void
   // Moves the player `by` tiles and turns `turn` radians at once: no fade, for seamless loops.
   shift(by: Vec, turn?: number): void
@@ -82,12 +79,6 @@ export interface Look {
   glow?: boolean
   // Adds the surface's own color to its lighting, while keeping fog and shadows.
   emission?: number
-}
-
-// `name`/`desc` show in the menu; `desc` can change with the story.
-export interface Item extends Look {
-  name?: Dyn<string>
-  desc?: Dyn<string>
 }
 
 export type Side = 'n' | 'e' | 's' | 'w'

@@ -1,5 +1,4 @@
 import { pickup } from '../../engine/helpers'
-import { EQUIPMENT } from '../../items'
 import { cardRoom, grayBox } from '../room'
 import { camp, firepit } from '../props/tabor-camps'
 import { emptyMemorialPlinth, staffMemorial, sunMemorial } from '../props/tabor-memorials'
@@ -16,10 +15,7 @@ export const title = {
     { image: '/opening/opening-1.png', full: true },
     { image: '/opening/opening-2.png', full: true },
     { image: '/opening/opening-3.png', full: true },
-  ], (ctx) => {
-    for (const item of EQUIPMENT) ctx.give(item)
-    ctx.goto('r_foot')
-  }), music: MUSIC
+  ], (ctx) => ctx.goto('r_foot')), music: MUSIC
 }
 
 const puzzle = { color: '#4a4a4a', lines: [] }
@@ -248,7 +244,7 @@ export const ascentB = withFauna(woodland(grayBox({
       height: 0.1,
       model: feather,
       lines: ["there's a feather", 'was the thing running away from something?', 'so the thing can be scared, huh', 'killed, even', 'you bring it along with you'],
-      wrap: (t) => pickup({ ...t, id: 'e_trace_feather', item: 'i_feather' }),
+      wrap: (t) => pickup({ ...t, id: 'e_trace_feather' }),
     },
     P: { id: 'e_puzzle_b', ...puzzle, height: 0.6, model: trailRockfall },
     v: treeFern,
