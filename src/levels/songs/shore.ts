@@ -1,7 +1,7 @@
 import type { Line, ModelPart, State, Thing } from '../../engine/types'
 import { tileCenter } from '../../engine/level'
 import { inc, num } from '../../game/state'
-import { findKnife, her, knifeFound, rest, songRoom, twin } from './dream'
+import { findKnife, her, knifeFound, songRoom, twin } from './dream'
 import { crumblingWatcher, eldestStatue, suitorStatues } from '../props/petrified'
 import { type Piece, line, photo, footsteps, tex } from '../room'
 import { beachedBoat, seashell, shoreKnife, shoreTracks, steelKnife, yawed } from '../props/scenery'
@@ -50,7 +50,6 @@ const statue = (id: string, lines: Line[], model?: readonly ModelPart[]): Piece 
     model: yawed(model ?? suitorStatues[(t.at.x * 7 + t.at.y * 5) % suitorStatues.length], Math.atan2(Math.floor(t.at.x / PERIOD) * PERIOD + ADARNA.x - t.at.x, ADARNA.y - t.at.y)),
   }),
 })
-const watcherLines = [{ ...line('prince', 'A watcher on the wet sand. Like the others he faces the sea.'), choices: [rest('Stand beside him a while, and look where he looks')] }]
 
 const SURF_ROW = 22
 
@@ -97,6 +96,14 @@ export const shore = songRoom({
   sky: SKY,
   ceiling: { color: SKY, height: 3 },
   fog: { color: SKY, distance: 18 },
+  enter: [
+    'where are you..?',
+    "you just blinked, and now you're all facing the sun",
+    'you barely make out the thing by the horizon',
+    "it's still singing",
+    "it's singing to the figures",
+    'you have to get out.',
+  ].map((text) => line('prince', text)),
   // Rose dusk; the light is the sky's, no torch.
   effects: { wobble: 0.08, bloom: 0.9, vignette: 0.5, tint: { color: '#ffd0c8', amount: 0.1 } },
   lighting: { ambient: 0.45, ambientColor: '#ffd8d0' },
@@ -130,7 +137,7 @@ export const shore = songRoom({
     lane('^'),
   ],
   legend: {
-    H: her(1, [line('song', '♪ a slow figure, rising and settling, like a tide going out ♪'), line('song', '♪ again, softer, the same shallow water over the same stones ♪')], { tile: '"', shown: atSea }),
+    H: her(1, [], { tile: '"', shown: atSea }),
     k: twin(
       {
         id: 'e_knife_01',
@@ -140,21 +147,35 @@ export const shore = songRoom({
         model: shoreKnife,
         height: 0.35,
         shown: (s) => !knifeFound(1)(s),
-        lines: [line('prince', 'Something bright in the shallows. A small blade, left by some traveler.'), line('prince', 'I pick it up. It may be useful.')],
+        lines: [
+          'a knife by the shore',
+          'you have to stay awake',
+          'you know what you must do',
+          'with trembling hands you raise it to your arm',
+          'you have to write a score for the song',
+          'i hate that noise.',
+          'you make the first line, and the warmth seeps through your arms',
+          'the salt in the sea burns through your arm',
+          "you can't feel it now, you're not allowed to",
+          'you have to stay awake',
+        ].map((text) => line('prince', text)),
         after: findKnife(1),
       },
       { color: '#b0b0c0', model: steelKnife, lines: [line('prince', 'A knife. Steel, with a wet edge. It was in the water, waiting for my hand.')] },
     ),
-    W: statue('e_watcher', watcherLines),
-    C: statue('e_watcher_crumbling', watcherLines, crumblingWatcher),
-    V: statue('e_watcher_brother', [line('prince', 'My eldest brother. He is facing the water. He would want me to go on.')], eldestStatue),
+    W: statue('e_watcher', []),
+    C: statue('e_watcher_crumbling', [], crumblingWatcher),
+    V: statue('e_watcher_brother', [line('prince', 'you seem calm,'), line('prince', "why'd you give up already, brother?"), line('prince', "you're weak")], eldestStatue),
     f: twin(
-      { id: 'e_footprints', tile: ',', color: '#8a7454', height: 0.02, model: shoreTracks, lines: [line('prince', 'Prints in the sand. Not mine. They lead down to the watchers and stop.')] },
+      { id: 'e_footprints', tile: ',', color: '#8a7454', height: 0.02, model: shoreTracks, lines: [] },
       { color: '#5a3a20', model: shoreTracks.map((part) => ({ ...part, color: '#493323' })), lines: [line('prince', 'Boot prints, many, all ending at the roots of one tree. None come back.')] },
     ),
-    B: { id: 'e_boat', tile: ',', color: '#6a4a2a', height: 0.5, model: beachedBoat, lines: [line('prince', 'A boat drawn up on the sand. Someone meant to return to it.')] },
+    B: {
+      id: 'e_boat', tile: ',', color: '#6a4a2a', height: 0.5, model: beachedBoat,
+      lines: ["there's a boat", 'you wonder if you could escape', 'do you want to escape?', 'you still have a beast to capture'].map((text) => line('prince', text)),
+    },
     s: twin(
-      { id: 'e_shell', tile: ',', color: '#e0d0c0', height: 0.1, model: seashell, lines: [line('song', '♪ the sea in the shell, and under it a thin figure, rising and settling ♪')] },
+      { id: 'e_shell', tile: ',', color: '#e0d0c0', height: 0.1, model: seashell, lines: [] },
       { color: '#e0d0c0', lines: [line('song', '♪ clear for a moment: one long falling note, then the water closes over it ♪')] },
     ),
   },

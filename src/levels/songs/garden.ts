@@ -192,6 +192,7 @@ export const garden = songRoom({
   skybox: morningSkybox,
   lighting: { ambient: 0.16, player: { ...FLASHLIGHT, radius: 7 } },
   map: MAP,
+  enter: ['are you awake?', "you're in the garden castle", 'you hate this place', 'your brothers always trampled on the flowers you used to tend'].map((text) => line('prince', text)),
   legend: {
     O: {
       id: 'e_overgrowth',
@@ -199,15 +200,15 @@ export const garden = songRoom({
       color: '#3a6a3a',
       height: CEILING_HEIGHT,
       model: overgrowth,
-      lines: [line('prince', 'The way I came is grown over. Good. No one need follow me in.')],
+      lines: [],
       wrap: (t) => ({ ...t, shown: (s) => s.flags[`seal:${key(t.at)}`] === true }),
     },
     P: {
       tile: '=', color: '#c47da6', height: 0.65,
       wrap: (t) => ({ ...t, model: asters(bed) }),
-      lines: [line('prince', 'Asters push up through the floorboards. Every head turns to follow me.')],
+      lines: ['stop looking at me', 'they used to break everything', "i'm doing the right thing here", "i'm not breaking anything", "it's how it's supposed to happen"].map((text) => line('prince', text)),
     },
-    H: her(2, [line('song', '♪ small bright notes opening one by one, like a mountain waking ♪'), line('song', '♪ the petals turn to follow it, away from the door ♪')], {
+    H: her(2, [line('prince', 'you pitiful thing'), line('song', '♪ small bright notes opening one by one, like a mountain waking ♪'), line('prince', 'no response? keep your songs, then')], {
       tile: '=',
       light: { color: '#ffa0c8', intensity: 1.3, radius: 5 },
     }),
@@ -220,19 +221,20 @@ export const garden = songRoom({
         model: gardenShears,
         shown: (s) => !knifeFound(2)(s),
         lines: [
-          {
-            ...line('prince', 'Garden shears lie among the flowers.'),
-            choices: [
-              { text: 'Trim a few stems', lines: [line('prince', 'The cut stems are open again by the time I turn. They grow back.')] },
-              { text: 'Turn the blades to the light', lines: [line('prince', 'Not shears. A knife, one blade, long. I will keep it. It is for my own arm.')], after: findKnife(2) },
-            ],
-          },
-        ],
+          'garden shears',
+          'your brothers used to scare you with these',
+          'you used to hide your hands in your sleeves whenever they came near',
+          'you look away from the first drop, the way you always have',
+          'you write your second score, warmth seeping in as you jolt your eyes awake',
+          'why would you make me do this?',
+          'foul beast',
+        ].map((text) => line('prince', text)),
+        after: findKnife(2),
       },
       { color: '#b0b0c0', model: steelKnife, lines: [line('prince', 'The knife, steel, with grass on it.')] },
     ),
     W: twin(
-      { id: 'e_watering_can', tile: '=', color: '#5a7a8a', height: 0.4, model: wateringCan, lines: [line('prince', 'A watering can. The garden has been dry a long time. I will not use it.')] },
+      { id: 'e_watering_can', tile: '=', color: '#5a7a8a', height: 0.4, model: wateringCan, lines: [] },
       { color: '#6a9a2a', model: calamansiPile, lines: (s) => [line('prince', `The calamansi. ${num(s, 'calamansi')} left.`)] },
     ),
     f: twin(

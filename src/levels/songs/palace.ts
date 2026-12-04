@@ -1,6 +1,6 @@
 import type { Trigger } from '../../engine/types'
 import { collapse } from '../../game/state'
-import { findKnife, her, knifeFound, rest, songRoom, twin } from './dream'
+import { findKnife, her, knifeFound, songRoom, twin } from './dream'
 import { falseWindow, morningSkybox } from '../props/false-windows'
 import { figure } from '../props/figures'
 import { bareBranch } from '../props/room-accents'
@@ -32,7 +32,7 @@ const STONE = { robe: '#7a7a80', trim: '#8d8c90', skin: '#86858a', hair: '#6d6c7
 // At the table, facing north across it.
 const brother = (id: string) =>
   twin(
-    { id, color: BROTHER.robe, height: 0.8, model: figure(BROTHER, 'toasting', 'none', Math.PI), lines: [line('prince', 'My brother. Alive. He lifts his cup to me.')] },
+    { id, color: BROTHER.robe, height: 0.8, model: figure(BROTHER, 'toasting', 'none', Math.PI), lines: [] },
     { color: STONE.robe, model: figure(STONE, 'toasting', 'none', Math.PI), lines: [line('statue_real', '…cup… raised… she was… still…')] },
   )
 
@@ -77,6 +77,13 @@ export const palace = songRoom({
     '########.@.##########',
     '#####################',
   ],
+  enter: [
+    'did i do it?',
+    "i'm at a feast",
+    "i don't see her anywhere",
+    'my father seems to be well',
+    "my head spins and i'm feeling frail, my arm is sticky and i feel warmth from my last symphony.",
+  ].map((text) => line('prince', text)),
   legend: {
     T: {
       id: 'e_feast_table',
@@ -85,10 +92,10 @@ export const palace = songRoom({
       height: 0.6,
       // Candlelight on the tabletop complements the chandeliers above it.
       light: { color: '#ffba80', intensity: 0.65, radius: 5, flicker: 0.24 },
-      lines: [line('prince', 'A feast. For me. All of it, for me.')],
+      lines: [],
     },
     F: twin(
-      { id: 'e_father', color: KING.robe, height: 0.9, model: figure(KING, 'offering', 'crown', Math.PI / 2), lines: [line('prince', 'Father. Well. He gives me his hand. Thanks.')] },
+      { id: 'e_father', color: KING.robe, height: 0.9, model: figure(KING, 'offering', 'crown', Math.PI / 2), lines: [] },
       { color: '#5a3a20', model: bareBranch, lines: [line('prince', 'A branch. Of the tree. Bare.')] },
     ),
     Y: brother('e_brother_feast_1'),
@@ -100,16 +107,20 @@ export const palace = songRoom({
         height: 0.8,
         model: figure(COURTIER, 'praising', 'cap', Math.PI),
         lines: [
+          line('prince', "they're proud of me, they're all smiling"),
+          line('prince', "nobody's smile moves. not when they talk, not when they drink"),
           {
-            ...line('prince', 'They praise me. Good. Brave. The youngest.'),
-            choices: collapse(['Thank them', 'Raise a glass', 'Say nothing'], [line('prince', 'The toast goes on. Good. Good.')]),
+            ...line('prince', "but i don't see it anywhere, huh."),
+            choices: collapse(['Thank them', 'Raise a glass', 'Say nothing'], [
+              line('prince', "they ask me to propose a toast, i raise my glass and raise my cheers for... something, i must've forgotten. i must look very stupid."),
+            ]),
           },
         ],
       },
       { color: STONE.robe, model: figure(STONE, 'praising', 'cap', Math.PI), lines: [line('legend', 'Whoever keeps watch and pays for it will be rewarded.')] },
     ),
     G: twin(
-      { id: 'e_cage_on_display', color: '#c09020', glow: true, height: 0.9, model: cageOnDisplay, lines: [line('prince', 'The golden cage, on its stand. Beautiful. Nobody looks at it.')] },
+      { id: 'e_cage_on_display', color: '#c09020', glow: true, height: 0.9, model: cageOnDisplay, lines: [] },
       { color: '#8a6a20', model: goldenCage, lines: [line('prince', 'The cage. At the tree. Waiting for her.')] },
     ),
     k: twin(
@@ -121,18 +132,16 @@ export const palace = songRoom({
         model: carvingKnife,
         shown: (s) => !knifeFound(5)(s),
         lines: [
-          {
-            ...line('prince', 'A carving knife on a side table by the feast.'),
-            choices: [
-              rest('Stay for the toast'),
-              { text: 'Take the knife', lines: [line('prince', 'Taking it means leaving the glory. I take it.')], after: findKnife(5) },
-            ],
-          },
-        ],
+          "i am handed the knife to cut and start the feast, i'm drawn to it.",
+          'my eyes affix to the blade and its edge as i tremble in anticipation',
+          "i'll show you i can be art too.",
+          'i hate you and the song you sing.',
+        ].map((text) => line('prince', text)),
+        after: findKnife(5),
       },
       { color: '#b0b0c0', solid: false, height: 0.1, model: steelKnife, lines: [line('prince', 'The knife.')] },
     ),
-    H: her(5, [line('song', '♪ faint, beyond the windows: a small figure rising again, like first leaves after rain ♪')]),
+    H: her(5, []),
   },
   triggers: [door({ x: 8, y: 1 }, { x: 3, y: 1 }), door({ x: 0, y: 9 })],
 })

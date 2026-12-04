@@ -55,7 +55,7 @@ export const perception = (s: State): Perception => ({
   fracture: 0.7 * (num(s, 'numbness') / 100) + 0.3 * (Math.max(0, num(s, 'song_index') - 1) / 6),
 })
 
-export const REDACTION = "████████ (You've chosen to not remember this part.)"
+export const REDACTION = "████████ i don't really want to remember this part"
 
 const CUT_TEXT: Record<RealityCheck, string> = {
   reliable: 'The blade is cold, then hot. The lime bites. I am awake. I am awake.',

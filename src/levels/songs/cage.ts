@@ -30,7 +30,7 @@ const bars = RINGS.flatMap(({ bars: r }, i): Thing[] =>
     height: 4,
     model: barModels[i][k < 2 ? 0 : 1],
     shown: (s) => num(s, 'cage_ring') > i,
-    lines: [line('prince', 'Bars of light. Pretty.')],
+    lines: [],
   })),
 )
 
@@ -72,11 +72,12 @@ export const cage = songRoom({
     '#........D@L........#',
     '#####################',
   ],
+  enter: [line('prince', "oh. it's beautiful."), line('prince', "fitting for you, isn't it?")],
   legend: {
     H: her(7, [{ ...line('song', '♪ gold, round and level, a tune coming back to its first note ♪'), image: card('her, hand-drawn (real register)') }]),
-    P: { id: 'e_perch', color: LIGHT, glow: true, height: 1, model: emptyPerch, lines: [line('prince', 'A perch. Empty. For her.')] },
-    D: { id: 'e_cage_door', color: LIGHT, height: 1.4, model: openCageDoor, lines: [line('prince', 'The door is open. Kind.')] },
-    L: { id: 'e_lock_and_key', color: '#c09020', height: 0.6, model: cageLockAndKey, lines: [line('prince', 'A key. I turn it.')], after: dreamAction('lock') },
+    P: { id: 'e_perch', color: LIGHT, glow: true, height: 1, model: emptyPerch, lines: [line('prince', "this perch is where you'll sit, pretty and prim.")] },
+    D: { id: 'e_cage_door', color: LIGHT, height: 1.4, model: openCageDoor, lines: [line('prince', "an open cage, i already know what it's for")] },
+    L: { id: 'e_lock_and_key', color: '#c09020', height: 0.6, model: cageLockAndKey, lines: [line('prince', "i'm yours as much as you are mine.")], after: dreamAction('lock') },
   },
   things: bars,
   triggers: closing,

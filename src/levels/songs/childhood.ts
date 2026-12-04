@@ -1,4 +1,4 @@
-import type { ModelPart, State, Thing, Trigger, Vec } from '../../engine/types'
+import type { Line, ModelPart, State, Thing, Trigger, Vec } from '../../engine/types'
 import { inc, num, REDACTION } from '../../game/state'
 import { findKnife, flickering, her, knifeFound, pair, rest, songRoom, type Real } from './dream'
 import { card, line, photo, footsteps, tex } from '../room'
@@ -28,13 +28,13 @@ const flip = (p: Pose): Pose => ({ ...p, at: { x: WIDTH - p.at.x - (p.size?.x ??
 // Scenery only, one pose per stage, mirrored with the room. Gone while the cut shows what is really here.
 // `solid` as a number is a square box that wide around the model, for small things he should not walk through.
 // Solid poses past the first keep off rows 4-6, where the player stands when they appear.
-function decor(id: string, model: readonly ModelPart[], solid: boolean | number, poses: [Pose, Pose, Pose, Pose]): Thing[] {
+function decor(id: string, model: readonly ModelPart[], solid: boolean | number, poses: [Pose, Pose, Pose, Pose], lines: Line[] = []): Thing[] {
   return poses.flatMap((pose, k) => (k < 3 ? [k % 2 === 1] : [false, true]).map((m): Thing => {
     const p = m ? flip(pose) : pose
     const tight = typeof solid === 'number'
     const { yaw = 0, push = 0 } = p
     return {
-      id: `bedroom_${id}_${k}${m ? '_m' : ''}`, lines: [], color: model[0].color, solid: solid !== false,
+      id: `bedroom_${id}_${k}${m ? '_m' : ''}`, lines, color: model[0].color, solid: solid !== false,
       at: tight
         ? { x: p.at.x + (p.size?.x ?? 1) / 2 - Math.sin(yaw) * push - solid / 2, y: p.at.y + (p.size?.y ?? 1) / 2 - Math.cos(yaw) * push - solid / 2 }
         : p.at,
@@ -90,7 +90,7 @@ const scenery: Thing[] = [
     // On the rug.
     { at: { x: 6, y: 7 }, elevation: 0.024 },
     { at: { x: 7, y: 3 } },
-  ]),
+  ], ['my first pony', "we used to pretend we'd conquer the world and have our own treasures", "i'll have mine, very very soon"].map((text) => line('prince', text))),
   ...decor('landscape', landscape, false, [
     { at: { x: 11, y: 3 }, yaw: FACES_WEST, push: 0.47, elevation: 1.3 },
     { at: { x: 11, y: 3 }, yaw: FACES_WEST, push: 0.47, elevation: 1.3 },
@@ -176,7 +176,10 @@ const things: Thing[] = [
     },
   ),
   ...furniture(
-    { id: 'e_fathers_letter', at: { x: 9, y: 1 }, color: '#d8d0b0', height: 0.7, model: posed(fathersDesk, { push: 0.18 }), lines: [line('prince', "My father's letter. His hand shakes. He asks. I go.")] },
+    {
+      id: 'e_fathers_letter', at: { x: 9, y: 1 }, color: '#d8d0b0', height: 0.7, model: posed(fathersDesk, { push: 0.18 }),
+      lines: [line('prince', "dad's letter, i never really read it"), line('prince', "i don't think i want to.")],
+    },
     { color: '#d8d0b0', model: kingsOrder, lines: [line('prince', 'The king has ordered it. So it is not mine. I only go.')] },
   ),
   ...SWORD_SPOTS.flatMap((at, i) => furniture(
@@ -189,14 +192,16 @@ const things: Thing[] = [
       solid: false,
       shown: (s) => num(s, 'sword_jumps') === i && !knifeFound(4)(s),
       lines: [
-        {
-          ...line('prince', 'A wooden sword on the floor. Mine once.'),
-          choices: [
-            { text: "Leave it. It's a toy.", lines: [line('prince', 'Only a toy. I leave it.')] },
-            { text: 'Take it up. I may need it.', lines: [line('prince', 'It is heavier. It is steel. It is… fine.')], after: findKnife(4) },
-          ],
-        },
-      ],
+        'i used to play with this wooden sword a lot, i kept hitting everything with it, until one day it snapped as i was using it.',
+        "it's extra heavy, i wonder if...?",
+        'it hurts',
+        'it really burns',
+        'my own choir has come to life',
+        'as i squeeze lime onto my arm i awaken my senses yet again',
+        "i can't fail yet",
+        'you will be mine',
+      ].map((text) => line('prince', text)),
+      after: findKnife(4),
     },
     { color: '#b0b0c0', model: steelKnife, lines: [line('prince', 'The knife. Steel. In my hand.')] },
   )),
@@ -246,6 +251,7 @@ export const childhood = songRoom({
   lighting: { ambient: 0.07, ambientColor: '#ffe8d0' },
   fog: { distance: 12 },
   skybox: morningSkybox,
+  enter: [line('prince', "our room wasn't this big")],
   map: [
     '#####www#####',
     '#.....H.....#',
@@ -257,11 +263,12 @@ export const childhood = songRoom({
     H: her(
       4,
       [
-        { ...line('song', '♪ a low cradle-tune, slow, set down gently beside two new stones ♪'), image: card('her eyes on him (real register)') },
-        line('song', '♪ her eyes turn to him. The tune does not change. It goes on ♪'),
+        line('prince', 'why are you showing this to me..? what could be in my room that interests you?'),
+        { ...line('song', 'you-'), image: card('her eyes on him (real register)') },
+        { speaker: 'redaction', text: REDACTION },
       ],
       // The sun comes in behind her.
-      { light: { color: '#fff0d8', intensity: 2.2, radius: 10 } },
+      { light: { color: '#fff0d8', intensity: 2.2, radius: 10 }, after: (ctx) => inc(ctx, 'redactions_seen') },
     ),
   },
   things: [...things, ...lamps, ...window],

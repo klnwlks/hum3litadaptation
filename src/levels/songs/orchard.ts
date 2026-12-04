@@ -35,7 +35,7 @@ function fruitTree(dream: Omit<Piece, 'color' | 'wrap'>, real: Real): Piece {
 }
 
 const tree = fruitTree(
-  { lines: [line('prince', 'Calamansi. Every fruit ripe. The trunk is a little like a man.')] },
+  { lines: [line('prince', "it's all fruits"), line('prince', 'fruits and fruits and fruits'), line('prince', "it's not important right now")] },
   { ...STATUE, lines: [line('statue_real', '…ripe… so long… she sang… the harvest…')] },
 )
 
@@ -53,18 +53,13 @@ const hookOnBark = (t: Thing): Thing => ({
   model: harvestHook.map((p): ModelPart => ({ ...p, position: [p.position[0], p.position[1], p.position[2] + HOOK_OUT] })),
   shown: (s) => !knifeFound(6)(s),
   lines: [
-    {
-      ...line('prince', 'A hook, hung on the trunk. For the harvest.'),
-      choices: [
-        {
-          text: 'Stand under the branch and reach',
-          lines: [line('prince', 'I stand under the trees. A long time. It is fine.')],
-          after: (ctx) => (findKnife(6)(ctx), addLethargy(ctx, REACH_LETHARGY)),
-        },
-        { text: 'Leave it' },
-      ],
-    },
-  ],
+    "there's a hook up that tree, you know what you have to do.",
+    "it's all for you, of course.",
+    "maybe then you'll notice",
+    'that i can sing too',
+    "and you won't have to",
+  ].map((text) => line('prince', text)),
+  after: (ctx) => (findKnife(6)(ctx), addLethargy(ctx, REACH_LETHARGY)),
 })
 
 const trunk = fruitTree({ lines: [] }, { ...STATUE, lines: [] })
@@ -117,19 +112,31 @@ export const orchard = woodland(songRoom({
     '#..T@.T..T..T..T..#',
     '###################',
   ],
+  enter: [
+    'now what, a lime orchard?',
+    'you watch me stumble while you sing your songs',
+    "mocking me for the searing pain it takes not to fall for your song",
+    'creatures like you only want to sing.',
+  ].map((text) => line('prince', text)),
   legend: {
     T: tree,
-    H: her(6, [line('song', '♪ full and yellow, a heavy sweetness, fruit bending the branch ♪')], { elevation: 1.2 }),
+    H: her(6, [
+      'you again,',
+      "that stupid song of yours won't do anything",
+      "why won't you stop?",
+      "i'm here, you know, notice me, i can tell you're getting tired. you've been doing this for no one, yet you sing. i'm here, i can listen",
+      "for as long as you want. i'll be the only one",
+    ].map((text) => line('prince', text)), { elevation: 1.2 }),
     F: fruitTree(
-      { id: 'e_face_tree', image: photo('trunk-face'), lines: [line('prince', 'A face in the bark. Kind.')] },
+      { id: 'e_face_tree', image: photo('trunk-face'), lines: [line('prince', "it's a tree with a face."), line('prince', "you've been tired for so long you start to wonder how nice it'd be just to be a tree.")] },
       { ...STATUE, model: secondStatue, lines: [line('prince', 'My brother. Stone. Here.')] },
     ),
     N: twin(
-      { id: 'e_bare_tree', ...bark, height: 2.2, lines: [line('prince', 'A bare tree. No fruit. No face.')] },
+      { id: 'e_bare_tree', ...bark, height: 2.2, lines: [] },
       { ...STATUE, color: '#2a2a2a', model: clearedGround, lines: [line('prince', 'The ground under it is worn. This is where I stand.')] },
     ),
     B: twin(
-      { id: 'e_basket', color: '#8a6a3a', height: 0.4, model: harvestBasket, lines: [line('prince', 'A basket. Plenty.')] },
+      { id: 'e_basket', color: '#8a6a3a', height: 0.4, model: harvestBasket, lines: [line('prince', 'i already had enough lime')] },
       { color: '#6a9a2a', model: calamansiPile, lines: (s) => [line('prince', `The calamansi: ${num(s, 'calamansi')} left`)] },
     ),
     f: twin(

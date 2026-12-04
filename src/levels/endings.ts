@@ -25,6 +25,13 @@ export const capture = grayBox({
     ...dreamActions(s).map((a) => line('prince', DONE[a])),
     { ...line('song', '♪ The last note does not end. It stops. Her colors stop with it. ♪'), image: card(`${frozen.id} frozen frame`), full: true },
     { ...line('song', '♪ No sound. Her eyes open, and she looks back at him. ♪'), image: card('her eyes, open'), full: true },
+    ...[
+      'why have you stopped singing? have i told you to?',
+      'have you yet to notice me? my own artwork named for you?',
+      "you don't do what i say, and that makes me sad.",
+      'i hate you.',
+      'i love you.',
+    ].map((text) => line('prince', text)),
   ],
   arrive: ({ wait }) =>
     wait(0, (ctx) => {
