@@ -3,7 +3,8 @@
 # dependencies = ["numpy", "scipy"]
 # ///
 """hum3's music, composed in code. `uv run scripts/music/compose.py [name ...]` renders every track (or the named ones)
-to public/music/<name>.ogg as seamless loops; each song also as <name>_wear1..3, worn further by his cuts."""
+to public/music/<name>.ogg as seamless loops; each song also as <name>_wear1..3, worn further by his cuts, and songs 1-6
+as violin_<n>, his arm played against her."""
 import sys
 from pathlib import Path
 
@@ -224,7 +225,87 @@ def wear(x, stage, seed=0):
     return y + crackle(length, 15, 0.02, seed)
 
 
-TRACKS = {'tabor': tabor, **{f'song_{n}': lambda n=n: lullaby(n) for n in SONGS}}
+# His forearm, played against her: a hunter's call in 4/4 at her tempo, so its duple tread treads on her waltz, and in Bb,
+# a semitone over her A, with E for a tritone. It starts with his first cut, louder every song (the volumes are in
+# src/levels/songs/dream.ts) and more worn, after The Caretaker; in the cage, song 7, it is gone.
+CALL = 'Bb4:1.5 F5:0.5 Bb5:2 | Ab5:0.5 Gb5:0.5 F5 E5:2 | F5:1.5 Gb5:0.5 F5 E5 | Bb4:4'
+# The same call a semitone higher: the hunt does not stop. It ends on the tritone.
+CLIMB = 'B4:1.5 F#5:0.5 B5:2 | A5:0.5 G5:0.5 F#5 F5:2 | F#5:1.5 G5:0.5 F#5 F5 | B4+F5:4'
+
+# By song: pressure overbows into a scratch; ponticello thins him at the bridge; slide sags held notes (semitones);
+# under: the low string pacing under the call, in notes a beat (0 for none).
+STAGES = {
+    1: dict(score='Bb4:8 | .:8 | Bb4:1.5 F5:0.5 Bb5:6 | .:8', pressure=0.0, ponticello=0.7, slide=0, under=0),
+    2: dict(score=CALL + ' | .:16', pressure=0.1, ponticello=0.4, slide=0, under=0),
+    3: dict(score=CALL + ' | ' + CLIMB, pressure=0.2, ponticello=0.3, slide=0, under=2),
+    4: dict(score=CALL + ' | ' + CLIMB, pressure=0.35, ponticello=0.2, slide=-2, under=4),
+    5: dict(score=CALL + ' | ' + CLIMB, pressure=0.6, ponticello=0.3, slide=-4, under=4),
+    6: dict(score=CALL + ' | ' + CLIMB, pressure=0.9, ponticello=0.5, slide=-7, under=4),
+}
+
+
+def bow(n):
+    """His violin in song n, as written: the call, the low string, the bow's wood."""
+    s = STAGES[n]
+    t = Track(SONGS[n]['bpm'], beats=32, tail=6)
+    rng = np.random.default_rng(100 + n)
+    beat = 0
+    for pitches, beats in phrase(s['score']):
+        long = beats >= 4
+        for p in pitches:
+            opts = dict(pressure=s['pressure'], ponticello=s['ponticello'], vibrato=0.004 + 0.001 * n,
+                        slide=s['slide'] if long else 0, attack=1.2 if n == 1 else 0.06, release=1.5 if n == 1 else 0.2)
+            at = t.at(beat) + rng.normal(0, 0.01)
+            t.put('bow', violin(hz(p), t.at(beats) * 0.97, vel=0.4, **opts), at, 0.1)
+            if n >= 4:  # double-stopped a tritone under: the forearm is a violin
+                t.put('bow', violin(hz(p - 6), t.at(beats) * 0.97, vel=0.25, **opts), at, -0.1)
+            if n == 6 and long:  # held notes torn into tremolo
+                for k in range(int(beats * 4)):
+                    t.put('hit', violin(hz(p + 12), t.at(0.2), vel=0.2, pressure=1, attack=0.004, release=0.03),
+                          at + t.at(k / 4), rng.uniform(-0.6, 0.6))
+        beat += beats
+    if s['under']:
+        steps = np.arange(0, 32, 1 / s['under'])
+        for k, on in enumerate(steps):
+            p = midi('Bb3') if k % 2 == 0 else midi('E4' if int(on) % 16 >= 12 else 'F4')
+            v = (0.3 if on % 1 == 0 else 0.18) * rng.uniform(0.85, 1.1)
+            t.put('under', violin(hz(p), t.at(0.6 / s['under']), vel=v, pressure=s['pressure'], attack=0.008, release=0.05),
+                  t.at(on) + rng.normal(0, 0.006), -0.35)
+    if n >= 5:  # col legno: the wood of the bow on every beat, like the record's needle
+        for on in range(32):
+            t.put('hit', violin(hz(midi('Bb2')), 0.03, vel=0.5, pressure=1, attack=0.002, release=0.02), t.at(on), 0.3)
+    if n == 2:
+        t.put('under', violin(hz(midi('Bb3')), t.at(16), vel=0.2, ponticello=0.5, attack=2, release=2), t.at(16), -0.35)
+    return t.mix({
+        'bow': {'gain': 1, 'send': 0.35 - 0.04 * n, 'highpass': 180},
+        'under': {'gain': 1, 'send': 0.2, 'lowpass': 5000},
+        'hit': {'gain': 1, 'send': 0.15, 'highpass': 300},
+    }, verb=3.5 - 0.4 * n, damp=4000)
+
+
+def violin_part(n):
+    """Song n's violin, worn: tape, then a horn, then a needle that sticks, and by song 6 a wash under which the bare call
+    surfaces once, all of it driven harder each song."""
+    x = level(bow(n))
+    y = wow(x, depth=0.0008 * n, rate=0.4, seed=n)
+    if n >= 3:
+        y = gramophone(y, 120 + 40 * n, 8000 - 700 * n, drive=0.6 * n, width=0.7)
+    if n >= 5:
+        y = skips(y, stick=0.15 * (n - 4), jump=0.03, seed=n)
+    if n == 6:
+        y = y + 0.8 * smear(resample(y, 0.84), len(y), grain=0.5, scatter=1.5, seed=n)  # three semitones down
+        bar = int(4 * 60 / SONGS[2]['bpm'] * 44100)
+        lucid = level(bow(2))[:bar]  # the first bar of the call, once, as it sounded in song 2
+        lucid *= np.clip(np.minimum(np.arange(bar), bar - np.arange(bar)) / 4410, 0, 1)[:, None]
+        y[len(y) // 2: len(y) // 2 + bar] += 1.5 * lucid
+    peak = np.abs(y).max()
+    drive = 1 + 1.2 * (n - 1)
+    y = np.tanh(drive * y / peak) / np.tanh(drive) * peak
+    return y + crackle(len(y), 2 * n, 0.002 * n, seed=n)
+
+
+TRACKS = {'tabor': tabor, **{f'song_{n}': lambda n=n: lullaby(n) for n in SONGS},
+          **{f'violin_{n}': lambda n=n: violin_part(n) for n in STAGES}}
 
 if __name__ == '__main__':
     for name in sys.argv[1:] or TRACKS:

@@ -31,6 +31,12 @@ const KNIFE_LINES: Line[][] = [
   [line('prince', 'The knife. Yes. One more, and then the last.')],
   [{ ...line('prince', 'Nothing anywhere. Then my hand: I have been holding the knife all along.'), image: card('his hand, holding the knife') }],
 ]
+// TUNE: his violin's volume by song: louder each song until it passes hers, gone in the cage.
+const VIOLIN_VOLUME = [0, 0.15, 0.22, 0.3, 0.4, 0.52, 0.68, 0]
+
+// His cut forearm, bowed against her song from his first cut on (scripts/music/compose.py).
+const violinMusic = (n: number) => (s: State) =>
+  VIOLIN_VOLUME[n] > 0 && num(s, 'cuts') > 0 ? { src: `/music/violin_${n}.ogg`, volume: VIOLIN_VOLUME[n] } : undefined
 
 export const flickering = (s: State) => s.flags.flicker === true
 export const knifeFound = (n: number) => (s: State) => s.flags[`knife:${n}`] === true
@@ -115,6 +121,7 @@ export function songRoom({ n, arrive, effects, ...room }: Song): Level {
     ...room,
     id,
     music: room.music ?? songMusic(n),
+    counter: room.counter ?? violinMusic(n),
     effects: (s) => ({
       desaturate: 1 - saturation(s),
       grain: 0.25 + num(s, 'numbness') / 200,

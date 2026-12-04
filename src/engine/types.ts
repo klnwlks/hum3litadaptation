@@ -237,6 +237,8 @@ export interface Level {
   music?: Dyn<Sound | undefined>
   // Soften the score near a point in world coordinates without starting the loop over.
   musicFocus?: { at: Vec; radius: number; rate: number; gain: number }
+  // A second score played against `music`, above the world's muffling; cuts do not drag it. Same fades as `music`.
+  counter?: Dyn<Sound | undefined>
   fog?: Dyn<Fog | undefined>
   triggers?: Trigger[]
   // Runs on the cut key while no dialogue or menu is open.

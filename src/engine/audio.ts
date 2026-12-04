@@ -163,13 +163,14 @@ class Loop {
 }
 
 // One looping file: a new src crossfades in; a new volume on the same src glides to it without restarting.
-function useLoop(sound: Sound | undefined): RefObject<Loop | null> {
+// `clear` plays it past the world filter that muffles with drowsiness.
+function useLoop(sound: Sound | undefined, clear = false): RefObject<Loop | null> {
   const src = sound?.src
   const volume = sound?.volume ?? 1
   const loop = useRef<Loop | null>(null)
   useEffect(() => {
     if (!src) return
-    const current = new Loop(src, volume)
+    const current = new Loop(src, volume, clear)
     loop.current = current
     return () => {
       current.stop()
@@ -190,6 +191,7 @@ export function useSoundscape(
   useLoop(level.ambience && resolve(level.ambience, state))
   const score = level.music && resolve(level.music, state)
   const music = useLoop(score)
+  useLoop(level.counter && resolve(level.counter, state), true)
 
   const placed: Placed[] = []
   for (const t of things) {

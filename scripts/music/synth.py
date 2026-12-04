@@ -100,14 +100,21 @@ def guitar(f, seconds, vel=0.6, position=0.18):
     return vel * _edges(_release(y, t, seconds, 0.05), 0.002, 0.01)
 
 
-def violin(f, seconds, vel=0.5, attack=0.18, release=0.3):
-    """Bowed string: a sawtooth with slow vibrato, a little bow noise, swelling in and out."""
+def violin(f, seconds, vel=0.5, attack=0.18, release=0.3, pressure=0.0, ponticello=0.0, slide=0.0, vibrato=0.004):
+    """Bowed string: a sawtooth with slow vibrato, a little bow noise, swelling in and out. `pressure` (0-1) overbows it:
+    the string catches every other period and growls an octave under a scratch. `ponticello` (0-1) bows at the bridge,
+    thin and glassy. `slide` semitones glide the pitch across the held note."""
     rng = np.random.default_rng(int(f * 1000))
     t = _time(seconds + release)
-    vibrato = 1 + 0.004 * np.sin(TAU * 5.4 * t + rng.uniform(0, TAU)) * np.clip((t - 0.15) / 0.4, 0, 1)
-    phase = TAU * np.cumsum(f * vibrato) / SR
-    y = sum(np.sin(k * phase) / k for k in range(1, int(6000 / f) + 1))
+    vib = 1 + vibrato * np.sin(TAU * 5.4 * t + rng.uniform(0, TAU)) * np.clip((t - 0.15) / 0.4, 0, 1)
+    phase = TAU * np.cumsum(f * vib * 2 ** (slide * np.clip(t / seconds, 0, 1) / 12)) / SR
+    top = f * 2 ** (max(0.0, slide) / 12)
+    y = sum(np.sin(k * phase) / k ** (1 - 0.6 * ponticello) for k in range(1, int((6000 + 8000 * ponticello) / top) + 1))
     y += 0.05 * filtered(rng.standard_normal(len(t)), (1500, 5000), 'bandpass')
+    if pressure:
+        catch = np.sign(np.sin(phase / 2))
+        scratch = filtered(rng.standard_normal(len(t)), (800, 7000), 'bandpass') * (0.5 + 0.5 * np.sin(phase))
+        y = 2 * np.tanh((1 + 4 * pressure) * (y * (1 + 0.5 * pressure * catch) + 1.5 * pressure * scratch) / 2)
     env = np.clip(t / attack, 0, 1) * np.clip(1 - (t - seconds) / release, 0, 1)
     return vel * env * y / 2
 
