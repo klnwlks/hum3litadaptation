@@ -191,6 +191,8 @@ export interface Thing extends Look {
   // Hidden things don't render, collide, light, sound, or interact.
   shown?: Cond
   lines: Lines
+  // Runs as the player interacts, before the conversation opens (even an empty one).
+  before?: (ctx: Ctx) => void
   after?: (ctx: Ctx) => void
   light?: Dyn<Light | undefined>
   sound?: Dyn<Emitter | undefined>

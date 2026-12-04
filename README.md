@@ -60,6 +60,7 @@ A thing is:
 | `solid`     | Blocks movement; default `true`. Non-solid things trigger when stood on. |
 | `shown`     | `(state) => boolean`; hidden things don't render, collide, light, sound, or interact. Use `state.view` for things that exist in only one view; make those `solid: false` unless a wall that exists in only one view is the point. |
 | `lines`     | `Dyn<Line[]>`. |
+| `before`    | `(ctx) => void`, runs as the player interacts, before the conversation opens (even with no `lines`). |
 | `after`     | `(ctx) => void`, runs when the conversation ends. |
 | `patrol`    | `{ every, to }`: every `every` seconds it jumps (no tweening) to the next tile in `[at, ...to]`, looping. Pauses during dialogue; a solid thing skips a jump that would land on the player. |
 | `blink`     | Seconds visible, then the same hidden, forever. Visual only: it still collides and interacts. |

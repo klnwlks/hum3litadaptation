@@ -2,7 +2,7 @@ import { resolve } from '../../engine/level'
 import type { Ctx, Level, Line, State, Thing } from '../../engine/types'
 import { forms } from '../../game/forms'
 import { addLethargy, cut, dreamAction, inc, num, saturation, SONG_TICK_SECONDS, vulnerable } from '../../game/state'
-import { card, grayBox, type Piece, type Room } from '../room'
+import { grayBox, type Piece, type Room } from '../room'
 
 // TUNE: seconds the real state shows after the cut, by song. It shrinks as numbness grows; song 7 shows nothing.
 const FLICKER_SECONDS = [0, 1.6, 1.6, 1.6, 1, 0.1, 0.1, 0]
@@ -73,21 +73,59 @@ export function pair(t: Thing, real: Real, action?: string): Thing[] {
 }
 export const twin = (dream: Piece, real: Real, action?: string): Piece => ({ ...dream, wrap: (t) => pair(t, real, action) })
 
+// Her: public-domain plates of Philippine birds, each folded into a mirror-image face, smeared into one another
+// (scripts/adarna-plates.py: 5 plates, 15 frames per transition). The melt never rests, but partway into each bird it
+// jerks back a few frames and tries again, at a different point in each room.
+const PLATES = 5
+const MORPH_FRAMES = 15
+
+const morph = (n: number) => {
+  let seed = n * 7919
+  const frames: string[] = []
+  for (let i = 0; i < PLATES; i++) {
+    seed = (seed * 16807) % 2147483647
+    const stutter = 3 + (seed % 10)
+    const ks = [...Array(MORPH_FRAMES).keys()]
+    for (const k of [...ks.slice(0, stutter + 1), ...ks.slice(stutter - 2)])
+      frames.push(`/adarna/plates/${i}-${String(k).padStart(2, '0')}.webp`)
+  }
+  return frames
+}
+
+// Talking to her cuts, full screen, to the adarna as Filipino film and TV have shown her (scripts/adarna-footage.sh),
+// once through and gone: clip and frame count, by song room. From a light in the sky to a pet on a perch.
+const CLIPS: [string, number][] = [
+  ['tv1996-flight', 15],
+  ['pinoy2014-phoenix', 10],
+  ['gma2013-spin', 12],
+  ['gma2013-stairs', 8],
+  ['hiwaga1972-apparition', 32],
+  ['hiwaga1972-macaw', 19],
+  ['lvn1941-perch', 20],
+]
+const CLIP_FPS = 12 // the Flipbook default, which plays it
+
 // Her, singing; never to him.
-export const her = (n: number, lines: Line[], { sound, ...extra }: Partial<Piece> = {}): Piece => ({
-  id: `e_her_0${n}`,
-  color: '#c0c0c0',
-  image: card(forms[n - 1].id),
-  glow: true,
-  elevation: 0.4,
-  height: 0.8,
-  lines,
-  ...extra,
-  sound: sound && ((s) => {
-    const voice = resolve(sound, s)
-    return voice && { ...voice, clear: true }
-  }),
-})
+export const her = (n: number, lines: Line[], { sound, ...extra }: Partial<Piece> = {}): Piece => {
+  const [clip, count] = CLIPS[n - 1]
+  const flash = Array.from({ length: count }, (_, i) => `/adarna/clips/${clip}/${String(i).padStart(3, '0')}.webp`)
+  return {
+    id: `e_her_0${n}`,
+    color: '#c0c0c0',
+    image: morph(n),
+    fps: 16,
+    glow: true,
+    elevation: 0.4,
+    height: 1,
+    lines,
+    before: (ctx) => ctx.image(flash, count / CLIP_FPS),
+    ...extra,
+    sound: sound && ((s) => {
+      const voice = resolve(sound, s)
+      return voice && { ...voice, clear: true }
+    }),
+  }
+}
 
 // Refusing to look for the knife: the stone route, never announced.
 export const rest = (text: string) =>

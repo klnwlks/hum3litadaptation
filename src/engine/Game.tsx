@@ -208,7 +208,9 @@ export function Game({ levels, start, player = DEFAULT_PLAYER }: Props) {
       }
       const p = playerRef.current
       const thing = thingAhead(placed(shownThings(level, current), steps), p.pos, facingOf(p.yaw))
-      if (thing) start(resolve(thing.lines, current), thing.after ? [thing.after] : [])
+      if (!thing) return
+      thing.before?.(ctx)
+      start(resolve(thing.lines, current), thing.after ? [thing.after] : [])
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
