@@ -39,12 +39,7 @@ const closing = RINGS.map(
     at: { x: C - within, y: C - within },
     size: { x: 2 * within + 1, y: 2 * within + 1 },
     when: (s) => num(s, 'cage_ring') <= i,
-    enter: (ctx) => {
-      ctx.set('cage_ring', i + 1)
-      if (i < RINGS.length - 1) return
-      // At the center the search ends: he never put it down.
-      findKnife(7)(ctx)
-    },
+    enter: (ctx) => ctx.set('cage_ring', i + 1),
   }),
 )
 
@@ -75,7 +70,8 @@ export const cage = songRoom({
   enter: [line('prince', "oh. it's beautiful."), line('prince', "fitting for you, isn't it?")],
   legend: {
     H: her(7, [{ ...line('song', '♪ ♪'), image: card('her, hand-drawn (real register)') }]),
-    P: { id: 'e_perch', color: LIGHT, glow: true, height: 1, model: emptyPerch, lines: [line('prince', "this perch is where you'll sit, pretty and prim.")] },
+    // Reaching the perch is the end of the search: he never put the knife down. The cut follows its line.
+    P: { id: 'e_perch', color: LIGHT, glow: true, height: 1, model: emptyPerch, lines: [line('prince', "this perch is where you'll sit, pretty and prim.")], after: findKnife(7) },
     D: { id: 'e_cage_door', color: LIGHT, height: 1.4, model: openCageDoor, lines: [line('prince', "an open cage, i already know what it's for")] },
     L: { id: 'e_lock_and_key', color: '#c09020', height: 0.6, model: cageLockAndKey, lines: [line('prince', "i'm yours as much as you are mine.")], after: dreamAction('lock') },
   },
