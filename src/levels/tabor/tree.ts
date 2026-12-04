@@ -1,9 +1,9 @@
-import type { Level, Line, Thing } from '../../engine/types'
+import type { Ctx, Level, Line, Thing } from '../../engine/types'
 import { addLethargy, SAVE_LETHARGY } from '../../game/state'
 import { goldenCanopy, goldenTreeModel } from '../props/golden-tree'
 import { eldestStatue, secondStatue, suitorStatues, tendedStatues } from '../props/petrified'
 import { card, grayBox, line, type Piece } from '../room'
-import { exposedRoots, oldCage } from '../props/scenery'
+import { exposedRoots } from '../props/scenery'
 import { woodland } from './woodland'
 
 const NIGHT = '#0a0d1a'
@@ -26,7 +26,8 @@ const statue = (lines: Line[], id?: string): Piece => ({
     return {
       ...t,
       model: model.map((part) => ({ ...part, rotation: [0, yaw, 0] })),
-      after: ({ set }) => set(`statues_listened:${t.id}`, true),
+      // Only statues that say something count as heard.
+      ...(lines.length ? { after: ({ set }: Ctx) => set(`statues_listened:${t.id}`, true) } : {}),
     }
   },
 })
@@ -44,7 +45,7 @@ export const tree = woodland(grayBox({
     '#^^^^^^^^.........^^^^^^^^#',
     '#^^^^^^^....S.S......^^^^^#',
     '#^^^^.^..S.......S....^^^^#',
-    '#^^^^K...............K^^^^#',
+    '#^^^^.................^^^^#',
     '#^^^...S.....S.....S..^^^^#',
     '#^........S.....S.......^^#',
     '#^...S...S.......S...S.^^^#',
@@ -54,7 +55,7 @@ export const tree = woodland(grayBox({
     '#^..........YYY...........#',
     '#............B............#',
     '#^...S...S...z...S...S...^#',
-    '#^^.K.................K..^#',
+    '#^^......................^#',
     '#^.^...S...........S...^^^#',
     '#^^........E...D.........^#',
     '#^^^^....S.......S.....^^^#',
@@ -73,7 +74,12 @@ export const tree = woodland(grayBox({
       color: '#c9d2e0',
       model: goldenTreeModel,
       light: { color: '#dff0ff', radius: 10, intensity: 1.45 },
-      lines: [line('prince', 'The silver tree. It is just as the king described.'), line('prince', 'I am very near now.')],
+      lines: [
+        "that tree might be the first source of light i've seen in a while",
+        'the silver gleam radiates a shine that no polish can match',
+        'all you can think of are the gems in the treasury back at home',
+        "once you do your task, you're definitely cutting off a branch",
+      ].map((text) => line('prince', text)),
     },
     B: {
       id: 'e_bird',
@@ -81,14 +87,23 @@ export const tree = woodland(grayBox({
       image: card('e_bird'),
       elevation: 0.8,
       height: 0.6,
-      lines: [line('song', '♪ a low figure, turning over itself, slow as a tide drawing out over stones ♪')],
+      lines: [
+        'there it is',
+        "i can't quite make out what it looks like",
+        "but you know for certain that it's beautiful",
+        "even as the son of a king, you've lived a life of luxury and color",
+        "yet you can't take your eyes off the beast",
+        'its feathers shine off the golden tree in a multitude of hues, you can never make out the exact sheen',
+        'it must be mine.',
+        'it opened its mouth',
+        'and the lyrics to something ethereal',
+      ].map((text) => line('prince', text)),
       after: ({ goto }) => goto('r_song_01'),
     },
-    S: statue([line('statue_real', '…she was… still singing… when…')]),
-    E: statue([line('prince', 'My eldest brother, in stone. His hand is raised, as if to greet me.'), line('prince', 'I will see him home soon.')], 'e_brother_eldest'),
-    D: statue([line('prince', 'My second brother. His face is turned to the tree.'), line('prince', 'He looks well. He looks like he is resting.')], 'e_brother_second'),
-    T: statue([line('statue_real', '…never… to hurt… only… so we would not… be alone…')], 'e_statue_telltale'),
-    K: { id: 'e_old_cage', color: '#5a4a2a', height: 0.7, model: oldCage, lines: [line('prince', 'Cages, rusted shut, and old nets in rags. Earlier hunters brought them.'), line('prince', 'Their cages were too small. Mine is not.')] },
+    S: statue([]),
+    E: statue([line('prince', 'my brother turned to stone'), line('prince', 'i never really liked him'), line('prince', "i guess it's mutual")], 'e_brother_eldest'),
+    D: statue([line('prince', "there's my other brother"), line('prince', "i don't really know what to say"), line('prince', 'oh well')], 'e_brother_second'),
+    T: statue([], 'e_statue_telltale'),
     // The only save point in Piedras Platas. Saving is sleeping.
     z: {
       id: 'e_save_point',
@@ -114,5 +129,9 @@ export const tree = woodland(grayBox({
     { id: 'e_tree_crown_fill', at: { x: 10.8, y: 8.8 }, color: '#000000', model: [], solid: false, lines: [],
       light: { color: '#e4f1ff', radius: 7.5, intensity: 1.45 } },
   ],
-  enter: [line('prince', 'There she is, in the silver light. The statues stand around her, all turned toward her.'), line('prince', 'She is singing. It is a kindness, to sing to men like that.')],
+  enter: [
+    line('prince', 'you open your eyes to the piedras platas'),
+    line('prince', 'its golden allure captivates your eyes as it stands among the starry sky'),
+    line('prince', "there's still"),
+  ],
 }))
