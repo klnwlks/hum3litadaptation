@@ -6,7 +6,6 @@ const frozen = forms[6]
 
 // What each dream action really was.
 const DONE: Record<string, string> = {
-  cage: 'On the shore I opened the golden cage and set it ready for her.',
   feather: 'In the garden I took a feather from her branch.',
   net: 'At the garden gate I set the net.',
   rope: 'In the gallery I unhooked the rope and handled it until it was in my hands.',

@@ -44,11 +44,6 @@ const MAP = [
 const key = (v: Vec) => `${v.x},${v.y}`
 const cells = MAP.flatMap((row, y) => [...row].flatMap((ch, x) => (ch === '#' || ch === 'w' ? [] : [{ x, y }])))
 const doors = cells.filter((c) => MAP[c.y][c.x] === 'O')
-const birdTile = cells.find(({ x, y }) => MAP[y][x] === 'H')!
-const paleTile = cells.find(({ x, y }) => MAP[y][x] === 'f')!
-const adarna = { x: birdTile.x + 0.5, y: birdTile.y + 0.5 }
-// The unrotated blossom leans north (-Z); Three's positive Y rotation turns it west.
-const towardAdarna = (x: number, z: number) => Math.atan2(x - adarna.x, z - adarna.y)
 
 type XYZ = [number, number, number]
 const oval = new SphereGeometry(1, 6, 4)
@@ -63,35 +58,33 @@ function part(color: string, shapes: BufferGeometry[], emission = 0): ModelPart 
   return { color, geometry, position: [0, 0, 0], emission }
 }
 
-function asters(flowers: XYZ[], center: Vec, kind: 'bed' | 'trail' | 'pale' = 'bed'): ModelPart[] {
-  const greens: BufferGeometry[] = []
-  const petals: BufferGeometry[] = []
-  const centers: BufferGeometry[] = []
-  flowers.forEach(([x, h, z], i) => {
-    const bend = h * 0.36
-    const yaw = kind === 'trail' ? 0 : towardAdarna(center.x + x, center.y + z)
-    const tipX = x - Math.sin(yaw) * bend
-    const tipZ = z - Math.cos(yaw) * bend
-    greens.push(
-      new TubeGeometry(curve([[x, 0, z], [x, h * 0.53, z], [tipX, h, tipZ]]), 4, kind === 'trail' ? 0.012 : 0.017, 4),
-      lobe([x + (i % 2 ? -1 : 1) * h * 0.17, h * 0.48, z], [h * 0.25, 0.017, h * 0.075], i * 1.8),
-    )
-    const head = (geometry: BufferGeometry) => geometry.rotateX(-0.72).rotateY(yaw).translate(tipX, h, tipZ)
+// Each flower is its own set of parts, baked unrotated about its base; the renderer turns them toward the player.
+function asters(flowers: XYZ[], kind: 'bed' | 'trail' | 'pale' = 'bed'): ModelPart[] {
+  return flowers.flatMap(([x, h, z], i) => {
+    const tipZ = -h * 0.36
+    const greens = [
+      new TubeGeometry(curve([[0, 0, 0], [0, h * 0.53, 0], [0, h, tipZ]]), 4, kind === 'trail' ? 0.012 : 0.017, 4),
+      lobe([(i % 2 ? -1 : 1) * h * 0.17, h * 0.48, 0], [h * 0.25, 0.017, h * 0.075], i * 1.8),
+    ]
+    const petals: BufferGeometry[] = []
+    const centers: BufferGeometry[] = []
+    const head = (geometry: BufferGeometry) => geometry.rotateX(-0.72).translate(0, h, tipZ)
     const r = 0.034 + h * 0.12
     for (let j = 0; j < 8; j++) {
       const a = (j + i * 0.23) * Math.PI / 4
       petals.push(head(lobe([Math.cos(a) * r, 0, Math.sin(a) * r], [r * 0.74, 0.014, r * 0.28], -a)))
     }
     centers.push(head(lobe([0, 0.014, 0], [r * 0.48, 0.018, r * 0.48])))
+    const flower = (p: ModelPart): ModelPart => ({ ...p, position: [x, 0, z], faces: true })
+    return kind === 'trail'
+      ? [flower(part('#627c49', greens)), flower(part('#efacce', [...petals, ...centers], 0.24))]
+      : [flower(part('#587043', greens)), flower(part(kind === 'pale' ? '#efdac4' : '#c47da6', petals, 0.16)), flower(part('#d9b47d', centers, 0.14))]
   })
-  return kind === 'trail'
-    ? [part('#627c49', greens), part('#efacce', [...petals, ...centers], 0.24)]
-    : [part('#587043', greens), part(kind === 'pale' ? '#efdac4' : '#c47da6', petals, 0.16), part('#d9b47d', centers, 0.14)]
 }
 
 const bed: XYZ[] = [[-0.78, 0.31, 0.1], [-0.61, 0.49, -0.23], [-0.42, 0.57, 0.23], [-0.21, 0.39, 0.05],
   [0.04, 0.65, -0.08], [0.28, 0.42, -0.26], [0.4, 0.54, 0.23], [0.61, 0.4, -0.17], [0.76, 0.33, 0.19]]
-const trail = asters([[0, 0.25, 0]], adarna, 'trail')
+const trail = asters([[0, 0.25, 0]], 'trail')
 
 // The closed doorway is a tangle with depth, not a billboard across the opening.
 const overgrowth = (() => {
@@ -165,7 +158,7 @@ const blooms = cells.map(
     height: 0.1,
     solid: false,
     color: '#efacce',
-    model: trail.map((p) => ({ ...p, rotation: [0, towardAdarna(c.x + 0.5, c.y + 0.5), 0] })),
+    model: trail,
     shown: (s) => s.flags[`bloom:${key(c)}`] === true,
     lines: [],
   }),
@@ -211,8 +204,8 @@ export const garden = songRoom({
     },
     P: {
       tile: '=', color: '#c47da6', height: 0.65,
-      wrap: (t) => ({ ...t, model: asters(bed, { x: t.at.x + 1, y: t.at.y + 0.5 }) }),
-      lines: [line('prince', 'Asters push up through the floorboards. Every head is turned toward her.')],
+      wrap: (t) => ({ ...t, model: asters(bed) }),
+      lines: [line('prince', 'Asters push up through the floorboards. Every head turns to follow me.')],
     },
     H: her(2, [line('song', '♪ small bright notes opening one by one, like a mountain waking ♪'), line('song', '♪ the petals turn to follow it, away from the door ♪')], {
       tile: '=',
@@ -244,7 +237,7 @@ export const garden = songRoom({
     ),
     f: twin(
       { id: 'e_flower', tile: '=', color: '#efdac4', height: 0.34,
-        model: asters([[0, 0.34, 0]], { x: paleTile.x + 0.5, y: paleTile.y + 0.5 }, 'pale'),
+        model: asters([[0, 0.34, 0]], 'pale'),
         lines: [line('prince', 'One flower, paler than the rest. I pick it for the king.')] },
       { color: '#a0a0a0', model: feather, lines: [line('prince', 'A feather, off her branch. I put it in my coat.')] },
       'feather',

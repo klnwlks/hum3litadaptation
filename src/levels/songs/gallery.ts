@@ -10,11 +10,13 @@ import { clearedGround, emptyFrame, exposedRoots, galleryBench, namelessPlaque, 
 
 const WALL = '#e4dccb'
 
-const exhibit = (id: string, model: readonly ModelPart[]): Piece => ({
+const exhibit = (id: string, model: readonly ModelPart[], via: NonNullable<Piece['creep']>['via']): Piece => ({
   id,
   tile: '_',
   color: '#b3aaa0',
   model,
+  height: 1.55,
+  creep: { toward: 'e_her_03', via },
   lines: [],
   shown: (state) => !flickering(state),
 })
@@ -64,9 +66,10 @@ export const gallery = songRoom({
     '###################',
   ],
   legend: {
-    V: exhibit('e_veiled_figure', veiledFigure),
-    O: exhibit('e_stone_owl', stoneOwl),
-    F: exhibit('e_portrait_fragment', portraitFragment),
+    // The two eastern exhibits follow the same doorways, then peel off into separate spots near her.
+    V: exhibit('e_veiled_figure', veiledFigure, [{ x: 15, y: 18 }, { x: 15, y: 4 }, { x: 13, y: 4 }, { x: 13, y: 3 }]),
+    O: exhibit('e_stone_owl', stoneOwl, [{ x: 15, y: 11 }, { x: 15, y: 2 }, { x: 12, y: 2 }]),
+    F: exhibit('e_portrait_fragment', portraitFragment, [{ x: 9, y: 2 }]),
     H: her(3, [line('song', '♪ bright and unhurried, a color for its own sake, spilling over the frame ♪'), line('song', '♪ every painting holds her; none holds the one who walks past ♪')], {
       tile: '_',
       elevation: 0.3,

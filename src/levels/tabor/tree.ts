@@ -70,10 +70,10 @@ export const tree = woodland(grayBox({
   legend: {
     Y: {
       id: 'e_tree',
-      color: '#ab883d',
+      color: '#c9d2e0',
       model: goldenTreeModel,
-      light: { color: '#ffe0a4', radius: 10, intensity: 1.45 },
-      lines: [line('prince', 'The golden tree. It is just as the king described.'), line('prince', 'I am very near now.')],
+      light: { color: '#dff0ff', radius: 10, intensity: 1.45 },
+      lines: [line('prince', 'The silver tree. It is just as the king described.'), line('prince', 'I am very near now.')],
     },
     B: {
       id: 'e_bird',
@@ -97,7 +97,7 @@ export const tree = woodland(grayBox({
       model: exposedRoots,
       lines: [
         {
-          ...line('system', 'The foot of the golden tree.'),
+          ...line('system', 'The foot of the silver tree.'),
           choices: [
             { text: 'Sleep here (save)', lines: [line('system', 'Saved. You feel heavier.')], after: (ctx) => addLethargy(ctx, SAVE_LETHARGY) },
             { text: 'Stay awake' },
@@ -110,9 +110,9 @@ export const tree = woodland(grayBox({
     ...goldenCanopy,
     // Grazing light picks out the flutes and buttress roots instead of flattening the bark with glow.
     { id: 'e_tree_bark_light', at: { x: 15.3, y: 13.7 }, color: '#000000', model: [], solid: false, lines: [],
-      light: { color: '#ffc785', radius: 7, intensity: 1.65 } },
+      light: { color: '#cfe6ff', radius: 7, intensity: 1.65 } },
     { id: 'e_tree_crown_fill', at: { x: 10.8, y: 8.8 }, color: '#000000', model: [], solid: false, lines: [],
-      light: { color: '#f3cd83', radius: 7.5, intensity: 1.45 } },
+      light: { color: '#e4f1ff', radius: 7.5, intensity: 1.45 } },
   ],
-  enter: [line('prince', 'There she is, in the gold light. The statues stand around her, all turned toward her.'), line('prince', 'She is singing. It is a kindness, to sing to men like that.')],
+  enter: [line('prince', 'There she is, in the silver light. The statues stand around her, all turned toward her.'), line('prince', 'She is singing. It is a kindness, to sing to men like that.')],
 }))

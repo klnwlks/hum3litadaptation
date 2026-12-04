@@ -1,6 +1,6 @@
 import { pickup } from '../../engine/helpers'
 import { EQUIPMENT } from '../../items'
-import { cardRoom, grayBox, line } from '../room'
+import { cardRoom, grayBox } from '../room'
 import { camp, firepit } from '../props/tabor-camps'
 import { emptyMemorialPlinth, staffMemorial, sunMemorial } from '../props/tabor-memorials'
 import { birdwing, bones, butterfly, colasisi, deer, droppedSatchel, feather, hornbill, log, lookoutLedge, mountainWhiteEye, mushrooms, pig, rock, traceFlowers, trailMarker, trailRockfall, trailSnag, wildflowers, witheredWreath } from '../props/scenery'
@@ -11,16 +11,30 @@ const SKY = '#0a0d1a'
 // The climb's music carries on unbroken through all three rooms (scripts/music/compose.py).
 const MUSIC = { src: '/music/tabor.ogg', volume: 0.4 } // TUNE: volume
 
-export const title = { ...cardRoom('r_title', 's01_title', [
-  { image: '/opening/opening-1.png', full: true },
-  { image: '/opening/opening-2.png', full: true },
-  { image: '/opening/opening-3.png', full: true },
-], (ctx) => {
-  for (const item of EQUIPMENT) ctx.give(item)
-  ctx.goto('r_foot')
-}), music: MUSIC }
+export const title = {
+  ...cardRoom('r_title', 's01_title', [
+    { image: '/opening/opening-1.png', full: true },
+    { image: '/opening/opening-2.png', full: true },
+    { image: '/opening/opening-3.png', full: true },
+  ], (ctx) => {
+    for (const item of EQUIPMENT) ctx.give(item)
+    ctx.goto('r_foot')
+  }), music: MUSIC
+}
 
-const puzzle = { color: '#4a4a4a', lines: [line('system', 'Something here needs a tool you do not have.')] }
+const puzzle = { color: '#4a4a4a', lines: ['Something here needs a tool you do not have.'] }
+
+// A monument facing the path; model alternates by tile parity, yaw faces the avenue's centre.
+const statue = (id: string, a: string, b: string) => ({
+  id, color: '#a6a297', height: 1.4,
+  lines: [a, b],
+  wrap: <T extends { at: { x: number; y: number } }>(thing: T) => {
+    const { x, y } = thing.at
+    const model = (x + y) % 2 ? staffMemorial : sunMemorial
+    const yaw = x < 13 ? Math.PI / 2 : -Math.PI / 2
+    return { ...thing, model: model.map((part) => ({ ...part, rotation: [0, yaw, 0] })) }
+  },
+})
 
 // An avenue of the legend: monuments face the path in pairs; above them, an empty plinth where the next pair would stand.
 export const foot = withFauna(woodland(grayBox({
@@ -50,12 +64,12 @@ export const foot = withFauna(woodland(grayBox({
     '#^..^^^......::...........^#',
     '#^...........::.k..........#',
     '#^...........::............#',
-    '#^........M..::..M.........#',
+    '#^........M..::..N.........#',
     '#^^^.........::...........^#',
     '#^^..........::...........^#',
     '#^^^.......k.::..........^^#',
     '#^^^...v.....::......^..^^^#',
-    '#^^^^^....M..::..M..^^^.^^^#',
+    '#^^^^^....S..::..T..^^^.^^^#',
     '#^^^^........::......^..^^^#',
     '#^^^^^...v...::...v...^^^^^#',
     '#^^^^^^^^....::.gc....^^^^^#',
@@ -63,28 +77,22 @@ export const foot = withFauna(woodland(grayBox({
     '############################',
   ],
   legend: {
-    C: { id: 'e_camp_foothills', ...camp(true), lines: [line('prince', 'An earlier party camped here. Their tent is still pitched.'), line('prince', 'They left in a hurry, I think. Good manners would have packed it.')] },
-    o: { id: 'e_firepit_foothills', ...firepit, lines: [line('prince', 'Cold ash and a cooking pot, left behind.'), line('prince', 'I take the pot as a sign that others passed this way.')] },
-    M: {
-      id: 'e_monument', color: '#a6a297', height: 1.4,
-      lines: [line('legend', 'A PRINCE OF THE EASTERN COURT. HE CLIMBED. HE RETURNED WITH THE SONG.'), line('legend', 'The people of the realm remember him.')],
-      wrap: (thing) => {
-        const { x, y } = thing.at
-        const model = (x + y) % 2 ? staffMemorial : sunMemorial
-        const yaw = x < 13 ? Math.PI / 2 : -Math.PI / 2
-        return { ...thing, model: model.map((part) => ({ ...part, rotation: [0, yaw, 0] })) }
-      },
-    },
+    C: { id: 'e_camp_foothills', ...camp(true), lines: ['An earlier party camped here. Their tent is still pitched.', 'They left in a hurry, I think. Good manners would have packed it.'] },
+    o: { id: 'e_firepit_foothills', ...firepit, lines: ['Cold ash and a cooking pot, left behind.', 'I take the pot as a sign that others passed this way.'] },
+    M: statue('e_statue_1', 'Placeholder statue text one.', 'Placeholder statue text, second line.'),
+    N: statue('e_statue_2', 'Placeholder statue text two.', 'Placeholder statue text, second line.'),
+    S: statue('e_statue_3', 'Placeholder statue text three.', 'Placeholder statue text, second line.'),
+    T: statue('e_statue_4', 'Placeholder statue text four.', 'Placeholder statue text, second line.'),
     Q: {
-      id: 'e_plinth_empty', color: '#696960', height: 0.42, lines: [line('legend', 'A PLINTH. RESERVED.')],
+      id: 'e_plinth_empty', color: '#696960', height: 0.42, lines: ['A PLINTH. RESERVED.'],
       model: emptyMemorialPlinth.map((part) => ({ ...part, rotation: [0, Math.PI / 2, 0] })),
     },
-    k: { id: 'e_wreath', color: '#4a5a2a', height: 0.1, model: witheredWreath, lines: [line('prince', 'A wreath, long dry. Someone left it for the men who went up.'), line('prince', 'It is a kind thought.')] },
-    g: { id: 'e_marker', color: '#6a5a40', height: 0.6, model: trailMarker, lines: [line('legend', 'MOUNT TABOR. THE ROAD ENDS AT THE TREE.')] },
+    k: { id: 'e_wreath', color: '#4a5a2a', height: 0.1, model: witheredWreath, lines: ['A wreath, long dry. Someone left it for the men who went up.', 'It is a kind thought.'] },
+    g: { id: 'e_marker', color: '#6a5a40', height: 0.6, model: trailMarker, lines: ['MOUNT TABOR. THE ROAD ENDS AT THE TREE.'] },
     c: colasisi,
     v: treeFern,
   },
-  enter: [line('system', 'Press Esc or M to open the menu and check your equipment.')],
+  enter: ['it\'s been months.', 'i made it to the foot of tabor.', 'out of my siblings, i had it the easiest.', 'yet i cant help but feel queasy with how easy it was'],
   exit: ({ goto }) => goto('r_ascent_a'),
 })), [
   { piece: deer, weight: 2, size: [1.2, 1.2], group: 2 },
@@ -151,19 +159,19 @@ export const ascentA = withFauna(woodland(grayBox({
     '##########################',
   ],
   legend: {
-    C: { id: 'e_camp_eldest', ...camp(false), lines: [line('prince', "My eldest brother's camp. His bedroll is rolled, his boots set side by side."), line('prince', 'He was always tidy. He went on ahead.')] },
-    o: { id: 'e_firepit_eldest', ...firepit, lines: [line('prince', 'His fire, long out. The pot is still hung over it.'), line('prince', 'He would not have left a pot. He must have been called away.')] },
-    R: { id: 'e_camp_switchback', ...camp(true), lines: [line('prince', 'Another camp at the bend. Three bedrolls, none slept in.'), line('prince', 'Hunters rest where the path turns. I do not need to.')] },
-    i: { id: 'e_firepit_switchback', ...firepit, lines: [line('prince', 'A ring of black stones and a dented pot.'), line('prince', 'The ash is cold and level. Nobody stirred it.')] },
-    d: { id: 'e_dropped_eldest', color: '#7a6a4a', height: 0.15, model: droppedSatchel, lines: [line('prince', "My eldest brother's satchel, dropped in the path. His seal is on the strap."), line('prince', 'I leave it. He will want it when I bring him home.')] },
-    f: { id: 'e_trace_flowers', color: '#9a5a8a', height: 0.3, model: traceFlowers, lines: [line('prince', 'Asters, in the wrong month.'), line('prince', 'The mountain is generous this year. The hermit said it would be.')] },
-    s: { id: 'e_trace_stream', color: '#24405a', model: [], tile: '~', lines: [line('prince', 'The stream runs blue here, and a little further down, green.'), line('prince', 'Minerals. I drink none of it.')] },
+    C: { id: 'e_camp_eldest', ...camp(false), lines: ["My eldest brother's camp. His bedroll is rolled, his boots set side by side.", 'He was always tidy. He went on ahead.'] },
+    o: { id: 'e_firepit_eldest', ...firepit, lines: ['His fire, long out. The pot is still hung over it.', 'He would not have left a pot. He must have been called away.'] },
+    R: { id: 'e_camp_switchback', ...camp(true), lines: ['Another camp at the bend. Three bedrolls, none slept in.', 'Hunters rest where the path turns. I do not need to.'] },
+    i: { id: 'e_firepit_switchback', ...firepit, lines: ['A ring of black stones and a dented pot.', 'The ash is cold and level. Nobody stirred it.'] },
+    d: { id: 'e_dropped_eldest', color: '#7a6a4a', height: 0.15, model: droppedSatchel, lines: ["My eldest brother's satchel, dropped in the path. His seal is on the strap.", 'I leave it. He will want it when I bring him home.'] },
+    f: { id: 'e_trace_flowers', color: '#9a5a8a', height: 0.3, model: traceFlowers, lines: ['Asters, in the wrong month.', 'The mountain is generous this year. The hermit said it would be.'] },
+    s: { id: 'e_trace_stream', color: '#24405a', model: [], tile: '~', lines: ['The stream runs blue here, and a little further down, green.', 'Minerals. I drink none of it.'] },
     P: { id: 'e_puzzle_a', ...puzzle, height: 0.4, model: trailSnag },
-    L: { id: 'e_lookout', color: '#3a3a34', height: 0.4, model: lookoutLedge, lines: [line('prince', 'From here I can see the whole road back, down to the monuments.'), line('prince', 'No one is following me. I am glad to be the only one.')] },
+    L: { id: 'e_lookout', color: '#3a3a34', height: 0.4, model: lookoutLedge, lines: ['From here I can see the whole road back, down to the monuments.', 'No one is following me. I am glad to be the only one.'] },
     b: birdwing,
     v: treeFern,
   },
-  enter: [line('prince', 'The climb is easy. Easier than it should be.'), line('prince', 'It is the hermit’s blessing, carrying me.')],
+  enter: ['The climb is easy. Easier than it should be.', 'It is the hermit’s blessing, carrying me.'],
   exit: ({ goto }) => goto('r_ascent_b'),
 })), [
   { piece: butterfly, weight: 2, size: [0.45, 0.45], group: 3 },
@@ -221,16 +229,16 @@ export const ascentB = withFauna(woodland(grayBox({
     '######################',
   ],
   legend: {
-    C: { id: 'e_camp_second', ...camp(true), lines: [line('prince', "My second brother's camp. He climbed higher than the eldest."), line('prince', 'The tent flap is open. I do not look in long.')] },
-    o: { id: 'e_firepit_second', ...firepit, lines: [line('prince', 'His firepit. The wood is stacked beside it, unburned.'), line('prince', 'He meant to cook later.')] },
-    i: { id: 'e_firepit_ridge', ...firepit, lines: [line('prince', 'A small fire, out on the ridge. Someone sat here and then did not.'), line('prince', 'The cold is only the altitude.')] },
-    B: { ...mountainWhiteEye, id: 'e_trace_birds', lines: [line('prince', 'A mountain white-eye watches me from the branch. It makes no sound.'), line('prince', 'The birds here are shy, that is all.')] },
-    W: { id: 'e_carved_tree', ...bark, height: 2.8, lines: [line('prince', 'A mark is cut into the bark, a curved line with a dot.'), line('prince', 'A trail sign from some earlier party. I do not know what it means.')] },
+    C: { id: 'e_camp_second', ...camp(true), lines: ["My second brother's camp. He climbed higher than the eldest.", 'The tent flap is open. I do not look in long.'] },
+    o: { id: 'e_firepit_second', ...firepit, lines: ['His firepit. The wood is stacked beside it, unburned.', 'He meant to cook later.'] },
+    i: { id: 'e_firepit_ridge', ...firepit, lines: ['A small fire, out on the ridge. Someone sat here and then did not.', 'The cold is only the altitude.'] },
+    B: { ...mountainWhiteEye, id: 'e_trace_birds', lines: ['A mountain white-eye watches me from the branch. It makes no sound.', 'The birds here are shy, that is all.'] },
+    W: { id: 'e_carved_tree', ...bark, height: 2.8, lines: ['A mark is cut into the bark, a curved line with a dot.', 'A trail sign from some earlier party. I do not know what it means.'] },
     f: {
       color: '#a0a0a0',
       height: 0.1,
       model: feather,
-      lines: [line('prince', 'A feather, grey in the dark. It is soft.'), line('prince', 'I keep it. It is a good omen.')],
+      lines: ['A feather, grey in the dark. It is soft.', 'I keep it. It is a good omen.'],
       wrap: (t) => pickup({ ...t, id: 'e_trace_feather', item: 'i_feather' }),
     },
     P: { id: 'e_puzzle_b', ...puzzle, height: 0.6, model: trailRockfall },

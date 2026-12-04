@@ -20,17 +20,6 @@ const songMusic = (n: number) => (s: State) => {
   return { src: `/music/song_${n}${wear ? `_wear${wear}` : ''}.ogg`, volume: MUSIC_VOLUME }
 }
 
-// EDIT: what he says on taking up the knife, by song (index 1-7). Plays after the pickup lines, then the cut follows at once.
-const KNIFE_LINES: Line[][] = [
-  [],
-  [line('prince', 'One cut, one lime. A small price for a long night. The song is lovely, and I will not let it have me.')],
-  [line('prince', 'The edge is cold against my wrist. The lime bites. I am awake, and I am grateful for it.')],
-  [line('prince', 'I test the edge with my thumb. Sharp enough. Everything here is beautiful, and beauty is how it takes you.')],
-  [line('prince', 'Steel. My hand already knows the weight. I do it quickly, so the rest of it can wait.')],
-  [line('prince', 'The glory can wait. The blade cannot. I cut, and the room goes bright for a moment.')],
-  [line('prince', 'The knife. Yes. One more, and then the last.')],
-  [{ ...line('prince', 'Nothing anywhere. Then my hand: I have been holding the knife all along.'), image: card('his hand, holding the knife') }],
-]
 // TUNE: his violin's volume by song: louder each song until it passes hers, gone in the cage.
 const VIOLIN_VOLUME = [0, 0.15, 0.22, 0.3, 0.4, 0.52, 0.68, 0]
 
@@ -41,11 +30,10 @@ const violinMusic = (n: number) => (s: State) =>
 export const flickering = (s: State) => s.flags.flicker === true
 export const knifeFound = (n: number) => (s: State) => s.flags[`knife:${n}`] === true
 
-// Taking up the knife: he speaks, then cuts at once.
+// Taking up the knife: cut at once, blink, straight on to the next song. No dialogue holds the cut.
 export const findKnife = (n: number) => (ctx: Ctx) => {
   ctx.set(`knife:${n}`, true)
-  ctx.say(KNIFE_LINES[n])
-  ctx.wait(0, cutSong(n))
+  cutSong(n)(ctx)
 }
 
 function cutSong(n: number) {
@@ -56,11 +44,9 @@ function cutSong(n: number) {
     inc(ctx, 'calamansi', -1)
     ctx.set(done, true)
     const seconds = FLICKER_SECONDS[n]
-    // Songs 1-3: the cut wakes him at the tree, seen from above.
-    if (n <= 3) ctx.view('top')
     // Song 6 sometimes gives only the aftermath, without a glimpse of reality.
     if (seconds > 0 && !(n === 6 && num(ctx.state, 'cuts') % 2 === 0)) ctx.set('flicker', true)
-    if (seconds === 0) ctx.say([line('prince', 'The cut does nothing. I press, and I cannot tell what is real. I go on.')])
+    // Song 7: no flicker, no words; the cut proves nothing.
     ctx.wait(Math.max(seconds, CUT_BEAT_SECONDS), (c) => {
       c.set('flicker', false)
       c.goto(n < 7 ? `r_song_0${n + 1}` : 'r_capture')

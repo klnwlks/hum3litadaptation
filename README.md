@@ -10,7 +10,7 @@ npm run dev
 | --- | --- | --- |
 | Arrows / WASD | Move in 8 directions | Up/Down walk, Left/Right turn |
 | Q | Tilt down into 3D | Tilt back up to top-down |
-| Esc / M | Open/close the menu (items, status); Up/Down picks an item | same |
+| Esc / M | Open/close the menu (items); Up/Down picks an item | same |
 | C | Cut, if the level has a `cut` | same |
 | E / Space / Enter | Interact, skip typing, advance | same |
 | Up/Down or W/S (in dialogue) | Highlight a choice | same |
@@ -74,7 +74,7 @@ A `Line` is a string or `{ speaker?, portrait?, image?, sound?, text?, choices? 
 
 In 3D the camera bobs with each step and sways slightly when standing still.
 
-The player's top-down look is the `player` prop of `<Game>` (default a white box); the player is invisible in 3D. The `stats` prop, `(state) => [label, value][]`, fills the menu's status box. The `menuSounds` prop, `{ open?, close?, move? }`, plays one-shots as the menu opens, closes, and moves between items. The menu pauses movement, patrols, and timers.
+The player's top-down look is the `player` prop of `<Game>` (default a white box); the player is invisible in 3D. The `menuSounds` prop, `{ open?, close?, move? }`, plays one-shots as the menu opens, closes, and moves between items. The menu pauses movement, patrols, and timers.
 
 Helpers in `src/engine/helpers.ts`:
 

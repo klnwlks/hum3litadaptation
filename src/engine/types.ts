@@ -90,9 +90,6 @@ export interface Item extends Look {
   desc?: Dyn<string>
 }
 
-// Menu status rows: label and value.
-export type Stats = (state: State) => [string, string | number][]
-
 export type Side = 'n' | 'e' | 's' | 'w'
 
 // A floor that is water: rolling waves that reflect `sky` at grazing angles, show `color` looking down,
@@ -170,6 +167,8 @@ export interface ModelPart extends Look {
   geometry: BufferGeometry
   position: [number, number, number]
   rotation?: [number, number, number]
+  // Turns about its own base each frame so a blossom leans toward the player. Bake it unrotated.
+  faces?: true
   psx?: true
   // Textured in world space like a wall tile, so infill blends into the surrounding walls.
   grid?: true
@@ -196,6 +195,8 @@ export interface Thing extends Look {
   // Every `every` seconds it jumps (no tweening) to the next tile in [at, ...to], looping. Pauses during dialogue;
   // a solid thing skips a jump that would land on the player.
   patrol?: { every: number; to: Vec[] }
+  // A model that creeps along floor waypoints and turns toward another thing, only outside the camera's view.
+  creep?: { toward: string; via: readonly Vec[] }
   // Hidden things don't render, collide, light, sound, or interact.
   shown?: Cond
   lines: Lines

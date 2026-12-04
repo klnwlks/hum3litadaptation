@@ -8,12 +8,11 @@ import { Flipbook } from './Flipbook'
 import { CHOICE_KEYS, CUT_KEYS, INTERACT_KEYS, MENU_KEYS, VIEW_KEYS } from './input'
 import { Menu } from './Menu'
 import { TouchControls } from './TouchControls'
-import { Inventory } from './Inventory'
 import { LocationBanner } from './LocationBanner'
 import { crushes, facingOf, patrolAt, placed, resolve, shownThings, thingAhead, tileCenter, type Player } from './level'
 import { perceptionFrame, type PerceptionFrame } from './perception'
 import { PostFX } from './PostFX'
-import type { Ctx, Frames, Item, Level, Line, Look, State, Stats, View } from './types'
+import type { Ctx, Frames, Item, Level, Line, Look, State, View } from './types'
 import { waterShift } from './water'
 import { World } from './World'
 
@@ -46,7 +45,10 @@ function opening(level: Level, state: State): Dialogue | null {
 function levelById(levels: Record<string, Level>, id: string): Level {
   const level = levels[id]
   if (!level) throw new Error(`unknown level '${id}'`)
-  return level
+  // Moving things own their placement for this visit, not in the shared level definition.
+  return level.things.some((t) => t.creep)
+    ? { ...level, things: level.things.map((t) => t.creep ? { ...t } : t) }
+    : level
 }
 
 type Props = {
@@ -55,12 +57,11 @@ type Props = {
   start: string
   player?: Look
   // Status rows in the menu.
-  stats?: Stats
   // Menu one-shots: opening, closing, and moving between items.
   menuSounds?: { open?: string; close?: string; move?: string }
 }
 
-export function Game({ levels, items, start, player = DEFAULT_PLAYER, stats, menuSounds }: Props) {
+export function Game({ levels, items, start, player = DEFAULT_PLAYER, menuSounds }: Props) {
   const [level, setLevel] = useState(() => levelById(levels, start))
   const [state, setState] = useState(EMPTY)
   const [dialogue, setDialogue] = useState(() => opening(level, EMPTY))
@@ -292,10 +293,9 @@ export function Game({ levels, items, start, player = DEFAULT_PLAYER, stats, men
         style={{ opacity: fading ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}
       />
       {level.name && !fading && <LocationBanner key={level.id} name={level.name} />}
-      <Inventory held={state.items} items={items} />
       <TouchControls />
       {dialogue && <DialogueBox dialogue={dialogue} choices={choicesOf(dialogue.lines[dialogue.index], state)} />}
-      {menu !== null && <Menu state={state} items={items} stats={stats} index={menu} />}
+      {menu !== null && <Menu state={state} items={items} index={menu} />}
     </div>
   )
 }

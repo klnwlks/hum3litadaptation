@@ -63,19 +63,23 @@ function solidTile(level: Level, tx: number, ty: number): boolean {
   return ch === undefined || level.tiles[ch].solid === true
 }
 
-function blocked(level: Level, things: Thing[], center: Vec): boolean {
-  const box = playerBox(center)
+function blocked(level: Level, things: Thing[], box: Box, except?: Thing): boolean {
   for (let ty = Math.floor(box.y); ty < Math.ceil(box.y + box.h); ty++)
     for (let tx = Math.floor(box.x); tx < Math.ceil(box.x + box.w); tx++) if (solidTile(level, tx, ty)) return true
-  return things.some((t) => (t.solid ?? true) && overlaps(box, boxOf(t)))
+  return things.some((t) => t !== except && (t.solid ?? true) && overlaps(box, boxOf(t)))
+}
+
+export function canMoveThing(level: Level, things: Thing[], thing: Thing, at: Vec, player: Vec): boolean {
+  const box = { x: at.x, y: at.y, w: thing.size?.x ?? 1, h: thing.size?.y ?? 1 }
+  return !overlaps(box, playerBox(player)) && !blocked(level, things, box, thing)
 }
 
 // Per-axis so the player slides along walls.
 export function move(level: Level, things: Thing[], pos: Vec, delta: Vec): Vec {
   const alongX = { x: pos.x + delta.x, y: pos.y }
-  const afterX = blocked(level, things, alongX) ? pos : alongX
+  const afterX = blocked(level, things, playerBox(alongX)) ? pos : alongX
   const alongY = { x: afterX.x, y: afterX.y + delta.y }
-  return blocked(level, things, alongY) ? afterX : alongY
+  return blocked(level, things, playerBox(alongY)) ? afterX : alongY
 }
 
 export function thingAhead(things: Thing[], center: Vec, facing: Vec): Thing | undefined {

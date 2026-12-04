@@ -94,11 +94,3 @@ export const dreamAction = (action: string) => (ctx: Ctx) => ctx.set(`capture:${
 export const dreamActions = (s: State): string[] =>
   Object.keys(s.flags).flatMap((k) => (k.startsWith('capture:') && s.flags[k] === true ? [k.slice('capture:'.length)] : []))
 
-// Menu status. Shows the raw numbers for now; whether he sees them truthfully is open.
-export const stats = (s: State): [string, string | number][] => [
-  ['Lethargy', num(s, 'lethargy')],
-  ['Numbness', num(s, 'numbness')],
-  ['Calamansi', num(s, 'calamansi')],
-  ['Cuts', num(s, 'cuts')],
-  ['Reality check', realityCheck(s)],
-]

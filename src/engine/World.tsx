@@ -2,12 +2,13 @@ import { useFrame } from '@react-three/fiber'
 import { useEffect, useRef, type ReactNode, type RefObject } from 'react'
 import { BufferGeometry, CubeTextureLoader, Float32BufferAttribute, Scene, SRGBColorSpace, Vector2, WebGLRenderer, type CubeTexture, type Group, type Mesh, type PerspectiveCamera, type Points } from 'three'
 import { playStep, useSoundscape } from './audio'
+import { advanceCreep } from './creep'
 import { axes, useHeldKeys } from './input'
 import { blinkOn, facingOf, move, PLAYER_HEIGHT, PLAYER_SIZE, type Player } from './level'
 import { useLighting } from './lighting'
 import { animateMaterials, box, litMaterial, plane, trunk } from './material'
 import { advancePerception, type PerceptionFrame } from './perception'
-import type { Level, Look, Perception, Side, State, Thing, Trigger, View } from './types'
+import type { Level, Look, ModelPart, Perception, Side, State, Thing, Trigger, View } from './types'
 import { Proto } from './Proto'
 import { waterMaterial, waterTime } from './water'
 
@@ -214,10 +215,12 @@ export function World({ level, things, state, playerRef, playerLook, paused, per
         )),
       )}
       {things.map((t) => {
-        const mesh = <ThingMesh thing={t} view={state.view} />
+        const mesh = <ThingMesh thing={t} view={state.view} playerRef={playerRef} />
         return (
           <Blink key={t.id} every={t.blink}>
-            {t.follow ? <Follow playerRef={playerRef}>{mesh}</Follow> : mesh}
+            {t.creep && t.model
+              ? <CreepingModel thing={t} target={things.find((other) => other.id === t.creep!.toward)} level={level} things={things} playerRef={playerRef} paused={paused || state.view !== '3d'} />
+              : t.follow ? <Follow playerRef={playerRef}>{mesh}</Follow> : mesh}
           </Blink>
         )
       })}
@@ -287,20 +290,50 @@ function Blink({ every, children }: { every?: number; children: ReactNode }) {
   return <group ref={ref}>{children}</group>
 }
 
-function ThingMesh({ thing, view }: { thing: Thing; view: View }) {
+// A part that `faces` pivots about its own base to lean toward the player. Its geometry is baked unrotated (blossom leans -Z).
+function FacingPart({ part, x, z, playerRef }: { part: ModelPart; x: number; z: number; playerRef: RefObject<Player> }) {
+  const ref = useRef<Mesh>(null)
+  const bx = x + part.position[0]
+  const bz = z + part.position[2]
+  useFrame(() => {
+    const { pos } = playerRef.current
+    if (ref.current) ref.current.rotation.y = Math.atan2(bx - pos.x, bz - pos.y)
+  })
+  return <mesh ref={ref} position={part.position} geometry={part.geometry} material={litMaterial(part, part.psx ? 'psx' : part.grid ? 'grid' : 'stretch')} />
+}
+
+function modelParts(thing: Thing, playerRef: RefObject<Player>) {
+  const x = thing.at.x + (thing.size?.x ?? 1) / 2
+  const z = thing.at.y + (thing.size?.y ?? 1) / 2
+  return thing.model?.map((part, index) => part.faces
+    ? <FacingPart key={index} part={part} x={x} z={z} playerRef={playerRef} />
+    : <mesh key={index} position={part.position} rotation={part.rotation} geometry={part.geometry} material={litMaterial(part, part.psx ? 'psx' : part.grid ? 'grid' : 'stretch')} />)
+}
+
+function CreepingModel({ thing, target, level, things, playerRef, paused }: {
+  thing: Thing; target?: Thing; level: Level; things: Thing[]; playerRef: RefObject<Player>; paused: boolean
+}) {
+  const group = useRef<Group>(null)
+  const halfX = (thing.size?.x ?? 1) / 2
+  const halfZ = (thing.size?.y ?? 1) / 2
+  const bottom = thing.elevation ?? 0
+  useFrame(({ camera }, dt) => {
+    const mesh = group.current
+    if (!mesh) return
+    mesh.rotation.y = advanceCreep(level, things, thing, target, playerRef.current.pos, camera, paused ? 0 : dt)
+    mesh.position.set(thing.at.x + halfX, bottom, thing.at.y + halfZ)
+  })
+  return <group ref={group} position={[thing.at.x + halfX, bottom, thing.at.y + halfZ]}>{modelParts(thing, playerRef)}</group>
+}
+
+function ThingMesh({ thing, view, playerRef }: { thing: Thing; view: View; playerRef: RefObject<Player> }) {
   const size = thing.size ?? { x: 1, y: 1 }
   const height = thing.height ?? 1
   const bottom = thing.elevation ?? 0
   const x = thing.at.x + size.x / 2
   const z = thing.at.y + size.y / 2
   if (thing.model)
-    return (
-      <group position={[x, bottom, z]}>
-        {thing.model.map((part, index) => (
-          <mesh key={index} position={part.position} rotation={part.rotation} geometry={part.geometry} material={litMaterial(part, part.psx ? 'psx' : part.grid ? 'grid' : 'stretch')} />
-        ))}
-      </group>
-    )
+    return <group position={[x, bottom, z]}>{modelParts(thing, playerRef)}</group>
   if (thing.shape === 'trunk') {
     const dx = thing.lean?.x ?? 0
     const dz = thing.lean?.y ?? 0

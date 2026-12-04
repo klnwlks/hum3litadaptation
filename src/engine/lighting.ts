@@ -57,7 +57,8 @@ function occupancy(level: Level, things: Thing[], state: State): DataTexture {
       for (let x = Math.floor(x0 * SHADOW_RES); x < Math.ceil(x1 * SHADOW_RES); x++) block(x, y, owner, top)
   }
   things.forEach((t, i) => {
-    if (!(t.solid ?? true) || (t.light && resolve(t.light, state))) return
+    // Creeping models are not baked into the static shadow map.
+    if (t.creep || !(t.solid ?? true) || (t.light && resolve(t.light, state))) return
     const owner = (i % 255) + 1
     const size = t.size ?? { x: 1, y: 1 }
     const base = t.elevation ?? 0

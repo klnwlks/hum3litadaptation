@@ -38,7 +38,7 @@ function wood(knots: Knot[], fluted = false): ModelPart {
   geometry.setAttribute('uv', new Float32BufferAttribute(uv, 2))
   geometry.setIndex(indices)
   geometry.computeVertexNormals()
-  return { color: '#ab883d', image: photo('gold-bark'), emission: fluted ? 1.85 : 1.25, geometry, position: [0, 0, 0] }
+  return { color: '#c9d2e0', image: photo('silver-bark'), emission: fluted ? 1.85 : 1.25, geometry, position: [0, 0, 0] }
 }
 
 const model: ModelPart[] = [
@@ -59,7 +59,7 @@ const boughs: Knot[][] = [
 ]
 
 const leaves = (id: string, x: number, z: number, width: number, bottom: number, height: number): Thing =>
-  ({ ...foliage(id, x, z, width, bottom, height, 'gold-crown'), emission: 0.95 })
+  ({ ...foliage(id, x, z, width, bottom, height, 'silver-crown'), emission: 0.95 })
 
 export const goldenCanopy: Thing[] = []
 for (const [i, bough] of boughs.entries()) {
@@ -69,16 +69,16 @@ for (const [i, bough] of boughs.entries()) {
   const fork = i % 2 === 0 ? 0.85 : -0.85
   model.push(wood([[fx, fy, fz, r * 0.72], [fx + fork * 0.42, fy + 0.41, fz + 0.53, r * 0.47], [fx + fork, fy + 0.78, fz + 0.99, 0.008]]))
   goldenCanopy.push(
-    leaves(`gold-leaves:${i}`, 13.5 + x, 11.5 + z, 2.75, y - 0.58, 1.5),
-    leaves(`gold-leaves:${i}:fork`, 13.5 + fx + fork, 12.49 + fz, 1.85, fy + 0.38, 1.2),
+    leaves(`silver-leaves:${i}`, 13.5 + x, 11.5 + z, 2.75, y - 0.58, 1.5),
+    leaves(`silver-leaves:${i}:fork`, 13.5 + fx + fork, 12.49 + fz, 1.85, fy + 0.38, 1.2),
   )
 }
-goldenCanopy.push(leaves('gold-leaves:crest', 13.97, 10.82, 3.4, 4.55, 1.58))
+goldenCanopy.push(leaves('silver-leaves:crest', 13.97, 10.82, 3.4, 4.55, 1.58))
 
 const pod = new IcosahedronGeometry(1).scale(0.085, 0.15, 0.085)
 for (const [x, y, z] of [[-2.18, 3.04, -0.03], [-0.68, 3.28, 2.13], [1.62, 3.8, 1.25], [2.59, 3.12, -0.91]]) {
   model.push(wood([[x, y + 0.1, z, 0.018], [x - 0.08, y + 0.77, z - 0.13, 0.012]]))
-  model.push({ geometry: pod, position: [x, y, z], color: '#ffd77e', emission: 1.4 })
+  model.push({ geometry: pod, position: [x, y, z], color: '#e6f4ff', emission: 1.4 })
 }
 
 // Sparse sparks around the live tips, with the center and ground left quiet.
@@ -89,7 +89,7 @@ for (const [i, bough] of boughs.entries()) {
     const angle = (i * 11 + j) * 2.4
     const r = 0.45 + j * 0.16
     model.push({ geometry: spark, position: [x + r * Math.cos(angle), y - 0.92 + j * 0.19, z + r * Math.sin(angle)],
-      color: j % 3 ? '#eeb359' : '#fff0bc', emission: 1.7 })
+      color: j % 3 ? '#a9d8ff' : '#ffffff', emission: 1.7 })
   }
 }
 

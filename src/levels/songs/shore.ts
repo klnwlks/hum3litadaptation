@@ -4,7 +4,6 @@ import { inc, num } from '../../game/state'
 import { findKnife, her, knifeFound, rest, songRoom, twin } from './dream'
 import { crumblingWatcher, eldestStatue, suitorStatues } from '../props/petrified'
 import { type Piece, line, photo, footsteps, tex } from '../room'
-import { goldenCage } from '../props/royal-props'
 import { beachedBoat, seashell, shoreKnife, shoreTracks, steelKnife, yawed } from '../props/scenery'
 
 const SKY = '#b08a8c'
@@ -153,11 +152,7 @@ export const shore = songRoom({
       { id: 'e_footprints', tile: ',', color: '#8a7454', height: 0.02, model: shoreTracks, lines: [line('prince', 'Prints in the sand. Not mine. They lead down to the watchers and stop.')] },
       { color: '#5a3a20', model: shoreTracks.map((part) => ({ ...part, color: '#493323' })), lines: [line('prince', 'Boot prints, many, all ending at the roots of one tree. None come back.')] },
     ),
-    B: twin(
-      { id: 'e_boat', tile: ',', color: '#6a4a2a', height: 0.5, model: beachedBoat, lines: [line('prince', 'A boat drawn up on the sand. Someone meant to return to it.')] },
-      { color: '#c09020', glow: true, model: goldenCage, lines: [line('prince', 'The golden cage, set ready on the sand. The door stands open.')] },
-      'cage',
-    ),
+    B: { id: 'e_boat', tile: ',', color: '#6a4a2a', height: 0.5, model: beachedBoat, lines: [line('prince', 'A boat drawn up on the sand. Someone meant to return to it.')] },
     s: twin(
       { id: 'e_shell', tile: ',', color: '#e0d0c0', height: 0.1, model: seashell, lines: [line('song', '♪ the sea in the shell, and under it a thin figure, rising and settling ♪')] },
       { color: '#e0d0c0', lines: [line('song', '♪ clear for a moment: one long falling note, then the water closes over it ♪')] },

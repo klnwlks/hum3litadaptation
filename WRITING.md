@@ -40,7 +40,6 @@ How lines are written:
 | 7 | `src/levels/songs/palace.ts` | Song 5 |
 | 8 | `src/levels/songs/orchard.ts` | Song 6 |
 | 9 | `src/levels/songs/cage.ts` | Song 7 |
-| — | `src/levels/songs/dream.ts` | What he says on taking up the knife in each song (`KNIFE_LINES`); every song uses these |
 | — | `src/game/state.ts` | The cut line for songs 1–3 (`cutLines`) |
 | 10 | `src/levels/endings.ts` | Capture, legend card, stone ending |
 | — | `src/items.ts` | Item names and descriptions, including the ones that change by stage |
@@ -141,7 +140,6 @@ What you can read from `s`:
 Whether the player should see the name tag at all is a design decision. Once registers get their own looks, the tag will probably go away.
 
 ## 10. The other text
-- **The knife lines for each song:** `KNIFE_LINES` in `src/levels/songs/dream.ts`. Index 1–7, one per song.
 - **The cut line in songs 1–3:** `cutLines` in `src/game/state.ts`.
 - **Item descriptions:** `src/items.ts`. `desc` can be a function, like the rope, which reads differently at the capture.
 - **Endings:** `src/levels/endings.ts`. The `DONE` map holds the reveal at the capture, one line for each dream action. `legend` and `stone` are `endRoom`s: their last argument is the final image, shown as an image-only line after the cards and then held on screen for good.
@@ -153,7 +151,6 @@ Whether the player should see the name tag at all is a design decision. Once reg
 |---|---|---|
 | `line(register, text)` | `src/levels/room.ts` | One line of dialogue in a register. |
 | `card(label)` | `src/levels/room.ts` | A stand-in **image**: a gray card with the label written on it. Replace it with a real path like `'/art/x.png'` once the art exists. |
-| `KNIFE_LINES` | `src/levels/songs/dream.ts` | What he says when he takes up the knife, one entry per song |
 | `DONE` | `src/levels/endings.ts` | What each dream action really was, read back at the capture |
 | `REDACTION` | `src/game/state.ts` | The redaction text |
 
