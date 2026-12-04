@@ -100,21 +100,14 @@ def guitar(f, seconds, vel=0.6, position=0.18):
     return vel * _edges(_release(y, t, seconds, 0.05), 0.002, 0.01)
 
 
-def violin(f, seconds, vel=0.5, attack=0.18, release=0.3, pressure=0.0, ponticello=0.0, slide=0.0, vibrato=0.004):
-    """Bowed string: a sawtooth with slow vibrato, a little bow noise, swelling in and out. `pressure` (0-1) overbows it:
-    the string catches every other period and growls an octave under a scratch. `ponticello` (0-1) bows at the bridge,
-    thin and glassy. `slide` semitones glide the pitch across the held note."""
+def violin(f, seconds, vel=0.5, attack=0.18, release=0.3):
+    """Bowed string: a sawtooth with slow vibrato, a little bow noise, swelling in and out."""
     rng = np.random.default_rng(int(f * 1000))
     t = _time(seconds + release)
-    vib = 1 + vibrato * np.sin(TAU * 5.4 * t + rng.uniform(0, TAU)) * np.clip((t - 0.15) / 0.4, 0, 1)
-    phase = TAU * np.cumsum(f * vib * 2 ** (slide * np.clip(t / seconds, 0, 1) / 12)) / SR
-    top = f * 2 ** (max(0.0, slide) / 12)
-    y = sum(np.sin(k * phase) / k ** (1 - 0.6 * ponticello) for k in range(1, int((6000 + 8000 * ponticello) / top) + 1))
+    vibrato = 1 + 0.004 * np.sin(TAU * 5.4 * t + rng.uniform(0, TAU)) * np.clip((t - 0.15) / 0.4, 0, 1)
+    phase = TAU * np.cumsum(f * vibrato) / SR
+    y = sum(np.sin(k * phase) / k for k in range(1, int(6000 / f) + 1))
     y += 0.05 * filtered(rng.standard_normal(len(t)), (1500, 5000), 'bandpass')
-    if pressure:
-        catch = np.sign(np.sin(phase / 2))
-        scratch = filtered(rng.standard_normal(len(t)), (800, 7000), 'bandpass') * (0.5 + 0.5 * np.sin(phase))
-        y = 2 * np.tanh((1 + 4 * pressure) * (y * (1 + 0.5 * pressure * catch) + 1.5 * pressure * scratch) / 2)
     env = np.clip(t / attack, 0, 1) * np.clip(1 - (t - seconds) / release, 0, 1)
     return vel * env * y / 2
 
@@ -144,6 +137,45 @@ def thump(f=50, seconds=0.35, vel=0.8):
     t = _time(seconds)
     phase = TAU * np.cumsum(f * (1 + 2 * np.exp(-t / 0.02))) / SR
     return vel * _edges(np.sin(phase) * np.exp(-t / (seconds / 4)), 0.001, 0.02)
+
+
+def load(path):
+    """Any audio file as mono float at SR."""
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(path), '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'],
+                         capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.float32).astype(float)
+
+
+class Sampler:
+    """Recorded notes. `layers` maps a layer name to {midi pitch: [files]}; a note plays the nearest recorded pitch,
+    resampled to the one asked for, taking turns through its takes."""
+
+    def __init__(self, layers):
+        self.layers = layers
+        self.audio = {}
+        self.turn = 0
+
+    def __call__(self, f, seconds, layer, vel=0.5, attack=0.0, release=0.3, slide=0.0, offset=0.0, reverse=False):
+        """`slide` semitones glide the pitch across the held note; `offset` seconds skips into the recording (past the
+        bow's bite); `reverse` plays it backwards, swelling into its end."""
+        pitch = 69 + 12 * np.log2(f / 440)
+        recorded = min(self.layers[layer], key=lambda p: abs(p - pitch))
+        takes = self.layers[layer][recorded]
+        self.turn += 1
+        path = takes[self.turn % len(takes)]
+        if path not in self.audio:
+            self.audio[path] = load(path)
+        x = self.audio[path]
+        t = _time(seconds + release)
+        rate = 2 ** ((pitch - recorded + slide * np.clip(t / seconds, 0, 1)) / 12)
+        pos = offset * SR + np.cumsum(rate) - rate[0]
+        pos = pos[pos < len(x) - 1]
+        i0 = pos.astype(int)
+        y = x[i0] + (x[i0 + 1] - x[i0]) * (pos - i0)
+        t = t[: len(y)]
+        y *= (np.clip(t / attack, 0, 1) if attack else 1) * np.clip(1 - (t - seconds) / release, 0, 1)
+        y = _edges(y, 0.002, 0.03)
+        return vel * (y[::-1].copy() if reverse else y)
 
 
 def chirp(f, seconds=0.09, vel=0.3):
