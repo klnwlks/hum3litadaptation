@@ -41,11 +41,18 @@ export const capture = grayBox({
     }),
 })
 
+// The letter stays behind the legend; the last two lines are on black, and black is what stays.
+const LETTER = '/ending/letter.png'
+const BLACK = card('', '#000000')
 export const legend = endRoom('r_legend', 's09_legend', [
-  line('legend', 'Of the three princes who climbed Mount Tabor, only the youngest stayed awake. He brought the bird home, and the king was healed.'),
-  line('legend', 'The kingdom knew a century of peace. So it is told: whoever keeps watch and pays for it will be rewarded.'),
-  line('legend', '(Scratched on the inside of the cage door, in no hand the legend records: four notes, once.)'),
-], card('the end: the heroic painting'))
+  ...[
+    'of the three princes, the youngest was successful in capturing the beast',
+    'the king was healed, and the kingdom knew a century of peace',
+    'for the bravest of men, in the name of love, will bleed and turn to stone',
+    'of course, you will always sing for me alone.',
+  ].map((text) => ({ text, image: LETTER, full: true })),
+  ...['im happy, are you?', "that doesn't matter really"].map((text) => ({ text, image: BLACK, full: true })),
+], BLACK)
 
 // The only place song_subtitled appears.
 export const stone = endRoom('r_stone', 's99_stone', [
