@@ -181,7 +181,11 @@ export function World({ level, things, state, playerRef, playerLook, paused, per
     // Pull back behind the camera's own heading, shrinking with the height so it lands in the player's eyes.
     const back = (TOP_BACK * (height - EYE_HEIGHT)) / (TOP_HEIGHT - EYE_HEIGHT)
     camera.position.set(pos.x + Math.sin(turn) * back, height + bob * eased, pos.y + Math.cos(turn) * back)
-    camera.rotation.set(lerp(-TOP_PITCH, -frame.nod * 0.23, eased), turn, 0, 'YXZ')
+    // The cut jolts the head: a hard shake that dies with the flinch (zero under reduced motion).
+    const now = three.clock.elapsedTime
+    const shake = frame.flinch * frame.flinch * 0.06
+    const jitter = (a: number, b: number) => (Math.sin(now * a) + Math.sin(now * b * 1.7 + a)) * 0.5 * shake
+    camera.rotation.set(lerp(-TOP_PITCH, -frame.nod * 0.23, eased) + jitter(47, 31), turn + jitter(53, 37), jitter(41, 29), 'YXZ')
     skyPoints.current?.position.copy(camera.position)
   }, -1)
 

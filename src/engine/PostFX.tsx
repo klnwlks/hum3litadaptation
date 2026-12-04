@@ -98,6 +98,8 @@ void main() {
     c = mix(c, c * vec3(1.0 + 0.4 * uBleed, 1.0 - 0.45 * uBleed, 1.0 - 0.45 * uBleed), uBleed);
     c = mix(c, vec3(0.32, 0.0, 0.02), edge * min(1.0, uBleed * 1.4));
   }
+  // The cut washes the picture red, fading with the flinch.
+  c = mix(c, c * vec3(1.0, 0.7, 0.7), 0.4 * uFlinch);
 
   c *= 1.0 - uScanlines * 0.5 * (0.5 + 0.5 * sin(gl_FragCoord.y * 3.14159));
   c += (hash(gl_FragCoord.xy + fract(uTime) * 97.0) - 0.5) * 0.25 * uGrain;
