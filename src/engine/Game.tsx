@@ -5,8 +5,7 @@ import { playOnce, unlockAudio } from './audio'
 import { choicesOf, fullyRevealed, type Dialogue } from './dialogue'
 import { DialogueBox } from './DialogueBox'
 import { Flipbook } from './Flipbook'
-import { CHOICE_KEYS, CUT_KEYS, INTERACT_KEYS, MENU_KEYS, VIEW_KEYS } from './input'
-import { Menu } from './Menu'
+import { CHOICE_KEYS, CUT_KEYS, INTERACT_KEYS, VIEW_KEYS } from './input'
 import { TouchControls } from './TouchControls'
 import { LocationBanner } from './LocationBanner'
 import { crushes, facingOf, patrolAt, placed, resolve, shownThings, thingAhead, tileCenter, type Player } from './level'
@@ -56,19 +55,14 @@ type Props = {
   items: Record<string, Item>
   start: string
   player?: Look
-  // Status rows in the menu.
-  // Menu one-shots: opening, closing, and moving between items.
-  menuSounds?: { open?: string; close?: string; move?: string }
 }
 
-export function Game({ levels, items, start, player = DEFAULT_PLAYER, menuSounds }: Props) {
+export function Game({ levels, items, start, player = DEFAULT_PLAYER }: Props) {
   const [level, setLevel] = useState(() => levelById(levels, start))
   const [state, setState] = useState(EMPTY)
   const [dialogue, setDialogue] = useState(() => opening(level, EMPTY))
   const [viewTarget, setViewTarget] = useState<View>(() => level.view ?? 'top')
   const [backdrop, setBackdrop] = useState<Frames>()
-  // Selected item index while the menu is open.
-  const [menu, setMenu] = useState<number | null>(null)
   const playerRef = useRef<Player>({ pos: tileCenter(level.spawn), yaw: Math.PI })
   const perception = useRef<PerceptionFrame>(null)
   perception.current ??= perceptionFrame()
@@ -92,7 +86,7 @@ export function Game({ levels, items, start, player = DEFAULT_PLAYER, menuSounds
     const pending = timers.current
     return () => pending.forEach(clearTimeout)
   }, [])
-  // Set synchronously wherever dialogue or the menu opens or closes, so a queued timer that opens one stops the drain.
+  // Set synchronously wherever dialogue opens or closes, so a queued timer that opens one stops the drain.
   const dialogueOpen = useRef(dialogue !== null)
   const queued = useRef<((ctx: Ctx) => void)[]>([])
   const drain = () => {
@@ -197,26 +191,6 @@ export function Game({ levels, items, start, player = DEFAULT_PLAYER, menuSounds
       unlockAudio()
       if (fading) return
       const step = CHOICE_KEYS[e.code]
-      if (menu !== null) {
-        e.preventDefault()
-        if (MENU_KEYS[e.code] && !e.repeat) {
-          dialogueOpen.current = false
-          if (menuSounds?.close) playOnce(menuSounds.close)
-          return setMenu(null)
-        }
-        const n = current.items.size
-        if (step && n > 0) {
-          if (menuSounds?.move && n > 1) playOnce(menuSounds.move)
-          setMenu((menu + step + n) % n)
-        }
-        return
-      }
-      if (MENU_KEYS[e.code] && !dialogue && !e.repeat) {
-        e.preventDefault()
-        dialogueOpen.current = true
-        if (menuSounds?.open) playOnce(menuSounds.open)
-        return setMenu(0)
-      }
       if (VIEW_KEYS[e.code] && !dialogue && !e.repeat && !level.view) {
         e.preventDefault()
         return setViewTarget((v) => (v === '3d' ? 'top' : '3d'))
@@ -248,7 +222,7 @@ export function Game({ levels, items, start, player = DEFAULT_PLAYER, menuSounds
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [dialogue, fading, items, level, levels, menu, menuSounds, state, steps])
+  }, [dialogue, fading, items, level, levels, state, steps])
 
   // After the effect above, so drained timers get the fresh ctx.
   useEffect(() => {
@@ -274,7 +248,7 @@ export function Game({ levels, items, start, player = DEFAULT_PLAYER, menuSounds
           state={state}
           playerRef={playerRef}
           playerLook={player}
-          paused={dialogue !== null || fading || menu !== null}
+          paused={dialogue !== null || fading}
           perception={level.perception && resolve(level.perception, state)}
           senses={perception}
           viewTarget={viewTarget}
@@ -295,7 +269,6 @@ export function Game({ levels, items, start, player = DEFAULT_PLAYER, menuSounds
       {level.name && !fading && <LocationBanner key={level.id} name={level.name} />}
       <TouchControls />
       {dialogue && <DialogueBox dialogue={dialogue} choices={choicesOf(dialogue.lines[dialogue.index], state)} />}
-      {menu !== null && <Menu state={state} items={items} index={menu} />}
     </div>
   )
 }

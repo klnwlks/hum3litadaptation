@@ -10,7 +10,6 @@ npm run dev
 | --- | --- | --- |
 | Arrows / WASD | Move in 8 directions | Up/Down walk, Left/Right turn |
 | Q | Tilt down into 3D | Tilt back up to top-down |
-| Esc / M | Open/close the menu (items); Up/Down picks an item | same |
 | C | Cut, if the level has a `cut` | same |
 | E / Space / Enter | Interact, skip typing, advance | same |
 | Up/Down or W/S (in dialogue) | Highlight a choice | same |
@@ -21,7 +20,7 @@ Everything renders at 240 lines and is scaled up with crisp pixels.
 
 1. Add the module under `src/levels/tabor/` for mountain exploration or `src/levels/songs/` for the dream sequence, and export `defineLevel({...})`. See `src/levels/sample.ts` for a minimal level. Three.js prop models live in `src/levels/props/`.
 2. Register it in `src/levels/index.ts`.
-3. Register any items it gives in `src/items.ts`. An item is a look plus optional `name` and `desc` (both `Dyn<string>`, so descriptions can change with the story), shown in the menu.
+3. Register any items it gives in `src/items.ts`. An item is a look plus optional `name` and `desc` (both `Dyn<string>`, so descriptions can change with the story). Items are held in state and given or taken with `ctx.give` and `ctx.take`.
 
 **State** is `{ flags, items, view }`, shared across levels. `view` is `'top'` or `'3d'` and flips halfway through the camera tilt. Any field typed `Dyn<T>` takes either a value or `(state) => value`, re-read on every render, so lines, lights, sounds, lighting, and effects can all change with the story or the view.
 
@@ -48,7 +47,7 @@ A level is:
 | `music`    | `Dyn<{ src, volume? } \| undefined>`: looping score beside the ambience, with the same fades. Levels that name the same `src` carry it on without restarting; each cut drags it like a slowing record. Tracks come from `scripts/music/compose.py` into `public/music/`. |
 | `counter`  | `Dyn<{ src, volume? } \| undefined>`: a second score played against `music`, heard past the drowsy muffling; cuts do not drag it. A new `src` crossfades in like `music`, but going `undefined` cuts it dead, with no fade. Song rooms use it for his violin. |
 | `triggers` | `{ at, size?, when?, enter(ctx) }[]`: `enter` fires each time the player walks into the area while `when` holds. Set a flag in `enter` and test it in `when` to fire once. |
-| `cut`      | `(ctx) => void`, runs on the cut key (C) while no dialogue or menu is open. |
+| `cut`      | `(ctx) => void`, runs on the cut key (C) while no dialogue is open. |
 
 A thing is:
 
@@ -74,7 +73,7 @@ A `Line` is a string or `{ speaker?, portrait?, image?, sound?, text?, choices? 
 
 In 3D the camera bobs with each step and sways slightly when standing still.
 
-The player's top-down look is the `player` prop of `<Game>` (default a white box); the player is invisible in 3D. The `menuSounds` prop, `{ open?, close?, move? }`, plays one-shots as the menu opens, closes, and moves between items. The menu pauses movement, patrols, and timers.
+The player's top-down look is the `player` prop of `<Game>` (default a white box); the player is invisible in 3D.
 
 Helpers in `src/engine/helpers.ts`:
 
@@ -102,4 +101,4 @@ Helpers in `src/engine/helpers.ts`:
 - `src/engine/audio.ts`: sound loading, one-shots, ambience, positional loops.
 - `src/engine/PostFX.tsx`: full-screen effects pass.
 - `src/engine/Game.tsx`: level, state, view, and dialogue flow; low-res canvas.
-- `src/engine/DialogueBox.tsx`, `src/engine/Inventory.tsx`, `src/engine/Menu.tsx`: DOM overlays.
+- `src/engine/DialogueBox.tsx`: DOM overlay.
