@@ -263,7 +263,7 @@ export const childhood = songRoom({
       [
         line('prince', 'why are you showing this to me..? what could be in my room that interests you?'),
         { ...line('song', 'you-'), image: card('her eyes on him (real register)') },
-        { speaker: 'redaction', text: REDACTION, image: tex('<rect x="4" y="4" width="8" height="8" fill="#000000"/>') },
+        { speaker: 'redaction', text: REDACTION, image: tex('<rect x="1" y="1" width="14" height="14" fill="#000000"/>') },
       ],
       // The sun comes in behind her.
       { light: { color: '#fff0d8', intensity: 2.2, radius: 10 }, after: (ctx) => inc(ctx, 'redactions_seen') },
