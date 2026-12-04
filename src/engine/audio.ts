@@ -1,5 +1,5 @@
 import { useFrame } from '@react-three/fiber'
-import { useEffect, useRef, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
 import { resolve, type Player } from './level'
 import type { PerceptionFrame } from './perception'
 import type { Emitter, Level, Perception, Sound, State, Thing, Vec } from './types'
@@ -149,31 +149,37 @@ class Loop {
     detune.setTargetAtTime(0, now + 0.3, seconds / 4)
   }
 
-  stop() {
+  // Fades out over `fade` seconds; 0 cuts it dead.
+  stop(fade = FADE) {
     this.stopped = true
     const now = audio().currentTime
     this.gain.gain.cancelScheduledValues(now)
-    this.gain.gain.setTargetAtTime(0, now, FADE / 4)
+    this.gain.gain.setTargetAtTime(0, now, fade / 4)
     setTimeout(() => {
       this.source?.stop()
       this.gain.disconnect()
       this.panner.disconnect()
-    }, FADE * 1000)
+    }, fade * 1000)
   }
 }
 
 // One looping file: a new src crossfades in; a new volume on the same src glides to it without restarting.
-// `clear` plays it past the world filter that muffles with drowsiness.
-function useLoop(sound: Sound | undefined, clear = false): RefObject<Loop | null> {
+// `clear` plays it past the world filter that muffles with drowsiness; `abrupt` cuts it dead when it goes silent.
+function useLoop(sound: Sound | undefined, clear = false, abrupt = false): RefObject<Loop | null> {
   const src = sound?.src
   const volume = sound?.volume ?? 1
   const loop = useRef<Loop | null>(null)
+  // The src after this render, set before the previous loop's cleanup runs so it can pick fade or cut.
+  const next = useRef(src)
+  useLayoutEffect(() => {
+    next.current = src
+  }, [src])
   useEffect(() => {
     if (!src) return
     const current = new Loop(src, volume, clear)
     loop.current = current
     return () => {
-      current.stop()
+      current.stop(abrupt && !next.current ? 0 : FADE)
       loop.current = null
     }
   }, [src]) // eslint-disable-line react-hooks/exhaustive-deps -- volume glides below
@@ -191,7 +197,7 @@ export function useSoundscape(
   useLoop(level.ambience && resolve(level.ambience, state))
   const score = level.music && resolve(level.music, state)
   const music = useLoop(score)
-  useLoop(level.counter && resolve(level.counter, state), true)
+  useLoop(level.counter && resolve(level.counter, state), true, true)
 
   const placed: Placed[] = []
   for (const t of things) {

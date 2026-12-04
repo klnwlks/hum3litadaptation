@@ -46,7 +46,7 @@ A level is:
 | `fog`      | `Dyn<{ color?, distance } \| undefined>`: fades everything to `color` (default black) by `distance` tiles from the player. In top-down this reads as a vision radius. |
 | `ambience` | `Dyn<{ src, volume? } \| undefined>`: looping background sound. It fades in, crossfades into the next level's, and glides to a new `volume` without restarting. |
 | `music`    | `Dyn<{ src, volume? } \| undefined>`: looping score beside the ambience, with the same fades. Levels that name the same `src` carry it on without restarting; each cut drags it like a slowing record. Tracks come from `scripts/music/compose.py` into `public/music/`. |
-| `counter`  | `Dyn<{ src, volume? } \| undefined>`: a second score played against `music`, with the same fades, heard past the drowsy muffling; cuts do not drag it. Song rooms use it for his violin. |
+| `counter`  | `Dyn<{ src, volume? } \| undefined>`: a second score played against `music`, heard past the drowsy muffling; cuts do not drag it. A new `src` crossfades in like `music`, but going `undefined` cuts it dead, with no fade. Song rooms use it for his violin. |
 | `triggers` | `{ at, size?, when?, enter(ctx) }[]`: `enter` fires each time the player walks into the area while `when` holds. Set a flag in `enter` and test it in `when` to fire once. |
 | `cut`      | `(ctx) => void`, runs on the cut key (C) while no dialogue or menu is open. |
 
