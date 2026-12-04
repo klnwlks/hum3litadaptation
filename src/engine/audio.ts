@@ -8,6 +8,9 @@ let context: AudioContext | null = null
 const buffers = new Map<string, Promise<AudioBuffer | null>>()
 let worldFilter: BiquadFilterNode | undefined
 let cutoff = 22000
+// The cut, built by scripts/sounds.sh from recordings; it runs about this long at normal rate.
+const CUT_SOUND = '/sounds/cut.ogg'
+const CUT_SECONDS = 3
 
 function audio(): AudioContext {
   context ??= new AudioContext()
@@ -198,6 +201,8 @@ export function useSoundscape(
   const score = level.music && resolve(level.music, state)
   const music = useLoop(score)
   useLoop(level.counter && resolve(level.counter, state), true, true)
+  // Decode the cut ahead so it lands on the keypress.
+  useEffect(() => void load(CUT_SOUND), [])
 
   const placed: Placed[] = []
   for (const t of things) {
@@ -244,9 +249,10 @@ export function useSoundscape(
       }
       if (frame.cut) {
         music.current?.warp(0.08 + 0.3 * fracture, 1 + 3 * fracture)
-        tone(context, now, 1290 - 480 * fracture, 1160 - 460 * fracture, 0.04, 0.24 + 0.36 * fracture)
-        if (fracture > 0.3) tone(context, now + 0.12, 1060, 780, 0.026 * fracture, 0.36 + 0.45 * fracture)
-        nextBeat.current = now + 0.45
+        // Numbness drags the cut lower and longer; the recording carries its own heartbeat, so the synthetic one waits.
+        const rate = 1 - 0.3 * fracture
+        play(CUT_SOUND, 0.8, false, rate)
+        nextBeat.current = now + CUT_SECONDS / rate
       } else if (frame.catchBreath) {
         tone(context, now, 107, 43, 0.13, 0.18)
         nextBeat.current = now + 0.55

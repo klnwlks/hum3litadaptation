@@ -24,3 +24,8 @@ Field recordings and foley from [Freesound](https://freesound.org). The game use
 | step-leaves | [Footsteps, Dry Leaves, D](https://freesound.org/s/329600/) | InspectorJ | CC BY 4.0 |
 | menu-open, menu-close | [Clothing Rustle Acrylic](https://freesound.org/s/427867/) | leonelmail | CC BY 4.0 |
 | menu-move | [Papers Rustling](https://freesound.org/s/240789/) | f4ngy | CC BY 4.0 |
+| cut | [blade scrape_knife.wav](https://freesound.org/s/244258/) | bajko | CC0 |
+| cut | [cutting slicing flesh with knife](https://freesound.org/s/637470/) | kyles | CC0 |
+| cut | [Ripping slimy squelching flesh](https://freesound.org/s/536831/) | newlocknew | CC BY 4.0 |
+| cut | [inhale through teeth](https://freesound.org/s/252227/) | Reitanna | CC0 |
+| cut | [Real Human Heartbeat - Contact Mic Recording 4](https://freesound.org/s/863689/) | Valerie-Vivegnis | CC BY 4.0 |

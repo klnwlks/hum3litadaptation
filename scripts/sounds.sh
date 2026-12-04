@@ -87,6 +87,11 @@ fetch 118985 ragamuffin    # steps: marble hall
 fetch 329600 InspectorJ    # steps: dry leaves
 fetch 427867 leonelmail    # menu: cloth
 fetch 240789 f4ngy         # menu: paper
+fetch 244258 bajko         # cut: kitchen knife scraped, ringing
+fetch 637470 kyles         # cut: knife through flesh
+fetch 536831 newlocknew    # cut: wet squelch
+fetch 252227 Reitanna      # cut: breath sucked in through teeth
+fetch 863689 Valerie-Vivegnis # cut: heartbeat, contact mic on the chest
 
 C=$CACHE
 # Tabor: a Philippine night that thins as he climbs. Crickets throughout, the forest far off and fading, wind near the top.
@@ -134,3 +139,20 @@ PEAK=-3
 slice menu-open 427867 1 2 0.35
 slice menu-close 427867 1 10 0.3 "asetrate=44100*0.85,aresample=44100"
 slice menu-move 240789 1 0.5 0.25
+
+# The cut: the blade's ring dragged down a tritone, the flesh it goes through (close, and an octave under it), the wet,
+# a breath hissed in through the teeth, then his heart, slowed, twice. Peak-normalized to $PEAK dB.
+ffmpeg -loglevel error -y -ss 0.55 -t 2.2 -i $C/244258.mp3 -ss 1.0 -t 1.0 -i $C/637470.mp3 -ss 0.15 -t 0.8 -i $C/536831.mp3 \
+  -ss 0.08 -t 0.72 -i $C/252227.mp3 -ss 30.2 -t 1.6 -i $C/863689.mp3 -filter_complex "\
+[0]aformat=channel_layouts=mono,aresample=44100,asetrate=44100*0.7,aresample=44100,volume=8dB[blade];\
+[1]aformat=channel_layouts=mono,aresample=44100,acompressor=threshold=-40dB:ratio=6:attack=2:release=60:makeup=8,volume=12dB,asplit[f1][f2];\
+[f1]afade=t=out:st=0.6:d=0.4,adelay=30[flesh];\
+[f2]asetrate=44100*0.5,aresample=44100,lowpass=f=900,volume=4dB,afade=t=out:st=1.2:d=0.8,adelay=50[gut];\
+[2]aformat=channel_layouts=mono,aresample=44100,volume=6dB,afade=t=out:st=0.5:d=0.3,adelay=40[wet];\
+[3]aformat=channel_layouts=mono,aresample=44100,afade=t=in:d=0.05,afade=t=out:st=0.5:d=0.22,adelay=320[breath];\
+[4]aformat=channel_layouts=mono,aresample=44100,asetrate=44100*0.8,aresample=44100,lowpass=f=400,volume=16dB,afade=t=out:st=1.6:d=0.4,adelay=900[heart];\
+[blade][flesh][gut][wet][breath][heart]amix=inputs=6:normalize=0:duration=longest,$GRADE,alimiter=limit=0.7,\
+atrim=0:3,afade=t=out:st=2.5:d=0.5" -ac 1 -ar 32000 "$CACHE/cut.wav"
+ffmpeg -loglevel error -y -i "$CACHE/cut.wav" -af "volume=$(awk "BEGIN { print $PEAK - ($(peak "$CACHE/cut.wav")) }")dB" \
+  -c:a libvorbis -q:a 3 "$OUT/cut.ogg"
+rm -f "$CACHE/cut.wav"
