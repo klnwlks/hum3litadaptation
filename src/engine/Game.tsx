@@ -1,5 +1,5 @@
 import { Canvas } from '@react-three/fiber'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Vector2 } from 'three'
 import { playOnce, unlockAudio } from './audio'
 import { choicesOf, fullyRevealed, type Dialogue } from './dialogue'
@@ -24,17 +24,20 @@ const FADE_MS = 250
 const EMPTY: State = { flags: {}, view: 'top' }
 const DEFAULT_PLAYER: PlayerLook = { color: '#ffffff' }
 
-// The game is a 4:3 box centred in the window; its height sets the render resolution.
-const boxHeight = () => Math.min(window.innerHeight, (window.innerWidth * 3) / 4)
-
-function useLowResDpr(): number {
-  const [dpr, setDpr] = useState(() => RENDER_LINES / boxHeight())
-  useEffect(() => {
-    const onResize = () => setDpr(RENDER_LINES / boxHeight())
-    window.addEventListener('resize', onResize)
-    return () => window.removeEventListener('resize', onResize)
+function useLowResDpr() {
+  const stage = useRef<HTMLDivElement>(null)
+  const [dpr, setDpr] = useState(1)
+  useLayoutEffect(() => {
+    const element = stage.current!
+    const resize = () => {
+      if (element.clientHeight) setDpr(RENDER_LINES / element.clientHeight)
+    }
+    resize()
+    const observer = new ResizeObserver(resize)
+    observer.observe(element)
+    return () => observer.disconnect()
   }, [])
-  return dpr
+  return { stage, dpr }
 }
 
 function opening(level: Level, state: State): Dialogue | null {
@@ -67,7 +70,7 @@ export function Game({ levels, start, player = DEFAULT_PLAYER }: Props) {
   const perception = useRef<PerceptionFrame>(null)
   perception.current ??= perceptionFrame()
   const skyCanvas = useRef<HTMLCanvasElement>(null)
-  const dpr = useLowResDpr()
+  const { stage, dpr } = useLowResDpr()
   const [steps, setSteps] = useState<Record<string, number>>({})
   const things = placed(shownThings(level, state), steps)
   // Latest ctx, for timers and triggers that fire outside key handling.
@@ -222,48 +225,54 @@ export function Game({ levels, start, player = DEFAULT_PLAYER }: Props) {
     if (!dialogue) drain()
   })
 
+  const choices = dialogue ? choicesOf(dialogue.lines[dialogue.index], state) : []
+
   return (
-    <div
-      className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 touch-none overflow-hidden bg-black"
-      style={{ width: 'min(100vw, 133.333dvh)', height: 'min(100dvh, 75vw)' }}
-    >
-      <canvas ref={skyCanvas} className="pointer-events-none absolute inset-0 h-full w-full" />
-      <Canvas
-        flat
-        dpr={dpr}
-        gl={{ antialias: false }}
-        camera={{ fov: 10, near: 0.05, far: 300 }}
-        className="[image-rendering:pixelated]"
-      >
-        <World
-          level={level}
-          things={things}
-          state={state}
-          playerRef={playerRef}
-          playerLook={player}
-          paused={dialogue !== null || fading}
-          perception={level.perception && resolve(level.perception, state)}
-          senses={perception}
-          viewTarget={viewTarget}
-          onView={(view) => setState((s) => ({ ...s, view }))}
-          onTrigger={(trigger) => ctxRef.current && trigger.enter(ctxRef.current)}
-          skyCanvas={skyCanvas}
+    <div className="game-shell">
+      <div ref={stage} className="game-stage relative overflow-hidden bg-black">
+        <canvas ref={skyCanvas} className="pointer-events-none absolute inset-0 h-full w-full" />
+        <Canvas
+          flat
+          dpr={dpr}
+          gl={{ antialias: false }}
+          camera={{ fov: 10, near: 0.05, far: 300 }}
+          className="[image-rendering:pixelated]"
+        >
+          <World
+            level={level}
+            things={things}
+            state={state}
+            playerRef={playerRef}
+            playerLook={player}
+            paused={dialogue !== null || fading}
+            perception={level.perception && resolve(level.perception, state)}
+            senses={perception}
+            viewTarget={viewTarget}
+            onView={(view) => setState((s) => ({ ...s, view }))}
+            onTrigger={(trigger) => ctxRef.current && trigger.enter(ctxRef.current)}
+            skyCanvas={skyCanvas}
+          />
+          <PostFX effects={level.effects ? resolve(level.effects, state) : {}} senses={perception} sky={level.skybox !== undefined} />
+        </Canvas>
+        {backdrop && (
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/60">
+            <Flipbook frames={backdrop} fps={CLIP_FPS} className="h-[65%] w-auto max-w-[80%] object-contain shadow-[0_0_0_2px_#000] [image-rendering:pixelated]" />
+          </div>
+        )}
+        {flash && <div className="pointer-events-none absolute inset-0" style={{ background: flash }} />}
+        <div
+          className="pointer-events-none absolute inset-0 bg-black transition-opacity ease-linear"
+          style={{ opacity: fading ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}
         />
-        <PostFX effects={level.effects ? resolve(level.effects, state) : {}} senses={perception} sky={level.skybox !== undefined} />
-      </Canvas>
-      {backdrop && (
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/60">
-          <Flipbook frames={backdrop} fps={CLIP_FPS} className="h-[65%] w-auto max-w-[80%] object-contain shadow-[0_0_0_2px_#000] [image-rendering:pixelated]" />
-        </div>
-      )}
-      {flash && <div className="pointer-events-none absolute inset-0" style={{ background: flash }} />}
-      <div
-        className="pointer-events-none absolute inset-0 bg-black transition-opacity ease-linear"
-        style={{ opacity: fading ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}
+        {level.name && !fading && <LocationBanner key={level.id} name={level.name} />}
+        {dialogue && <DialogueBox dialogue={dialogue} choices={choices} />}
+      </div>
+      <TouchControls
+        mode={dialogue ? (choices.length ? 'choice' : 'dialogue') : 'walk'}
+        fading={fading}
+        canTilt={!level.view}
+        canCut={!!level.cut}
       />
-      {level.name && !fading && <LocationBanner key={level.id} name={level.name} />}
-      <TouchControls />
-      {dialogue && <DialogueBox dialogue={dialogue} choices={choicesOf(dialogue.lines[dialogue.index], state)} />}
     </div>
   )
 }

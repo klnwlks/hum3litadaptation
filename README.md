@@ -14,6 +14,8 @@ npm run dev
 | E / Space / Enter | Interact, skip typing, advance | same |
 | Up/Down or W/S (in dialogue) | Highlight a choice | same |
 
+On touchscreens, hold the directional buttons to move. Tap the hand to interact or **Continue** to advance dialogue. When choices appear, use the up and down buttons to highlight one, then tap **Continue** to select it. The tilt and cut buttons appear where those actions are available.
+
 Everything renders at 240 lines and is scaled up with crisp pixels.
 
 ## Making a level
